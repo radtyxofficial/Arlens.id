@@ -559,7 +559,7 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 14px;
-            padding: 18px;
+            padding: 0;
             backdrop-filter: blur(8px);
             transition: all 0.35s ease;
             display: flex;
@@ -576,12 +576,21 @@
 
         .card-img {
             width: 100%;
-            height: 180px;
-            border-radius: 10px;
-            object-fit: contain;
-            padding: 15px;
-            margin-bottom: 15px;
-            background-color: #ffffff;
+            height: 220px;
+            object-fit: cover;
+            object-position: center;
+            padding: 0;
+            margin: 0;
+            border-radius: 0;
+            background-color: transparent;
+            display: block;
+        }
+
+        .card-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
         }
 
         .card-title {
@@ -619,6 +628,12 @@
             cursor: pointer;
             transition: all 0.3s ease;
             width: 100%;
+        }
+
+        .card-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(229, 172, 49, 0.1);
         }
 
         /* --- GALLERY PORTFOLIO --- */
@@ -991,15 +1006,44 @@
         .modal-box {
             background: var(--bg-card-solid); border: 1px solid var(--border-color);
             width: 100%; max-width: 480px; border-radius: 16px;
-            padding: 22px; position: relative;
+            padding: 0; position: relative;
             transform: scale(0.9); transition: transform 0.3s ease;
-            max-height: 90vh; overflow-y: auto;
+            max-height: 90vh; overflow-y: auto; overflow-x: hidden;
         }
         .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-img-wrap {
+            width: 100%;
+            background-color: transparent;
+            overflow: hidden;
+        }
+        .modal-img {
+            width: 100%;
+            height: auto;
+            max-height: 300px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            background-color: transparent;
+            cursor: zoom-in;
+        }
+        .modal-body {
+            padding: 20px 22px 22px 22px;
+        }
         .modal-close {
             position: absolute; top: 12px; right: 12px;
-            background: transparent; border: none;
-            color: var(--text-cream); font-size: 1.1rem; cursor: pointer;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(18, 29, 33, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #edebde; font-size: 1rem; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10; transition: all 0.25s ease;
+        }
+        .modal-close:hover {
+            background: var(--accent-gold);
+            color: #121d21;
+            border-color: var(--accent-gold);
         }
         .modal-title { font-size: 1.3rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 4px; }
         .modal-price { font-size: 1.05rem; font-weight: 700; color: var(--accent-terracotta); margin-bottom: 15px; }
@@ -1265,15 +1309,20 @@
     </footer>
 
     <!-- MODAL DETAIL PAKET -->
-    <div class="modal-overlay" id="packageModal">
-        <div class="modal-box">
+    <div class="modal-overlay" id="packageModal" onclick="closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
             <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
-            <div class="modal-title" id="modalTitle">Nama Paket</div>
-            <div class="modal-price" id="modalPrice">Harga Paket</div>
-            <ul class="modal-benefits" id="modalBenefits">
-                <!-- Benefit & Deskripsi dimuat dinamis -->
-            </ul>
-            <a href="#" id="modalWhatsAppBtn" target="_blank" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 12px;"><i class="fa-brands fa-whatsapp"></i> Pesan Paket Ini</a>
+            <div class="modal-img-wrap">
+                <img src="" alt="Thumbnail Paket" class="modal-img" id="modalImg" onclick="openLightbox(this.src)" title="Klik untuk perbesar">
+            </div>
+            <div class="modal-body">
+                <div class="modal-title" id="modalTitle">Nama Paket</div>
+                <div class="modal-price" id="modalPrice">Harga Paket</div>
+                <ul class="modal-benefits" id="modalBenefits">
+                    <!-- Benefit & Deskripsi dimuat dinamis -->
+                </ul>
+                <a href="#" id="modalWhatsAppBtn" target="_blank" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 12px;"><i class="fa-brands fa-whatsapp"></i> Pesan Paket Ini</a>
+            </div>
         </div>
     </div>
 
@@ -1301,6 +1350,8 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+
+        const FALLBACK_THUMB = 'https://via.placeholder.com/600x400/121d21/e5ac31?text=ARLENS.ID';
 
         let livePackages = {};
         let livePortfolios = {};
@@ -1363,14 +1414,17 @@
                 items.forEach((item, index) => {
                     const card = document.createElement('div');
                     card.className = 'card';
+                    const thumbUrl = (item.img && item.img.trim()) ? item.img.trim() : FALLBACK_THUMB;
                     card.innerHTML = `
-                        <img src="${item.img || 'https://via.placeholder.com/600x400/ffffff/121d21?text=ARLENS.ID'}" alt="${item.name}" class="card-img" onerror="this.onerror=null; this.src='https://via.placeholder.com/600x400/ffffff/121d21?text=ARLENS.ID';">
-                        <div class="card-category">${category.toUpperCase()}</div>
-                        <div class="card-title">${item.name}</div>
-                        <div class="card-price">${item.price || 'Rp 0'}</div>
-                        <button class="card-btn" onclick="window.openLiveModal('${category}', ${index})">
-                            Lihat Benefit Detail <i class="fa-solid fa-arrow-right"></i>
-                        </button>
+                        <img src="${thumbUrl}" alt="${item.name}" class="card-img" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
+                        <div class="card-body">
+                            <div class="card-category">${category.toUpperCase()}</div>
+                            <div class="card-title">${item.name}</div>
+                            <div class="card-price">${item.price || 'Rp 0'}</div>
+                            <button class="card-btn" onclick="window.openLiveModal('${category}', ${index})">
+                                Lihat Benefit Detail <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
                     `;
                     grid.appendChild(card);
                 });
@@ -1424,6 +1478,15 @@
         window.openLiveModal = function(category, index) {
             const data = livePackages[category][index];
             const packageName = `Paket ${data.name}`;
+            const thumbUrl = (data.img && data.img.trim()) ? data.img.trim() : FALLBACK_THUMB;
+
+            const modalImgEl = document.getElementById('modalImg');
+            modalImgEl.onerror = function() {
+                this.onerror = null;
+                this.src = FALLBACK_THUMB;
+            };
+            modalImgEl.src = thumbUrl;
+            modalImgEl.alt = packageName;
             
             document.getElementById('modalTitle').innerText = packageName;
             document.getElementById('modalPrice').innerText = `Harga: ${data.price}`;
@@ -1600,7 +1663,8 @@
             const alamat = document.getElementById('alamat').value;
             const paket = document.getElementById('pilihanPaket').value;
             const pesan = document.getElementById('pesan').value;
-            window.open(`https://wa.me/6285604613503?text=${encodeURIComponent(`Halo ARLENS.ID,%0A%0ASaya ingin mengajukan pertanyaan / pemesanan dengan detail:%0A- *Nama*: ${nama}\%0A- *Alamat*:${alamat}%0A- *Paket*: ${paket}\%0A- *Pesan*:${pesan}%0A%0AMohon info lebih lanjut. Terima kasih!`)}`, '_blank');
+            const teks = `Halo ARLENS.ID,\n\nSaya ingin mengajukan pertanyaan / pemesanan dengan detail:\n- *Nama*: ${nama}\n- *Alamat*: ${alamat}\n- *Paket*: ${paket}\n- *Pesan*: ${pesan}\n\nMohon info lebih lanjut. Terima kasih!`;
+            window.open(`https://wa.me/6285604613503?text=${encodeURIComponent(teks)}`, '_blank');
         }
     </script>
 </body>

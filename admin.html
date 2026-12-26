@@ -101,8 +101,35 @@
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
         .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
-        .grid-invoice { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+        .grid-invoice-row {
+            display: grid; grid-template-columns: 2.3fr 0.65fr 1fr 1fr auto;
+            gap: 10px; align-items: flex-end; margin-bottom: 10px;
+            background: rgba(0,0,0,0.16); border: 1px solid rgba(183, 120, 92, 0.16);
+            border-radius: 8px; padding: 10px;
+        }
+        .grid-invoice-row .mini-label {
+            display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;
+        }
         .grid-ops { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+
+        /* --- UPLOAD THUMBNAIL BOX --- */
+        .upload-box {
+            background: rgba(0,0,0,0.22); border: 1.5px dashed rgba(229, 172, 49, 0.45);
+            border-radius: 10px; padding: 12px 14px; display: flex; gap: 14px; align-items: center;
+            transition: border-color 0.25s, background 0.25s; flex-wrap: wrap;
+        }
+        .upload-box.drag-over { border-color: var(--accent-gold); background: rgba(229, 172, 49, 0.1); }
+        .upload-preview-wrap {
+            width: 82px; height: 82px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+            border: 1px solid var(--border-color); background: #fff; display: flex; align-items: center; justify-content: center;
+        }
+        .upload-preview-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .upload-controls { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 7px; }
+        .upload-btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .upload-file-input { display: none; }
+        .upload-meta { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+        .upload-meta.ok { color: #58d68d; }
+        .upload-meta.err { color: #ec7063; }
 
         .crew-row-card {
             background: rgba(0,0,0,0.22); border: 1px solid var(--border-color);
@@ -144,12 +171,13 @@
         .badge-success { background: rgba(46, 204, 113, 0.2); color: #58d68d; border: 1px solid rgba(46, 204, 113, 0.35); }
         .badge-warning { background: rgba(229, 172, 49, 0.18); color: var(--accent-gold); border: 1px solid rgba(229, 172, 49, 0.4); }
         .badge-danger { background: rgba(231, 76, 60, 0.2); color: #ec7063; border: 1px solid rgba(231, 76, 60, 0.35); }
+        .badge-info { background: rgba(52, 152, 219, 0.2); color: #5dade2; border: 1px solid rgba(52, 152, 219, 0.4); }
 
         .calc-preview-bar {
             background: rgba(229, 172, 49, 0.08); border: 1px solid var(--accent-gold);
             border-radius: 10px; padding: 16px; margin: 18px 0;
         }
-        .calc-line { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 4px 0; color: var(--text-cream); }
+        .calc-line { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 4px 0; color: var(--text-cream); gap: 10px; }
         .calc-line.bold { font-weight: 800; color: var(--accent-gold); font-size: 1rem; border-top: 1px dashed rgba(229,172,49,0.4); margin-top: 6px; padding-top: 8px; }
 
         .thumbnail-preview { width: 80px; height: 80px; border-radius: 8px; border: 1px solid var(--border-color); object-fit: contain; background: #fff; margin-top: 8px; display: block; padding: 5px; }
@@ -159,7 +187,7 @@
         .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--bg-input); border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
         .admin-table th, .admin-table td { padding: 11px 13px; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
         .admin-table th { background: rgba(0,0,0,0.3); color: var(--accent-gold); font-weight: 700; white-space: nowrap; }
-        .admin-table td img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: #fff; }
+        .admin-table td img { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; background: #fff; display: block; }
         .category-header { background: rgba(229, 172, 49, 0.15) !important; color: var(--accent-gold); font-weight: 800; font-size: 0.95rem; text-transform: uppercase; }
         .subcategory-header { background: rgba(183, 120, 92, 0.2) !important; color: var(--text-cream); font-weight: 700; font-size: 0.88rem; }
 
@@ -176,6 +204,14 @@
         .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
         .invoice-table th { background: #f0f0f0; padding: 10px; text-align: left; font-weight: 700; color: #121d21; font-size: 0.84rem; border-bottom: 1px solid #ccc; }
         .invoice-table td { padding: 9px 10px; border-bottom: 1px solid #e0e0e0; font-size: 0.84rem; color: #1f2b30; }
+        .inv-tag-addon {
+            display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+            background: #fef3d6; color: #9a6908; border: 1px solid #e5ac31; padding: 1px 6px; border-radius: 4px; margin-right: 5px;
+        }
+        .inv-tag-custom {
+            display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+            background: #eef2f5; color: #4a555a; border: 1px solid #bcc5ca; padding: 1px 6px; border-radius: 4px; margin-right: 5px;
+        }
         .invoice-summary { width: 100%; max-width: 410px; margin-left: auto; font-size: 0.9rem; }
         .summary-row { display: flex; justify-content: space-between; padding: 5px 0; color: #3a454a; gap: 12px; }
         .summary-row.highlight { font-weight: 800; font-size: 1.05rem; color: #121d21; border-top: 2px solid #121d21; margin-top: 6px; padding-top: 9px; }
@@ -194,9 +230,10 @@
 
         @media (max-width: 1180px) {
             .crew-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-invoice-row { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 820px) {
-            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .grid-2, .grid-3, .grid-4, .grid-invoice-row { grid-template-columns: 1fr; }
             .main-content { padding: 20px; }
         }
 
@@ -248,7 +285,7 @@
         <div class="panel active" id="dashboard">
             <h2 class="page-title">Ikhtisar Admin</h2>
             <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
-                Selamat datang di dashboard ARLENS.ID. Kelola pricelist terpisah per produk, portofolio, invoice pelanggan, kas operasional per event, pembagian hasil 30%/70%, tutup buku tahunan, serta slip gaji karyawan &amp; owner.
+                Selamat datang di dashboard ARLENS.ID. Kelola pricelist terpisah per produk (termasuk upload foto thumbnail otomatis &amp; Additional Package), portofolio, invoice pelanggan, kas operasional per event, pembagian hasil 30%/70%, tutup buku tahunan, serta slip gaji karyawan &amp; owner.
             </p>
             <div class="stat-grid" id="dashboardStats">
                 <div class="stat-card">
@@ -275,17 +312,26 @@
 
         <!-- PANEL: KELOLA HARGA -->
         <div class="panel" id="kelola-harga">
-            <h2 class="page-title">Kelola Pricelist &amp; Produk</h2>
+            <h2 class="page-title">Kelola Pricelist &amp; Additional Package</h2>
             
             <div class="price-tabs">
-                <button type="button" class="price-tab-btn active" onclick="switchPriceTab('dokumentasi')"><i class="fa-solid fa-camera"></i> Pricelist Dokumentasi</button>
-                <button type="button" class="price-tab-btn" onclick="switchPriceTab('photobooth')"><i class="fa-solid fa-print"></i> Pricelist Photobooth</button>
-                <button type="button" class="price-tab-btn" onclick="switchPriceTab('undangan')"><i class="fa-solid fa-envelope-open-text"></i> Pricelist Undangan</button>
+                <button type="button" class="price-tab-btn active" data-pricetab="dokumentasi" onclick="switchPriceTab('dokumentasi')"><i class="fa-solid fa-camera"></i> Pricelist Dokumentasi</button>
+                <button type="button" class="price-tab-btn" data-pricetab="photobooth" onclick="switchPriceTab('photobooth')"><i class="fa-solid fa-print"></i> Pricelist Photobooth</button>
+                <button type="button" class="price-tab-btn" data-pricetab="undangan" onclick="switchPriceTab('undangan')"><i class="fa-solid fa-envelope-open-text"></i> Pricelist Undangan</button>
+                <button type="button" class="price-tab-btn" data-pricetab="additional" onclick="switchPriceTab('additional')"><i class="fa-solid fa-puzzle-piece"></i> Additional Package</button>
             </div>
+
+            <p class="helper-note" style="margin-bottom: 18px; margin-top: -10px;">
+                <i class="fa-solid fa-circle-info" style="color:var(--accent-gold);"></i>
+                Foto thumbnail yang diunggah akan dikompres otomatis dan disimpan langsung ke Firestore pada field <code>img</code>, sehingga otomatis terbaca di web client tanpa perlu link Google Drive.
+            </p>
 
             <!-- FORM 1: DOKUMENTASI -->
             <div id="subpanel-dokumentasi" class="price-subpanel active">
-                <h3 style="color:var(--accent-gold); margin-bottom:15px; font-size:1.1rem;">Input / Edit Paket Dokumentasi</h3>
+                <div class="section-heading">
+                    <span>Input / Edit Paket Dokumentasi</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetPricelistForm('dokumentasi')"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                </div>
                 <div class="grid-3">
                     <div class="form-group"><label>Kode Paket (Tanpa Spasi)</label><input type="text" class="form-control" id="doc_id" placeholder="Contoh: premium"></div>
                     <div class="form-group"><label>Urutan Tampil</label><input type="number" class="form-control" id="doc_order" value="1"></div>
@@ -294,9 +340,18 @@
                 <div class="grid-2">
                     <div class="form-group"><label>Harga (Angka Saja)</label><input type="number" class="form-control" id="doc_price" placeholder="400000"></div>
                     <div class="form-group">
-                        <label>URL Gambar / Thumbnail</label>
-                        <input type="text" class="form-control" id="doc_img" placeholder="https://..." oninput="document.getElementById('doc_preview').src = this.value || 'https://via.placeholder.com/100'">
-                        <img id="doc_preview" src="https://via.placeholder.com/100?text=Preview" class="thumbnail-preview" alt="Preview">
+                        <label>Upload Foto Thumbnail Produk</label>
+                        <div class="upload-box" id="doc_dropzone" ondragover="handleThumbDragOver(event, this)" ondragleave="handleThumbDragLeave(this)" ondrop="handleThumbDrop(event, this, 'dokumentasi')">
+                            <div class="upload-preview-wrap"><img id="doc_preview" src="https://via.placeholder.com/100?text=No+Foto" alt="Preview"></div>
+                            <div class="upload-controls">
+                                <input type="file" accept="image/*" id="doc_img_file" class="upload-file-input" onchange="handleThumbUpload(this, 'dokumentasi')">
+                                <div class="upload-btn-row">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('doc_img_file').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Pilih / Upload Foto</button>
+                                    <button type="button" class="btn btn-danger btn-sm" id="doc_clear_img" style="display:none;" onclick="clearThumb('dokumentasi')"><i class="fa-solid fa-trash"></i> Hapus</button>
+                                </div>
+                                <div class="upload-meta" id="doc_img_meta">Format JPG / PNG / WebP — otomatis dikompres &amp; siap tampil di web client.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="form-group">
@@ -304,12 +359,15 @@
                     <textarea class="form-control" id="doc_desc" rows="3" placeholder="Contoh:&#10;- Cocok untuk intimate wedding&#10;- Bebas konsultasi"></textarea>
                 </div>
                 <div class="form-group"><label>Benefit (Pisahkan dengan koma)</label><textarea class="form-control" id="doc_benefits" rows="2" placeholder="Benefit 1, Benefit 2"></textarea></div>
-                <button class="btn btn-primary" onclick="simpanPricelist('dokumentasi')"><i class="fa-solid fa-save"></i> Simpan Paket Dokumentasi</button>
+                <button type="button" class="btn btn-primary" onclick="simpanPricelist('dokumentasi')"><i class="fa-solid fa-save"></i> Simpan Paket Dokumentasi</button>
             </div>
 
             <!-- FORM 2: PHOTOBOOTH -->
             <div id="subpanel-photobooth" class="price-subpanel">
-                <h3 style="color:var(--accent-gold); margin-bottom:15px; font-size:1.1rem;">Input / Edit Paket Photobooth</h3>
+                <div class="section-heading">
+                    <span>Input / Edit Paket Photobooth</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetPricelistForm('photobooth')"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                </div>
                 <div class="grid-3">
                     <div class="form-group">
                         <label>Sub-Kategori Photobooth</label>
@@ -317,7 +375,7 @@
                             <option value="qr_only">Paket QR Only</option>
                             <option value="limited_print">Paket Limited Print</option>
                             <option value="unlimited_print">Paket Unlimited Print</option>
-                            <option value="addon">Add-On / Tambahan</option>
+                            <option value="addon">Add-On / Tambahan (Photobooth)</option>
                         </select>
                     </div>
                     <div class="form-group"><label>Kode Paket (Tanpa Spasi)</label><input type="text" class="form-control" id="pb_id" placeholder="Contoh: qr_2jam"></div>
@@ -329,21 +387,33 @@
                 </div>
                 <div class="grid-2">
                     <div class="form-group">
-                        <label>URL Gambar / Thumbnail</label>
-                        <input type="text" class="form-control" id="pb_img" placeholder="https://..." oninput="document.getElementById('pb_preview').src = this.value || 'https://via.placeholder.com/100'">
-                        <img id="pb_preview" src="https://via.placeholder.com/100?text=Preview" class="thumbnail-preview" alt="Preview">
+                        <label>Upload Foto Thumbnail Produk</label>
+                        <div class="upload-box" id="pb_dropzone" ondragover="handleThumbDragOver(event, this)" ondragleave="handleThumbDragLeave(this)" ondrop="handleThumbDrop(event, this, 'photobooth')">
+                            <div class="upload-preview-wrap"><img id="pb_preview" src="https://via.placeholder.com/100?text=No+Foto" alt="Preview"></div>
+                            <div class="upload-controls">
+                                <input type="file" accept="image/*" id="pb_img_file" class="upload-file-input" onchange="handleThumbUpload(this, 'photobooth')">
+                                <div class="upload-btn-row">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('pb_img_file').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Pilih / Upload Foto</button>
+                                    <button type="button" class="btn btn-danger btn-sm" id="pb_clear_img" style="display:none;" onclick="clearThumb('photobooth')"><i class="fa-solid fa-trash"></i> Hapus</button>
+                                </div>
+                                <div class="upload-meta" id="pb_img_meta">Format JPG / PNG / WebP — otomatis dikompres &amp; siap tampil di web client.</div>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>Deskripsi &amp; Ketentuan (Bisa Enter / Poin)</label>
-                        <textarea class="form-control" id="pb_desc" rows="3" placeholder="Contoh:&#10;- Tambahan waktu 100k/jam&#10;- Persiapan rakit 30-40 min"></textarea>
+                        <textarea class="form-control" id="pb_desc" rows="4" placeholder="Contoh:&#10;- Tambahan waktu 100k/jam&#10;- Persiapan rakit 30-40 min"></textarea>
                     </div>
                 </div>
-                <button class="btn btn-primary" onclick="simpanPricelist('photobooth')"><i class="fa-solid fa-save"></i> Simpan Paket Photobooth</button>
+                <button type="button" class="btn btn-primary" onclick="simpanPricelist('photobooth')"><i class="fa-solid fa-save"></i> Simpan Paket Photobooth</button>
             </div>
 
             <!-- FORM 3: UNDANGAN DIGITAL -->
             <div id="subpanel-undangan" class="price-subpanel">
-                <h3 style="color:var(--accent-gold); margin-bottom:15px; font-size:1.1rem;">Input / Edit Pricelist Undangan Digital</h3>
+                <div class="section-heading">
+                    <span>Input / Edit Pricelist Undangan Digital</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetPricelistForm('undangan')"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                </div>
                 <div class="grid-3">
                     <div class="form-group"><label>Kode Paket (Tanpa Spasi)</label><input type="text" class="form-control" id="und_id" placeholder="Contoh: basic"></div>
                     <div class="form-group"><label>Urutan Tampil</label><input type="number" class="form-control" id="und_order" value="1"></div>
@@ -352,22 +422,81 @@
                 <div class="grid-2">
                     <div class="form-group"><label>Harga (Angka Saja)</label><input type="number" class="form-control" id="und_price" placeholder="150000"></div>
                     <div class="form-group">
-                        <label>URL Gambar / Thumbnail</label>
-                        <input type="text" class="form-control" id="und_img" placeholder="https://..." oninput="document.getElementById('und_preview').src = this.value || 'https://via.placeholder.com/100'">
-                        <img id="und_preview" src="https://via.placeholder.com/100?text=Preview" class="thumbnail-preview" alt="Preview">
+                        <label>Upload Foto Thumbnail Produk</label>
+                        <div class="upload-box" id="und_dropzone" ondragover="handleThumbDragOver(event, this)" ondragleave="handleThumbDragLeave(this)" ondrop="handleThumbDrop(event, this, 'undangan')">
+                            <div class="upload-preview-wrap"><img id="und_preview" src="https://via.placeholder.com/100?text=No+Foto" alt="Preview"></div>
+                            <div class="upload-controls">
+                                <input type="file" accept="image/*" id="und_img_file" class="upload-file-input" onchange="handleThumbUpload(this, 'undangan')">
+                                <div class="upload-btn-row">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('und_img_file').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Pilih / Upload Foto</button>
+                                    <button type="button" class="btn btn-danger btn-sm" id="und_clear_img" style="display:none;" onclick="clearThumb('undangan')"><i class="fa-solid fa-trash"></i> Hapus</button>
+                                </div>
+                                <div class="upload-meta" id="und_img_meta">Format JPG / PNG / WebP — otomatis dikompres &amp; siap tampil di web client.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Deskripsi &amp; Fitur (Bisa Enter / Poin)</label>
                     <textarea class="form-control" id="und_desc" rows="3" placeholder="Contoh:&#10;- Masa aktif 1 tahun&#10;- Musik latar bebas pilih"></textarea>
                 </div>
-                <button class="btn btn-primary" onclick="simpanPricelist('undangan')"><i class="fa-solid fa-save"></i> Simpan Paket Undangan</button>
+                <button type="button" class="btn btn-primary" onclick="simpanPricelist('undangan')"><i class="fa-solid fa-save"></i> Simpan Paket Undangan</button>
+            </div>
+
+            <!-- FORM 4: ADDITIONAL PACKAGE (FLASHDISK, KERTAS, ALBUM, DLL) -->
+            <div id="subpanel-additional" class="price-subpanel">
+                <div class="section-heading">
+                    <span>Input / Edit Additional Package (Add-On)</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetPricelistForm('additional')"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                </div>
+                <p class="helper-note" style="margin-bottom:14px;">
+                    Tambahkan item tambahan seperti <strong>Flash Disk</strong>, <strong>Tambahan Kertas / Print</strong>, <strong>Buku Album</strong>, <strong>Tambahan Template</strong>, dll. Semua item di sini otomatis muncul pada bagian <strong>Additional Package</strong> di menu <strong>Buat Invoice Baru</strong>.
+                </p>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Berlaku Untuk Layanan</label>
+                        <select class="form-control" id="add_forKategori">
+                            <option value="semua">Semua Layanan</option>
+                            <option value="photobooth">Photobooth</option>
+                            <option value="dokumentasi">Dokumentasi</option>
+                            <option value="undangan">Undangan Digital</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Kode Add-On (Tanpa Spasi)</label><input type="text" class="form-control" id="add_id" placeholder="Contoh: flashdisk_ori"></div>
+                    <div class="form-group"><label>Urutan Tampil</label><input type="number" class="form-control" id="add_order" value="1"></div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group"><label>Nama Additional Package</label><input type="text" class="form-control" id="add_name" placeholder="Contoh: Flash Disk (Frame + Ori)"></div>
+                    <div class="form-group"><label>Satuan</label><input type="text" class="form-control" id="add_satuan" placeholder="Contoh: pcs / pack / 50 print / buku"></div>
+                    <div class="form-group"><label>Harga Satuan (Angka Saja)</label><input type="number" class="form-control" id="add_price" placeholder="90000" min="0"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Upload Foto Thumbnail Add-On</label>
+                        <div class="upload-box" id="add_dropzone" ondragover="handleThumbDragOver(event, this)" ondragleave="handleThumbDragLeave(this)" ondrop="handleThumbDrop(event, this, 'additional')">
+                            <div class="upload-preview-wrap"><img id="add_preview" src="https://via.placeholder.com/100?text=No+Foto" alt="Preview"></div>
+                            <div class="upload-controls">
+                                <input type="file" accept="image/*" id="add_img_file" class="upload-file-input" onchange="handleThumbUpload(this, 'additional')">
+                                <div class="upload-btn-row">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('add_img_file').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Pilih / Upload Foto</button>
+                                    <button type="button" class="btn btn-danger btn-sm" id="add_clear_img" style="display:none;" onclick="clearThumb('additional')"><i class="fa-solid fa-trash"></i> Hapus</button>
+                                </div>
+                                <div class="upload-meta" id="add_img_meta">Format JPG / PNG / WebP — otomatis dikompres &amp; siap tampil di web client.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi / Catatan (Bisa Enter / Poin)</label>
+                        <textarea class="form-control" id="add_desc" rows="4" placeholder="Contoh:&#10;- Kapasitas 16 GB&#10;- Termasuk file foto frame &amp; ori"></textarea>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="simpanPricelist('additional')"><i class="fa-solid fa-save"></i> Simpan Additional Package</button>
             </div>
 
             <p id="statusSimpan" class="status-msg"></p>
 
             <div style="margin-top: 35px;">
-                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; color: var(--accent-gold);">Daftar Pricelist Terkelompok</h3>
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; color: var(--accent-gold);">Daftar Pricelist &amp; Additional Package</h3>
                 <div class="table-wrap" id="containerTabelPricelist"></div>
             </div>
         </div>
@@ -410,40 +539,58 @@
                     <div class="form-group"><label>Catatan Invoice (Opsional)</label><input type="text" id="invCatatan" class="form-control" placeholder="Contoh: DP minimal 30%, pelunasan H-3 acara"></div>
                 </div>
 
-                <h3 style="color:var(--accent-gold); margin:20px 0 12px; font-size:1.05rem;">2. Layanan &amp; Item Tambahan</h3>
+                <h3 style="color:var(--accent-gold); margin:20px 0 12px; font-size:1.05rem;">2. Paket Layanan Utama (dari Pricelist)</h3>
                 <div class="form-group">
-                    <label>Pilih Layanan dari Pricelist</label>
                     <div id="selectedServicesList"></div>
-                    <button type="button" class="btn btn-secondary" onclick="addServiceRow()" style="margin-top: 10px;"><i class="fa-solid fa-plus"></i> Tambah Layanan</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addServiceRow()" style="margin-top: 6px;"><i class="fa-solid fa-plus"></i> Tambah Layanan Utama</button>
                 </div>
 
-                <div class="form-group" style="margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 20px;">
-                    <label>Item Tambahan / Charge (Overtime, Tambahan Waktu, Flashdisk, dll)</label>
+                <h3 style="color:var(--accent-gold); margin:24px 0 8px; font-size:1.05rem; border-top: 1px solid var(--border-color); padding-top: 18px;">3. Additional Package / Add-On (Flashdisk, Kertas, Album, dll)</h3>
+                <p class="helper-note" style="margin-bottom:10px;">Pilih dari katalog <strong>Additional Package</strong> agar tercatat pasti di invoice lengkap dengan Qty dan Harga Satuan.</p>
+                <div class="form-group">
+                    <div id="selectedAdditionalList"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addAdditionalRow()" style="margin-top: 6px;"><i class="fa-solid fa-puzzle-piece"></i> Tambah Additional Package</button>
+                </div>
+
+                <h3 style="color:var(--accent-gold); margin:24px 0 8px; font-size:1.05rem; border-top: 1px solid var(--border-color); padding-top: 18px;">4. Charge Lain / Item Custom (Di Luar Katalog)</h3>
+                <div class="form-group">
                     <div id="customItemsList"></div>
-                    <button type="button" class="btn btn-secondary" onclick="addCustomItemRow()"><i class="fa-solid fa-plus"></i> Tambah Charge Lain</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomItemRow()" style="margin-top: 6px;"><i class="fa-solid fa-plus"></i> Tambah Charge Lain</button>
                 </div>
 
-                <h3 style="color:var(--accent-gold); margin:25px 0 12px; font-size:1.05rem; border-top: 1px solid var(--border-color); padding-top: 20px;">3. Diskon &amp; DP (Down Payment)</h3>
+                <h3 style="color:var(--accent-gold); margin:24px 0 12px; font-size:1.05rem; border-top: 1px solid var(--border-color); padding-top: 18px;">5. Diskon &amp; DP (Down Payment)</h3>
                 <div class="grid-3">
                     <div class="form-group">
                         <label>Tipe Diskon</label>
-                        <select id="invDiskonTipe" class="form-control">
+                        <select id="invDiskonTipe" class="form-control" onchange="recalcInvoicePreview()">
                             <option value="nominal">Nominal (Rp)</option>
                             <option value="persen">Persentase (%)</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label>Nilai Diskon</label>
-                        <input type="number" id="invDiskonNilai" class="form-control" placeholder="0" value="0" min="0" step="any">
+                        <input type="number" id="invDiskonNilai" class="form-control" placeholder="0" value="0" min="0" step="any" oninput="recalcInvoicePreview()">
                     </div>
                     <div class="form-group">
                         <label>DP / Uang Muka (Rp)</label>
-                        <input type="number" id="invDP" class="form-control" placeholder="0" value="0" min="0">
+                        <input type="number" id="invDP" class="form-control" placeholder="0" value="0" min="0" oninput="recalcInvoicePreview()">
                     </div>
                 </div>
 
-                <div style="margin-top: 25px; display: flex; gap: 10px;">
-                    <button class="btn btn-primary" onclick="simpanDanBuatInvoice()"><i class="fa-solid fa-save"></i> Simpan &amp; Generate Invoice</button>
+                <!-- Live Invoice Calculation Summary -->
+                <div class="calc-preview-bar" id="liveInvSummary">
+                    <div class="calc-line"><span>Subtotal Layanan Utama:</span><span id="live_service">Rp 0</span></div>
+                    <div class="calc-line"><span>Subtotal Additional Package / Add-On:</span><span id="live_additional">Rp 0</span></div>
+                    <div class="calc-line"><span>Subtotal Charge Lain:</span><span id="live_custom">Rp 0</span></div>
+                    <div class="calc-line"><span><strong>Subtotal Keseluruhan:</strong></span><strong id="live_subtotal">Rp 0</strong></div>
+                    <div class="calc-line"><span>Potongan Diskon <span id="live_diskonLabel"></span>:</span><span id="live_diskon">-Rp 0</span></div>
+                    <div class="calc-line bold"><span>TOTAL TAGIHAN:</span><span id="live_total">Rp 0</span></div>
+                    <div class="calc-line"><span>DP / Uang Muka:</span><span id="live_dp">Rp 0</span></div>
+                    <div class="calc-line" style="color:#58d68d; font-weight:800;"><span>SISA TAGIHAN:</span><span id="live_sisa">Rp 0</span></div>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-primary" onclick="simpanDanBuatInvoice()"><i class="fa-solid fa-save"></i> Simpan &amp; Generate Invoice</button>
                 </div>
             </div>
 
@@ -487,8 +634,8 @@
 
                 <p style="margin-top: 40px; text-align: center; font-size: 0.85rem; color: #7a858a;">Terima kasih telah mempercayakan dokumentasi momen berharga Anda kepada ARLENS.ID.</p>
                 <div class="btn-print" style="margin-top: 30px; text-align: center; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Download PDF</button>
-                    <button class="btn btn-secondary" onclick="tutupPreviewInvoice()"><i class="fa-solid fa-xmark"></i> Tutup Preview</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Download PDF</button>
+                    <button type="button" class="btn btn-secondary" onclick="tutupPreviewInvoice()"><i class="fa-solid fa-xmark"></i> Tutup Preview</button>
                 </div>
             </div>
         </div>
@@ -511,7 +658,6 @@
             <h2 class="page-title">Kas Operasional, Bagi Hasil &amp; Slip Gaji</h2>
 
             <div id="kasMainContent">
-                <!-- Sub-tab Kas Operasional -->
                 <div class="kas-tabs">
                     <button type="button" class="kas-tab-btn active" data-kastab="kas-event" onclick="switchKasTab('kas-event')"><i class="fa-solid fa-calendar-plus"></i> Kas Event</button>
                     <button type="button" class="kas-tab-btn" data-kastab="kas-bulanan" onclick="switchKasTab('kas-bulanan')"><i class="fa-solid fa-calendar-check"></i> Rekap &amp; Claim Bulanan</button>
@@ -537,7 +683,7 @@
                             </div>
                             <div class="form-group">
                                 <label>Nama Event / Klien</label>
-                                <input type="text" id="kas_namaEvent" class="form-control" placeholder="Contoh: Wedding Budi & Ani">
+                                <input type="text" id="kas_namaEvent" class="form-control" placeholder="Contoh: Wedding Budi &amp; Ani">
                             </div>
                         </div>
 
@@ -594,7 +740,6 @@
                         </div>
                     </div>
 
-                    <!-- Daftar Event Tercatat -->
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
                         <h3 style="color:var(--accent-gold); font-size:1.1rem;">Daftar Kas Masuk per Event</h3>
                         <div style="display:flex; gap:8px; align-items:center;">
@@ -669,7 +814,6 @@
                         </div>
                     </div>
 
-                    <!-- Aksi Claim & Slip Bulanan -->
                     <div class="section-box">
                         <div class="section-heading">
                             <span><i class="fa-solid fa-hand-holding-dollar"></i> Pencairan (Claim) &amp; Slip Gaji Bulanan Owner</span>
@@ -728,7 +872,6 @@
                         </div>
                     </div>
 
-                    <!-- Rekap 12 Bulan -->
                     <h3 style="color:var(--accent-gold); font-size:1.05rem; margin-bottom:8px;">Rekap Operasional 12 Bulan (Januari &ndash; Desember)</h3>
                     <div class="table-wrap">
                         <table class="admin-table">
@@ -749,7 +892,6 @@
                         </table>
                     </div>
 
-                    <!-- Pengeluaran Kas Operasional Umum (Opsional dari dana 30%) -->
                     <div class="section-box">
                         <div class="section-heading">
                             <span><i class="fa-solid fa-money-bill-transfer"></i> Pengeluaran Kas Operasional Umum (Di Luar Event)</span>
@@ -769,7 +911,6 @@
                         </div>
                     </div>
 
-                    <!-- Kalkulasi Pembagian Tutup Buku 100% -->
                     <div class="section-box" style="border-color: var(--accent-gold);">
                         <div class="section-heading">
                             <span><i class="fa-solid fa-scale-balanced"></i> Hasil Tutup Buku &amp; Pembagian Kas Akhir Tahun (100%)</span>
@@ -883,7 +1024,6 @@
 
                 <!-- SUBTAB 5: DATA MASTER KARYAWAN & PROFIL 2 OWNER -->
                 <div id="kas-master" class="kas-subpanel">
-                    <!-- Profil 2 Owner -->
                     <div class="section-box">
                         <div class="section-heading"><span><i class="fa-solid fa-crown"></i> Profil &amp; Rekening 2 Owner (Penerima Bagi Hasil 70%)</span></div>
                         <div class="grid-2">
@@ -910,7 +1050,6 @@
                         <span id="statusOwnerConfig" class="status-msg" style="margin-left:12px;"></span>
                     </div>
 
-                    <!-- Master Karyawan -->
                     <div class="section-box">
                         <div class="section-heading">
                             <span><i class="fa-solid fa-users"></i> Master Data Karyawan (Pilihan Cepat di Kas Event)</span>
@@ -977,15 +1116,20 @@
         window.dbKasEvents = [];
         window.dbKasPengeluaranUmum = [];
         window.dbMasterKaryawan = [];
-        window.dbClaimsBulanan = {};   // map YYYY-MM -> doc
-        window.dbTutupBuku = {};       // map YYYY -> doc
+        window.dbClaimsBulanan = {};
+        window.dbTutupBuku = {};
         window.dbOwnerConfig = {
             owner1: { nama: 'Owner 1', hp: '', bank: '-', rekening: '-' },
             owner2: { nama: 'Owner 2', hp: '', bank: '-', rekening: '-' }
         };
+        window.uploadedThumbs = { dokumentasi: '', photobooth: '', undangan: '', additional: '' };
         window.editingKasEventId = null;
         window.editingMasterKaryawanId = null;
         window.currentSlipWAData = { wa: '', pesan: '' };
+
+        const THUMB_PLACEHOLDER = 'https://via.placeholder.com/100?text=No+Foto';
+        const THUMB_PREFIX = { dokumentasi: 'doc', photobooth: 'pb', undangan: 'und', additional: 'add' };
+        const FOR_KAT_LABEL = { semua: 'Semua Layanan', photobooth: 'Photobooth', dokumentasi: 'Dokumentasi', undangan: 'Undangan Digital' };
 
         const formatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
         window.formatRp = (num) => formatter.format(Math.round(Number(num) || 0));
@@ -994,8 +1138,7 @@
         window.namaBulanIndo = (ym) => {
             if (!ym || !ym.includes('-')) return ym || '-';
             const [y, m] = ym.split('-');
-            const idx = parseInt(m, 10) - 1;
-            return `${BULAN_INDO[idx] || m} ${y}`;
+            return `${BULAN_INDO[parseInt(m, 10) - 1] || m} ${y}`;
         };
         window.formatTanggalIndo = (iso) => {
             if (!iso || !iso.includes('-')) return iso || '-';
@@ -1016,7 +1159,6 @@
         const defaultMonth = `${defaultYear}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`;
         const defaultToday = `${defaultMonth}-${String(nowDate.getDate()).padStart(2, '0')}`;
 
-        // Set default pickers
         document.getElementById('kasBulanPilih').value = defaultMonth;
         document.getElementById('kasTahunPilih').value = defaultYear;
         document.getElementById('kas_tanggal').value = defaultToday;
@@ -1035,11 +1177,7 @@
         });
 
         async function initDashboardData() {
-            await Promise.all([
-                loadPricelistData(),
-                loadRiwayatInvoice(),
-                loadKasAll()
-            ]);
+            await Promise.all([loadPricelistData(), loadRiwayatInvoice(), loadKasAll()]);
             updateDashboardStats();
         }
 
@@ -1051,7 +1189,6 @@
                 document.getElementById('loginErrorMsg').innerText = "Gagal login! Periksa email & password.";
             });
         });
-
         document.getElementById('btnLogoutAction').addEventListener('click', (e) => { e.preventDefault(); signOut(auth); });
 
         // --- PRINT TARGET HELPER ---
@@ -1085,62 +1222,213 @@
         }
 
         // =================================================================
-        // PRICELIST (TETAP SEPERTI SEBELUMNYA)
+        // UPLOAD & KOMPRESI THUMBNAIL PRODUK (OTOMATIS TAMPIL DI WEB CLIENT)
+        // =================================================================
+        function supportsWebP() {
+            try {
+                const c = document.createElement('canvas');
+                return c.toDataURL('image/webp').startsWith('data:image/webp');
+            } catch (_) { return false; }
+        }
+
+        function compressImageToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('File yang dipilih bukan gambar.'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Format gambar tidak didukung atau file rusak.'));
+                    img.onload = () => {
+                        const preferWebP = file.type === 'image/png' && supportsWebP();
+                        const mime = preferWebP ? 'image/webp' : 'image/jpeg';
+                        const maxDims = [720, 560, 440, 340];
+                        const qualities = [0.78, 0.66, 0.55, 0.45];
+
+                        let bestUrl = '', bestW = img.width, bestH = img.height;
+                        for (let i = 0; i < maxDims.length; i++) {
+                            const maxD = maxDims[i];
+                            const scale = Math.min(1, maxD / Math.max(img.width, img.height));
+                            const w = Math.max(1, Math.round(img.width * scale));
+                            const h = Math.max(1, Math.round(img.height * scale));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w; canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            if (mime === 'image/jpeg') {
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, w, h);
+                            }
+                            ctx.drawImage(img, 0, 0, w, h);
+                            bestUrl = canvas.toDataURL(mime, qualities[i]);
+                            bestW = w; bestH = h;
+                            if (bestUrl.length <= 360000) break; // ~270 KB binary, sangat aman di Firestore
+                        }
+
+                        if (bestUrl.length > 650000) {
+                            reject(new Error('Ukuran gambar terlalu besar setelah dikompres. Gunakan foto lebih kecil.'));
+                            return;
+                        }
+                        const approxKB = Math.round((bestUrl.length * 0.75) / 1024);
+                        resolve({ dataUrl: bestUrl, width: bestW, height: bestH, sizeKB: approxKB });
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.setThumbPreview = function(kategori, imgUrl, metaText = '', metaClass = '') {
+            const p = THUMB_PREFIX[kategori];
+            if (!p) return;
+            const prevEl = document.getElementById(`${p}_preview`);
+            const clearBtn = document.getElementById(`${p}_clear_img`);
+            const metaEl = document.getElementById(`${p}_img_meta`);
+            prevEl.src = imgUrl || THUMB_PLACEHOLDER;
+            clearBtn.style.display = imgUrl ? 'inline-flex' : 'none';
+            metaEl.className = 'upload-meta' + (metaClass ? ` ${metaClass}` : '');
+            metaEl.innerText = metaText || 'Format JPG / PNG / WebP — otomatis dikompres & siap tampil di web client.';
+        };
+
+        async function processSelectedThumb(file, kategori) {
+            const p = THUMB_PREFIX[kategori];
+            if (!p || !file) return;
+            window.setThumbPreview(kategori, window.uploadedThumbs[kategori] || '', 'Memproses & mengompres gambar...');
+            try {
+                const res = await compressImageToDataUrl(file);
+                window.uploadedThumbs[kategori] = res.dataUrl;
+                window.setThumbPreview(kategori, res.dataUrl, `Siap disimpan (${res.width}×${res.height} px • ~${res.sizeKB} KB) — otomatis tampil di web client.`, 'ok');
+            } catch (err) {
+                window.setThumbPreview(kategori, window.uploadedThumbs[kategori] || '', err.message || 'Gagal memproses gambar.', 'err');
+                document.getElementById(`${p}_img_file`).value = '';
+            }
+        }
+
+        window.handleThumbUpload = function(inputEl, kategori) {
+            if (inputEl.files && inputEl.files[0]) processSelectedThumb(inputEl.files[0], kategori);
+        };
+        window.handleThumbDragOver = function(e, el) { e.preventDefault(); el.classList.add('drag-over'); };
+        window.handleThumbDragLeave = function(el) { el.classList.remove('drag-over'); };
+        window.handleThumbDrop = function(e, el, kategori) {
+            e.preventDefault(); el.classList.remove('drag-over');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                processSelectedThumb(e.dataTransfer.files[0], kategori);
+            }
+        };
+        window.clearThumb = function(kategori) {
+            const p = THUMB_PREFIX[kategori];
+            window.uploadedThumbs[kategori] = '';
+            document.getElementById(`${p}_img_file`).value = '';
+            window.setThumbPreview(kategori, '', 'Foto dihapus. Klik Upload untuk memilih gambar baru.');
+        };
+
+        // =================================================================
+        // PRICELIST & ADDITIONAL PACKAGE
         // =================================================================
         window.switchPriceTab = function(tabName) {
-            document.querySelectorAll('.price-tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.price-subpanel').forEach(p => p.classList.remove('active'));
-            if(tabName === 'dokumentasi') {
-                document.querySelectorAll('.price-tab-btn')[0].classList.add('active');
-                document.getElementById('subpanel-dokumentasi').classList.add('active');
-            } else if(tabName === 'photobooth') {
-                document.querySelectorAll('.price-tab-btn')[1].classList.add('active');
-                document.getElementById('subpanel-photobooth').classList.add('active');
-            } else if(tabName === 'undangan') {
-                document.querySelectorAll('.price-tab-btn')[2].classList.add('active');
-                document.getElementById('subpanel-undangan').classList.add('active');
+            document.querySelectorAll('.price-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.pricetab === tabName));
+            document.querySelectorAll('.price-subpanel').forEach(p => p.classList.toggle('active', p.id === `subpanel-${tabName}`));
+        };
+
+        window.resetPricelistForm = function(kategori) {
+            if (kategori === 'dokumentasi') {
+                document.getElementById('doc_id').value = '';
+                document.getElementById('doc_order').value = '1';
+                document.getElementById('doc_name').value = '';
+                document.getElementById('doc_price').value = '';
+                document.getElementById('doc_desc').value = '';
+                document.getElementById('doc_benefits').value = '';
+            } else if (kategori === 'photobooth') {
+                document.getElementById('pb_subkategori').value = 'qr_only';
+                document.getElementById('pb_id').value = '';
+                document.getElementById('pb_order').value = '1';
+                document.getElementById('pb_name').value = '';
+                document.getElementById('pb_price').value = '';
+                document.getElementById('pb_desc').value = '';
+            } else if (kategori === 'undangan') {
+                document.getElementById('und_id').value = '';
+                document.getElementById('und_order').value = '1';
+                document.getElementById('und_name').value = '';
+                document.getElementById('und_price').value = '';
+                document.getElementById('und_desc').value = '';
+            } else if (kategori === 'additional') {
+                document.getElementById('add_forKategori').value = 'semua';
+                document.getElementById('add_id').value = '';
+                document.getElementById('add_order').value = '1';
+                document.getElementById('add_name').value = '';
+                document.getElementById('add_satuan').value = '';
+                document.getElementById('add_price').value = '';
+                document.getElementById('add_desc').value = '';
+            }
+            const p = THUMB_PREFIX[kategori];
+            if (p) {
+                window.uploadedThumbs[kategori] = '';
+                document.getElementById(`${p}_img_file`).value = '';
+                window.setThumbPreview(kategori, '');
             }
         };
 
         window.simpanPricelist = async function(kategori) {
-            let idVal, orderVal, nameVal, priceVal, descVal, imgVal = '', subkatVal = 'umum', benefitsVal = [];
-            if(kategori === 'dokumentasi') {
-                idVal = document.getElementById('doc_id').value.trim().toLowerCase();
-                orderVal = parseInt(document.getElementById('doc_order').value) || 1;
+            let idVal, orderVal, nameVal, priceVal, descVal, subkatVal = 'umum', benefitsVal = [], satuanVal = '', forKategoriVal = '';
+            const imgVal = window.uploadedThumbs[kategori] || '';
+
+            if (kategori === 'dokumentasi') {
+                idVal = document.getElementById('doc_id').value.replace(/\s+/g, '').toLowerCase();
+                orderVal = parseInt(document.getElementById('doc_order').value, 10) || 1;
                 nameVal = document.getElementById('doc_name').value.trim();
-                priceVal = parseFloat(document.getElementById('doc_price').value) || 0;
-                imgVal = document.getElementById('doc_img').value.trim();
+                priceVal = Math.max(0, parseFloat(document.getElementById('doc_price').value) || 0);
                 descVal = document.getElementById('doc_desc').value.trim();
-                benefitsVal = document.getElementById('doc_benefits').value.split(',').map(i => i.trim()).filter(i => i);
-            } else if(kategori === 'photobooth') {
+                benefitsVal = document.getElementById('doc_benefits').value.split(',').map(i => i.trim()).filter(Boolean);
+            } else if (kategori === 'photobooth') {
                 subkatVal = document.getElementById('pb_subkategori').value;
-                idVal = document.getElementById('pb_id').value.trim().toLowerCase();
-                orderVal = parseInt(document.getElementById('pb_order').value) || 1;
+                idVal = document.getElementById('pb_id').value.replace(/\s+/g, '').toLowerCase();
+                orderVal = parseInt(document.getElementById('pb_order').value, 10) || 1;
                 nameVal = document.getElementById('pb_name').value.trim();
-                priceVal = parseFloat(document.getElementById('pb_price').value) || 0;
-                imgVal = document.getElementById('pb_img').value.trim();
+                priceVal = Math.max(0, parseFloat(document.getElementById('pb_price').value) || 0);
                 descVal = document.getElementById('pb_desc').value.trim();
-            } else if(kategori === 'undangan') {
-                idVal = document.getElementById('und_id').value.trim().toLowerCase();
-                orderVal = parseInt(document.getElementById('und_order').value) || 1;
+            } else if (kategori === 'undangan') {
+                idVal = document.getElementById('und_id').value.replace(/\s+/g, '').toLowerCase();
+                orderVal = parseInt(document.getElementById('und_order').value, 10) || 1;
                 nameVal = document.getElementById('und_name').value.trim();
-                priceVal = parseFloat(document.getElementById('und_price').value) || 0;
-                imgVal = document.getElementById('und_img').value.trim();
+                priceVal = Math.max(0, parseFloat(document.getElementById('und_price').value) || 0);
                 descVal = document.getElementById('und_desc').value.trim();
+            } else if (kategori === 'additional') {
+                forKategoriVal = document.getElementById('add_forKategori').value;
+                idVal = document.getElementById('add_id').value.replace(/\s+/g, '').toLowerCase();
+                orderVal = parseInt(document.getElementById('add_order').value, 10) || 1;
+                nameVal = document.getElementById('add_name').value.trim();
+                satuanVal = document.getElementById('add_satuan').value.trim() || 'pcs';
+                priceVal = Math.max(0, parseFloat(document.getElementById('add_price').value) || 0);
+                descVal = document.getElementById('add_desc').value.trim();
             }
 
-            if(!idVal || !nameVal) { alert("Kode Paket dan Nama Paket wajib diisi!"); return; }
+            if (!idVal || !nameVal) { alert("Kode dan Nama wajib diisi!"); return; }
+
+            const docId = `${kategori}_${subkatVal !== 'umum' ? subkatVal + '_' : ''}${idVal}`;
+            const payload = {
+                kategori, subkategori: subkatVal, order: orderVal, name: nameVal, desc: descVal,
+                img: imgVal, price: `Rp. ${priceVal.toLocaleString('id-ID')},00`, priceValue: priceVal,
+                benefits: benefitsVal, updatedAt: new Date().toISOString()
+            };
+            if (kategori === 'additional') {
+                payload.satuan = satuanVal;
+                payload.forKategori = forKategoriVal;
+            }
 
             try {
-                const docId = `${kategori}_${subkatVal !== 'umum' ? subkatVal + '_' : ''}${idVal}`;
-                await setDoc(doc(db, "pricelist", docId), {
-                    kategori, subkategori: subkatVal, order: orderVal, name: nameVal, desc: descVal,
-                    img: imgVal, price: `Rp. ${priceVal.toLocaleString('id-ID')},00`, priceValue: priceVal, benefits: benefitsVal
-                });
-                document.getElementById('statusSimpan').innerText = "Paket berhasil disimpan!";
-                loadPricelistData();
-                setTimeout(() => document.getElementById('statusSimpan').innerText = "", 2000);
-            } catch(e) { alert("Gagal menyimpan data!"); console.error(e); }
+                await setDoc(doc(db, "pricelist", docId), payload);
+                document.getElementById('statusSimpan').innerText = kategori === 'additional'
+                    ? "Additional Package berhasil disimpan & otomatis tersedia di Invoice!"
+                    : "Paket & foto thumbnail berhasil disimpan!";
+                window.resetPricelistForm(kategori);
+                await loadPricelistData();
+                setTimeout(() => document.getElementById('statusSimpan').innerText = "", 3000);
+            } catch (e) {
+                alert("Gagal menyimpan data! Periksa ukuran gambar atau koneksi Firestore.");
+                console.error(e);
+            }
         };
 
         async function loadPricelistData() {
@@ -1148,19 +1436,13 @@
                 const qSnap = await getDocs(collection(db, "pricelist"));
                 const container = document.getElementById('containerTabelPricelist');
                 container.innerHTML = ''; window.dbAllPackages = [];
-                if (qSnap.empty) {
-                    container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada paket tersimpan.</div>`;
-                    if(document.getElementById('selectedServicesList').children.length === 0) window.addServiceRow();
-                    if(document.getElementById('customItemsList').children.length === 0) window.addCustomItemRow();
-                    return;
-                }
 
                 qSnap.forEach((docSnap) => {
                     const data = docSnap.data();
                     let finalPriceVal = data.priceValue;
                     if (finalPriceVal == null) {
                         let numStr = String(data.price).replace(/[^0-9]/g, '');
-                        if(String(data.price).includes(',') && numStr.endsWith('00')) numStr = numStr.slice(0, -2);
+                        if (String(data.price).includes(',') && numStr.endsWith('00')) numStr = numStr.slice(0, -2);
                         finalPriceVal = parseInt(numStr, 10) || 0;
                     }
                     data.priceValue = finalPriceVal;
@@ -1169,98 +1451,370 @@
                     window.dbAllPackages.push({ id: docSnap.id, ...data });
                 });
 
-                window.dbAllPackages.sort((a, b) => a.kategori !== b.kategori ? (a.kategori < b.kategori ? -1 : 1) : (a.order - b.order));
-
-                ['dokumentasi', 'photobooth', 'undangan'].forEach(kat => {
-                    const paketsInKat = window.dbAllPackages.filter(p => p.kategori === kat);
-                    if(paketsInKat.length === 0) return;
-                    let tableHTML = `
-                        <table class="admin-table">
-                            <thead>
-                                <tr><th colspan="6" class="category-header"><i class="fa-solid fa-layer-group"></i> Kategori: ${kat.toUpperCase()}</th></tr>
-                                <tr><th style="width:60px;">Gambar</th><th style="width:60px;">Urutan</th><th>Nama Paket / Item</th><th>Deskripsi (Poin / Catatan)</th><th>Harga</th><th style="text-align:center; width:110px;">Aksi</th></tr>
-                            </thead><tbody>
-                    `;
-                    const renderRow = (data) => `
-                        <tr>
-                            <td><img src="${window.escapeHtml(data.img || '')}" alt="Thumb" onerror="this.src='https://via.placeholder.com/40'"></td>
-                            <td><strong>#${data.order}</strong></td>
-                            <td>${window.escapeHtml(data.name)}</td>
-                            <td style="color:var(--text-muted); font-size:0.83rem; line-height:1.4;">${window.escapeHtml(data.desc || '-').replace(/\n/g, '<br>')}</td>
-                            <td>Rp ${data.priceValue.toLocaleString('id-ID')}</td>
-                            <td style="text-align:center; white-space:nowrap;">
-                                <button class="btn btn-edit btn-sm" onclick="window.panggilEdit('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-pen"></i></button>
-                                <button class="btn btn-danger btn-sm" onclick="window.hapusPaket('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-trash"></i></button>
-                            </td>
-                        </tr>`;
-
-                    if(kat === 'photobooth') {
-                        const subKatMap = { qr_only: 'Paket QR Only', limited_print: 'Paket Limited Print', unlimited_print: 'Paket Unlimited Print', addon: 'Add-On / Tambahan' };
-                        Object.keys(subKatMap).forEach(subKey => {
-                            const subPakets = paketsInKat.filter(p => p.subkategori === subKey);
-                            if(subPakets.length > 0) {
-                                tableHTML += `<tr><td colspan="6" class="subcategory-header"><i class="fa-solid fa-angles-right"></i> ${subKatMap[subKey]}</td></tr>`;
-                                subPakets.forEach(d => tableHTML += renderRow(d));
-                            }
-                        });
-                    } else {
-                        paketsInKat.forEach(d => tableHTML += renderRow(d));
-                    }
-                    tableHTML += `</tbody></table>`;
-                    container.innerHTML += tableHTML;
+                const katOrder = { dokumentasi: 1, photobooth: 2, undangan: 3, additional: 4 };
+                window.dbAllPackages.sort((a, b) => {
+                    const oa = katOrder[a.kategori] || 99;
+                    const ob = katOrder[b.kategori] || 99;
+                    return oa !== ob ? oa - ob : (a.order - b.order);
                 });
 
-                if(document.getElementById('selectedServicesList').children.length === 0) window.addServiceRow();
-                if(document.getElementById('customItemsList').children.length === 0) window.addCustomItemRow();
+                if (window.dbAllPackages.length === 0) {
+                    container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada paket tersimpan.</div>`;
+                } else {
+                    const katTitles = {
+                        dokumentasi: 'KATEGORI: DOKUMENTASI',
+                        photobooth: 'KATEGORI: PHOTOBOOTH',
+                        undangan: 'KATEGORI: UNDANGAN DIGITAL',
+                        additional: 'KATEGORI: ADDITIONAL PACKAGE (ADD-ON)'
+                    };
+
+                    ['dokumentasi', 'photobooth', 'undangan', 'additional'].forEach(kat => {
+                        const paketsInKat = window.dbAllPackages.filter(p => p.kategori === kat);
+                        if (paketsInKat.length === 0) return;
+
+                        let tableHTML = `
+                            <table class="admin-table">
+                                <thead>
+                                    <tr><th colspan="6" class="category-header"><i class="fa-solid fa-layer-group"></i> ${katTitles[kat]}</th></tr>
+                                    <tr>
+                                        <th style="width:62px;">Foto</th>
+                                        <th style="width:60px;">Urutan</th>
+                                        <th>${kat === 'additional' ? 'Nama Add-On / Untuk' : 'Nama Paket / Item'}</th>
+                                        <th>Deskripsi (Poin / Catatan)</th>
+                                        <th>${kat === 'additional' ? 'Harga / Satuan' : 'Harga'}</th>
+                                        <th style="text-align:center; width:110px;">Aksi</th>
+                                    </tr>
+                                </thead><tbody>`;
+
+                        const renderRow = (data) => {
+                            const extraInfo = kat === 'additional'
+                                ? `<br><span class="badge badge-info">${window.escapeHtml(FOR_KAT_LABEL[data.forKategori] || 'Semua Layanan')}</span>`
+                                : '';
+                            const priceLabel = kat === 'additional' && data.satuan
+                                ? `${window.formatRp(data.priceValue)}<br><span style="font-size:0.76rem; color:var(--text-muted);">/ ${window.escapeHtml(data.satuan)}</span>`
+                                : window.formatRp(data.priceValue);
+                            return `
+                                <tr>
+                                    <td><img src="${window.escapeHtml(data.img || THUMB_PLACEHOLDER)}" alt="Thumb" onerror="this.src='${THUMB_PLACEHOLDER}'"></td>
+                                    <td><strong>#${data.order}</strong></td>
+                                    <td><strong>${window.escapeHtml(data.name)}</strong>${extraInfo}</td>
+                                    <td style="color:var(--text-muted); font-size:0.83rem; line-height:1.4;">${window.escapeHtml(data.desc || '-').replace(/\n/g, '<br>')}</td>
+                                    <td style="white-space:nowrap;">${priceLabel}</td>
+                                    <td style="text-align:center; white-space:nowrap;">
+                                        <button type="button" class="btn btn-edit btn-sm" onclick="window.panggilEdit('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="window.hapusPaket('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>`;
+                        };
+
+                        if (kat === 'photobooth') {
+                            const subKatMap = { qr_only: 'Paket QR Only', limited_print: 'Paket Limited Print', unlimited_print: 'Paket Unlimited Print', addon: 'Add-On / Tambahan (Photobooth)' };
+                            Object.keys(subKatMap).forEach(subKey => {
+                                const subPakets = paketsInKat.filter(p => p.subkategori === subKey);
+                                if (subPakets.length > 0) {
+                                    tableHTML += `<tr><td colspan="6" class="subcategory-header"><i class="fa-solid fa-angles-right"></i> ${subKatMap[subKey]}</td></tr>`;
+                                    subPakets.forEach(d => tableHTML += renderRow(d));
+                                }
+                            });
+                        } else {
+                            paketsInKat.forEach(d => tableHTML += renderRow(d));
+                        }
+                        tableHTML += `</tbody></table>`;
+                        container.innerHTML += tableHTML;
+                    });
+                }
+
+                // Pastikan minimal 1 baris siap pakai & refresh dropdown dengan data terbaru
+                if (document.getElementById('selectedServicesList').children.length === 0) window.addServiceRow();
+                if (document.getElementById('selectedAdditionalList').children.length === 0) window.addAdditionalRow();
+                if (document.getElementById('customItemsList').children.length === 0) window.addCustomItemRow();
+                window.refreshInvoiceDropdowns();
             } catch (e) { console.error(e); }
         }
 
         window.panggilEdit = function(docId) {
             const pkg = window.dbAllPackages.find(p => p.id === docId);
-            if(!pkg) return;
-            switchPriceTab(pkg.kategori);
-            if(pkg.kategori === 'dokumentasi') {
+            if (!pkg) return;
+            window.switchPriceTab(pkg.kategori);
+
+            if (pkg.kategori === 'dokumentasi') {
                 document.getElementById('doc_id').value = docId.replace('dokumentasi_', '');
                 document.getElementById('doc_order').value = pkg.order || 1;
-                document.getElementById('doc_name').value = pkg.name;
-                document.getElementById('doc_price').value = pkg.priceValue;
-                document.getElementById('doc_img').value = pkg.img || '';
-                document.getElementById('doc_preview').src = pkg.img || 'https://via.placeholder.com/100';
+                document.getElementById('doc_name').value = pkg.name || '';
+                document.getElementById('doc_price').value = pkg.priceValue || 0;
                 document.getElementById('doc_desc').value = pkg.desc || '';
                 document.getElementById('doc_benefits').value = (pkg.benefits || []).join(', ');
-            } else if(pkg.kategori === 'photobooth') {
+            } else if (pkg.kategori === 'photobooth') {
                 const sub = pkg.subkategori || 'qr_only';
                 document.getElementById('pb_subkategori').value = sub;
                 document.getElementById('pb_id').value = docId.replace(`photobooth_${sub}_`, '');
                 document.getElementById('pb_order').value = pkg.order || 1;
-                document.getElementById('pb_name').value = pkg.name;
-                document.getElementById('pb_price').value = pkg.priceValue;
-                document.getElementById('pb_img').value = pkg.img || '';
-                document.getElementById('pb_preview').src = pkg.img || 'https://via.placeholder.com/100';
+                document.getElementById('pb_name').value = pkg.name || '';
+                document.getElementById('pb_price').value = pkg.priceValue || 0;
                 document.getElementById('pb_desc').value = pkg.desc || '';
-            } else if(pkg.kategori === 'undangan') {
+            } else if (pkg.kategori === 'undangan') {
                 document.getElementById('und_id').value = docId.replace('undangan_', '');
                 document.getElementById('und_order').value = pkg.order || 1;
-                document.getElementById('und_name').value = pkg.name;
-                document.getElementById('und_price').value = pkg.priceValue;
-                document.getElementById('und_img').value = pkg.img || '';
-                document.getElementById('und_preview').src = pkg.img || 'https://via.placeholder.com/100';
+                document.getElementById('und_name').value = pkg.name || '';
+                document.getElementById('und_price').value = pkg.priceValue || 0;
                 document.getElementById('und_desc').value = pkg.desc || '';
+            } else if (pkg.kategori === 'additional') {
+                document.getElementById('add_forKategori').value = pkg.forKategori || 'semua';
+                document.getElementById('add_id').value = docId.replace('additional_', '');
+                document.getElementById('add_order').value = pkg.order || 1;
+                document.getElementById('add_name').value = pkg.name || '';
+                document.getElementById('add_satuan').value = pkg.satuan || 'pcs';
+                document.getElementById('add_price').value = pkg.priceValue || 0;
+                document.getElementById('add_desc').value = pkg.desc || '';
             }
+
+            const p = THUMB_PREFIX[pkg.kategori];
+            if (p) {
+                document.getElementById(`${p}_img_file`).value = '';
+                window.uploadedThumbs[pkg.kategori] = pkg.img || '';
+                window.setThumbPreview(
+                    pkg.kategori,
+                    pkg.img || '',
+                    pkg.img ? 'Foto saat ini tersimpan. Upload foto baru jika ingin mengganti.' : 'Belum ada foto. Silakan upload thumbnail.',
+                    pkg.img ? 'ok' : ''
+                );
+            }
+
             window.switchMainPanel('kelola-harga');
-            window.scrollTo({top: 0, behavior: 'smooth'});
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.hapusPaket = async function(docId) {
-            if(confirm(`Yakin ingin menghapus paket ini?`)) {
-                try { await deleteDoc(doc(db, "pricelist", docId)); loadPricelistData(); alert("Paket berhasil dihapus!"); }
-                catch(e) { alert("Gagal menghapus."); }
-            }
+            if (!confirm(`Yakin ingin menghapus item pricelist ini?`)) return;
+            try {
+                await deleteDoc(doc(db, "pricelist", docId));
+                await loadPricelistData();
+                alert("Item berhasil dihapus!");
+            } catch (e) { alert("Gagal menghapus."); }
         };
 
         // =================================================================
-        // INVOICE (TETAP LENGKAP + TOMBOL + KAS)
+        // INVOICE BUILDER (LAYANAN UTAMA + ADDITIONAL PACKAGE + CUSTOM)
         // =================================================================
+        function buildServiceOptionsHTML() {
+            const groups = [
+                { key: 'dokumentasi', label: 'Dokumentasi', items: [] },
+                { key: 'photobooth', label: 'Photobooth', items: [] },
+                { key: 'undangan', label: 'Undangan Digital', items: [] }
+            ];
+            window.dbAllPackages.forEach(pkg => {
+                if (pkg.kategori === 'dokumentasi') groups[0].items.push(pkg);
+                else if (pkg.kategori === 'photobooth' && pkg.subkategori !== 'addon') groups[1].items.push(pkg);
+                else if (pkg.kategori === 'undangan') groups[2].items.push(pkg);
+            });
+            let html = '<option value="" data-price="0" data-name="" data-satuan="">-- Pilih Paket Layanan Utama --</option>';
+            groups.forEach(g => {
+                if (g.items.length === 0) return;
+                html += `<optgroup label="${g.label}">`;
+                g.items.forEach(pkg => {
+                    const display = `[${g.label.toUpperCase()}] ${pkg.name}`;
+                    html += `<option value="${window.escapeHtml(pkg.id)}" data-price="${pkg.priceValue || 0}" data-name="${window.escapeHtml(display)}" data-satuan="paket">${window.escapeHtml(display)} (${window.formatRp(pkg.priceValue || 0)})</option>`;
+                });
+                html += `</optgroup>`;
+            });
+            return html;
+        }
+
+        function buildAdditionalOptionsHTML() {
+            const addGlobal = window.dbAllPackages.filter(p => p.kategori === 'additional');
+            const addPB = window.dbAllPackages.filter(p => p.kategori === 'photobooth' && p.subkategori === 'addon');
+            let html = '<option value="" data-price="0" data-name="" data-satuan="">-- Pilih Additional Package / Add-On --</option>';
+            if (addGlobal.length > 0) {
+                html += `<optgroup label="Additional Package">`;
+                addGlobal.forEach(pkg => {
+                    const satuan = pkg.satuan || 'pcs';
+                    const forLbl = FOR_KAT_LABEL[pkg.forKategori] ? ` • ${FOR_KAT_LABEL[pkg.forKategori]}` : '';
+                    html += `<option value="${window.escapeHtml(pkg.id)}" data-price="${pkg.priceValue || 0}" data-name="${window.escapeHtml(pkg.name)}" data-satuan="${window.escapeHtml(satuan)}">${window.escapeHtml(pkg.name)} (${window.formatRp(pkg.priceValue || 0)}/${window.escapeHtml(satuan)}${window.escapeHtml(forLbl)})</option>`;
+                });
+                html += `</optgroup>`;
+            }
+            if (addPB.length > 0) {
+                html += `<optgroup label="Add-On Photobooth">`;
+                addPB.forEach(pkg => {
+                    html += `<option value="${window.escapeHtml(pkg.id)}" data-price="${pkg.priceValue || 0}" data-name="${window.escapeHtml(pkg.name)}" data-satuan="item">${window.escapeHtml(pkg.name)} (${window.formatRp(pkg.priceValue || 0)})</option>`;
+                });
+                html += `</optgroup>`;
+            }
+            return html;
+        }
+
+        window.refreshInvoiceDropdowns = function() {
+            const svcOpts = buildServiceOptionsHTML();
+            document.querySelectorAll('.service-select').forEach(sel => {
+                const prev = sel.value;
+                sel.innerHTML = svcOpts;
+                if (prev) sel.value = prev;
+            });
+            const addOpts = buildAdditionalOptionsHTML();
+            document.querySelectorAll('.additional-select').forEach(sel => {
+                const prev = sel.value;
+                sel.innerHTML = addOpts;
+                if (prev) sel.value = prev;
+            });
+            window.recalcInvoicePreview();
+        };
+
+        window.addServiceRow = function() {
+            const container = document.getElementById('selectedServicesList');
+            const div = document.createElement('div');
+            div.className = 'grid-invoice-row service-row';
+            div.innerHTML = `
+                <div>
+                    <span class="mini-label">Paket Layanan</span>
+                    <select class="form-control service-select" onchange="window.onInvoicePackageChange(this)">${buildServiceOptionsHTML()}</select>
+                </div>
+                <div>
+                    <span class="mini-label">Qty</span>
+                    <input type="number" class="form-control item-qty" min="1" step="1" value="1" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Harga Satuan (Rp)</span>
+                    <input type="number" class="form-control item-unit-price" min="0" value="0" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Subtotal</span>
+                    <input type="text" class="form-control item-subtotal readonly-gold" value="Rp 0" readonly>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" style="height:40px;" onclick="this.closest('.grid-invoice-row').remove(); window.recalcInvoicePreview();"><i class="fa-solid fa-trash"></i></button>`;
+            container.appendChild(div);
+        };
+
+        window.addAdditionalRow = function() {
+            const container = document.getElementById('selectedAdditionalList');
+            const div = document.createElement('div');
+            div.className = 'grid-invoice-row additional-row';
+            div.innerHTML = `
+                <div>
+                    <span class="mini-label">Pilih Additional Package</span>
+                    <select class="form-control additional-select" onchange="window.onInvoicePackageChange(this)">${buildAdditionalOptionsHTML()}</select>
+                </div>
+                <div>
+                    <span class="mini-label">Qty</span>
+                    <input type="number" class="form-control item-qty" min="1" step="1" value="1" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Harga Satuan (Rp)</span>
+                    <input type="number" class="form-control item-unit-price" min="0" value="0" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Subtotal</span>
+                    <input type="text" class="form-control item-subtotal readonly-gold" value="Rp 0" readonly>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" style="height:40px;" onclick="this.closest('.grid-invoice-row').remove(); window.recalcInvoicePreview();"><i class="fa-solid fa-trash"></i></button>`;
+            container.appendChild(div);
+        };
+
+        window.addCustomItemRow = function() {
+            const container = document.getElementById('customItemsList');
+            const div = document.createElement('div');
+            div.className = 'grid-invoice-row custom-row';
+            div.innerHTML = `
+                <div>
+                    <span class="mini-label">Nama Charge / Item Lain</span>
+                    <input type="text" class="form-control custom-name" placeholder="Misal: Transport Luar Kota / Overtime" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Qty</span>
+                    <input type="number" class="form-control item-qty" min="1" step="1" value="1" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Harga Satuan (Rp)</span>
+                    <input type="number" class="form-control item-unit-price" value="0" oninput="window.recalcInvoicePreview()">
+                </div>
+                <div>
+                    <span class="mini-label">Subtotal</span>
+                    <input type="text" class="form-control item-subtotal readonly-gold" value="Rp 0" readonly>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" style="height:40px;" onclick="this.closest('.grid-invoice-row').remove(); window.recalcInvoicePreview();"><i class="fa-solid fa-trash"></i></button>`;
+            container.appendChild(div);
+        };
+
+        window.onInvoicePackageChange = function(selectEl) {
+            const opt = selectEl.options[selectEl.selectedIndex];
+            const price = parseFloat(opt.getAttribute('data-price')) || 0;
+            selectEl.closest('.grid-invoice-row').querySelector('.item-unit-price').value = price;
+            window.recalcInvoicePreview();
+        };
+
+        function readInvoiceFormData() {
+            const itemsData = [];
+            let serviceSub = 0, additionalSub = 0, customSub = 0;
+
+            document.querySelectorAll('#selectedServicesList .service-row').forEach(row => {
+                const sel = row.querySelector('.service-select');
+                const opt = sel.options[sel.selectedIndex];
+                const name = opt ? (opt.getAttribute('data-name') || '') : '';
+                const satuan = opt ? (opt.getAttribute('data-satuan') || 'paket') : 'paket';
+                const qty = Math.max(1, parseInt(row.querySelector('.item-qty').value, 10) || 1);
+                const unitPrice = parseFloat(row.querySelector('.item-unit-price').value) || 0;
+                const sub = Math.round(qty * unitPrice);
+                row.querySelector('.item-subtotal').value = window.formatRp(sub);
+                if (sel.value && name && unitPrice > 0) {
+                    itemsData.push({ type: 'service', pkgId: sel.value, name, satuan, qty, unitPrice, price: sub });
+                    serviceSub += sub;
+                }
+            });
+
+            document.querySelectorAll('#selectedAdditionalList .additional-row').forEach(row => {
+                const sel = row.querySelector('.additional-select');
+                const opt = sel.options[sel.selectedIndex];
+                const name = opt ? (opt.getAttribute('data-name') || '') : '';
+                const satuan = opt ? (opt.getAttribute('data-satuan') || 'pcs') : 'pcs';
+                const qty = Math.max(1, parseInt(row.querySelector('.item-qty').value, 10) || 1);
+                const unitPrice = parseFloat(row.querySelector('.item-unit-price').value) || 0;
+                const sub = Math.round(qty * unitPrice);
+                row.querySelector('.item-subtotal').value = window.formatRp(sub);
+                if (sel.value && name && unitPrice > 0) {
+                    itemsData.push({ type: 'additional', pkgId: sel.value, name, satuan, qty, unitPrice, price: sub });
+                    additionalSub += sub;
+                }
+            });
+
+            document.querySelectorAll('#customItemsList .custom-row').forEach(row => {
+                const name = row.querySelector('.custom-name').value.trim();
+                const qty = Math.max(1, parseInt(row.querySelector('.item-qty').value, 10) || 1);
+                const unitPrice = parseFloat(row.querySelector('.item-unit-price').value) || 0;
+                const sub = Math.round(qty * unitPrice);
+                row.querySelector('.item-subtotal').value = window.formatRp(sub);
+                if (name && unitPrice !== 0) {
+                    itemsData.push({ type: 'custom', name, satuan: 'item', qty, unitPrice, price: sub });
+                    customSub += sub;
+                }
+            });
+
+            const subtotalSum = serviceSub + additionalSub + customSub;
+            const diskonTipe = document.getElementById('invDiskonTipe').value;
+            const diskonNilaiInput = Math.max(0, parseFloat(document.getElementById('invDiskonNilai').value) || 0);
+            const dpInput = Math.max(0, parseFloat(document.getElementById('invDP').value) || 0);
+
+            const diskonNominal = diskonTipe === 'persen'
+                ? Math.round((subtotalSum * Math.min(100, diskonNilaiInput)) / 100)
+                : Math.min(subtotalSum, diskonNilaiInput);
+            const totalTagihan = Math.max(0, subtotalSum - diskonNominal);
+            const dpTerbayar = Math.min(totalTagihan, dpInput);
+            const sisaTagihan = Math.max(0, totalTagihan - dpTerbayar);
+
+            return { itemsData, serviceSub, additionalSub, customSub, subtotalSum, diskonTipe, diskonNilaiInput, diskonNominal, totalTagihan, dpTerbayar, sisaTagihan };
+        }
+
+        window.recalcInvoicePreview = function() {
+            const d = readInvoiceFormData();
+            document.getElementById('live_service').innerText = window.formatRp(d.serviceSub);
+            document.getElementById('live_additional').innerText = window.formatRp(d.additionalSub);
+            document.getElementById('live_custom').innerText = window.formatRp(d.customSub);
+            document.getElementById('live_subtotal').innerText = window.formatRp(d.subtotalSum);
+            document.getElementById('live_diskonLabel').innerText = d.diskonTipe === 'persen' && d.diskonNilaiInput > 0 ? `(${d.diskonNilaiInput}%)` : '';
+            document.getElementById('live_diskon').innerText = `-${window.formatRp(d.diskonNominal)}`;
+            document.getElementById('live_total').innerText = window.formatRp(d.totalTagihan);
+            document.getElementById('live_dp').innerText = window.formatRp(d.dpTerbayar);
+            document.getElementById('live_sisa').innerText = window.formatRp(d.sisaTagihan);
+        };
+
         window.loadRiwayatInvoice = async function() {
             try {
                 const q = query(collection(db, "invoices"), orderBy("createdAt", "desc"));
@@ -1271,7 +1825,7 @@
                 const impSel = document.getElementById('kas_importInvoice');
                 impSel.innerHTML = '<option value="">-- Pilih Invoice untuk Isi Otomatis --</option>';
 
-                if(qSnap.empty) {
+                if (qSnap.empty) {
                     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Belum ada invoice.</td></tr>`;
                     updateDashboardStats();
                     return;
@@ -1281,18 +1835,20 @@
                     const data = docSnap.data(); data.id = docSnap.id;
                     window.dbSemuaInvoice.push(data);
                     const sisa = Math.max(0, (Number(data.total) || 0) - (Number(data.dp) || 0));
+                    const addCount = (data.items || []).filter(i => i.type === 'additional').length;
+                    const addonBadge = addCount > 0 ? `<br><span class="badge badge-warning">+${addCount} Add-On</span>` : '';
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td><strong style="color:var(--accent-gold);">${window.escapeHtml(data.invoiceNo)}</strong></td>
+                        <td><strong style="color:var(--accent-gold);">${window.escapeHtml(data.invoiceNo)}</strong>${addonBadge}</td>
                         <td>${window.escapeHtml(data.tanggal || '-')}</td>
                         <td><strong>${window.escapeHtml(data.nama)}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${window.escapeHtml(data.alamat || '-')}</span></td>
                         <td><strong>Total: ${window.formatRp(data.total)}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">DP: ${window.formatRp(data.dp)} | Sisa: ${window.formatRp(sisa)}</span></td>
                         <td style="text-align:center; white-space:nowrap;">
-                            <button class="btn btn-primary btn-sm" onclick="window.cetakUlangInvoice('${window.escapeHtml(data.id)}')" title="Cetak PDF"><i class="fa-solid fa-print"></i> PDF</button>
-                            <button class="btn btn-success btn-sm" onclick="window.kirimWA('${window.escapeHtml(data.id)}')" title="Kirim WA + PDF"><i class="fa-brands fa-whatsapp"></i> WA</button>
-                            <button class="btn btn-edit btn-sm" onclick="window.tarikInvoiceKeKas('${window.escapeHtml(data.id)}')" title="Catat ke Kas Operasional"><i class="fa-solid fa-wallet"></i> +Kas</button>
-                            <button class="btn btn-danger btn-sm" onclick="window.hapusInvoice('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="window.cetakUlangInvoice('${window.escapeHtml(data.id)}')" title="Cetak PDF"><i class="fa-solid fa-print"></i> PDF</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="window.kirimWA('${window.escapeHtml(data.id)}')" title="Kirim WA + PDF"><i class="fa-brands fa-whatsapp"></i> WA</button>
+                            <button type="button" class="btn btn-edit btn-sm" onclick="window.tarikInvoiceKeKas('${window.escapeHtml(data.id)}')" title="Catat ke Kas Operasional"><i class="fa-solid fa-wallet"></i> +Kas</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="window.hapusInvoice('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-trash"></i></button>
                         </td>`;
                     tbody.appendChild(tr);
 
@@ -1312,45 +1868,31 @@
             const catatan = document.getElementById('invCatatan').value.trim() || '';
             const wa = window.normalizeWA(document.getElementById('invWA').value);
 
-            const diskonTipe = document.getElementById('invDiskonTipe').value;
-            const diskonNilaiInput = Math.max(0, parseFloat(document.getElementById('invDiskonNilai').value) || 0);
-            const dpInput = Math.max(0, parseFloat(document.getElementById('invDP').value) || 0);
-
-            let itemsData = []; let subtotalSum = 0;
-            document.querySelectorAll('#selectedServicesList .grid-invoice').forEach(row => {
-                const name = row.querySelector('.service-select').value;
-                const price = parseFloat(row.querySelector('.service-price').value) || 0;
-                if(name && price > 0) { itemsData.push({ name, price }); subtotalSum += price; }
-            });
-            document.querySelectorAll('#customItemsList .grid-invoice').forEach(row => {
-                const name = row.querySelector('.custom-name').value.trim();
-                const price = parseFloat(row.querySelector('.custom-price').value) || 0;
-                if(name && price !== 0) { itemsData.push({ name, price }); subtotalSum += price; }
-            });
-
-            if(itemsData.length === 0) { alert("Isi minimal 1 layanan atau item tambahan!"); return; }
-
-            let diskonNominal = 0;
-            if(diskonTipe === 'persen') {
-                diskonNominal = Math.round((subtotalSum * Math.min(100, diskonNilaiInput)) / 100);
-            } else {
-                diskonNominal = Math.min(subtotalSum, diskonNilaiInput);
-            }
-            const totalTagihan = Math.max(0, subtotalSum - diskonNominal);
-            const dpTerbayar = Math.min(totalTagihan, dpInput);
-            const sisaTagihan = Math.max(0, totalTagihan - dpTerbayar);
+            const d = readInvoiceFormData();
+            if (d.itemsData.length === 0) { alert("Isi minimal 1 layanan, additional package, atau charge lain!"); return; }
 
             const currentYear = new Date().getFullYear();
             let maxSequence = 0;
-            window.dbSemuaInvoice.forEach(inv => { if(inv.year === currentYear && inv.sequence > maxSequence) maxSequence = inv.sequence; });
+            window.dbSemuaInvoice.forEach(inv => { if (inv.year === currentYear && inv.sequence > maxSequence) maxSequence = inv.sequence; });
             const nextSequence = maxSequence + 1;
             const newInvoiceNo = `INV/ARLens/${currentYear}/${String(nextSequence).padStart(3, '0')}`;
 
             const invoicePayload = {
                 invoiceNo: newInvoiceNo, year: currentYear, sequence: nextSequence,
-                nama, tanggal, alamat, catatan, wa, items: itemsData,
-                subtotal: subtotalSum, diskonTipe, diskonNilaiInput, diskonNominal,
-                total: totalTagihan, dp: dpTerbayar, sisa: sisaTagihan, createdAt: new Date().toISOString()
+                nama, tanggal, alamat, catatan, wa,
+                items: d.itemsData,
+                additionalItems: d.itemsData.filter(i => i.type === 'additional'),
+                subtotalService: d.serviceSub,
+                subtotalAdditional: d.additionalSub,
+                subtotalCustom: d.customSub,
+                subtotal: d.subtotalSum,
+                diskonTipe: d.diskonTipe,
+                diskonNilaiInput: d.diskonNilaiInput,
+                diskonNominal: d.diskonNominal,
+                total: d.totalTagihan,
+                dp: d.dpTerbayar,
+                sisa: d.sisaTagihan,
+                createdAt: new Date().toISOString()
             };
 
             try {
@@ -1369,10 +1911,23 @@
                 document.getElementById('invDiskonNilai').value = '0';
                 document.getElementById('invDP').value = '0';
                 document.getElementById('selectedServicesList').innerHTML = '';
+                document.getElementById('selectedAdditionalList').innerHTML = '';
                 document.getElementById('customItemsList').innerHTML = '';
-                window.addServiceRow(); window.addCustomItemRow();
-            } catch(e) { alert("Gagal menyimpan invoice!"); console.error(e); }
+                window.addServiceRow();
+                window.addAdditionalRow();
+                window.addCustomItemRow();
+                window.recalcInvoicePreview();
+            } catch (e) { alert("Gagal menyimpan invoice!"); console.error(e); }
         };
+
+        function parseInvoiceItem(item) {
+            const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
+            const unitPrice = item.unitPrice != null ? Number(item.unitPrice) : (Number(item.price) || 0);
+            const subtotal = item.unitPrice != null ? Math.round(qty * unitPrice) : (Number(item.price) || 0);
+            const satuan = item.satuan || '';
+            const type = item.type || 'service';
+            return { qty, unitPrice, subtotal, satuan, type, name: item.name || '-' };
+        }
 
         window.renderTampilanInvoice = function(data) {
             document.getElementById('printNoInv').innerText = data.invoiceNo;
@@ -1382,13 +1937,22 @@
             document.getElementById('printTanggal').innerText = data.tanggal || '-';
 
             const tbody = document.getElementById('printTableBody'); tbody.innerHTML = '';
-            (data.items || []).forEach(item => {
+            (data.items || []).forEach(rawItem => {
+                const it = parseInvoiceItem(rawItem);
+                const badge = it.type === 'additional'
+                    ? `<span class="inv-tag-addon">Add-On</span>`
+                    : (it.type === 'custom' ? `<span class="inv-tag-custom">Tambahan</span>` : '');
+                const qtyText = it.satuan && it.type === 'additional' ? `${it.qty} ${window.escapeHtml(it.satuan)}` : `${it.qty}`;
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${window.escapeHtml(item.name)}</td><td style="text-align:center;">1</td><td style="text-align:right;">${window.formatRp(item.price)}</td><td style="text-align:right;">${window.formatRp(item.price)}</td>`;
+                tr.innerHTML = `
+                    <td>${badge}${window.escapeHtml(it.name)}</td>
+                    <td style="text-align:center;">${qtyText}</td>
+                    <td style="text-align:right;">${window.formatRp(it.unitPrice)}</td>
+                    <td style="text-align:right;"><strong>${window.formatRp(it.subtotal)}</strong></td>`;
                 tbody.appendChild(tr);
             });
 
-            const subtotal = data.subtotal != null ? data.subtotal : (data.items || []).reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+            const subtotal = data.subtotal != null ? data.subtotal : (data.items || []).reduce((acc, it) => acc + parseInvoiceItem(it).subtotal, 0);
             const diskonNominal = data.diskonNominal || 0;
             const total = data.total != null ? data.total : Math.max(0, subtotal - diskonNominal);
             const dp = data.dp || 0;
@@ -1409,33 +1973,47 @@
 
         window.cetakUlangInvoice = function(docId) {
             const invoice = window.dbSemuaInvoice.find(inv => inv.id === docId);
-            if(!invoice) return;
+            if (!invoice) return;
             window.switchMainPanel('buat-invoice');
             document.getElementById('formBuatInvoice').style.display = 'none';
             window.renderTampilanInvoice(invoice);
             document.getElementById('invoicePreview').style.display = 'block';
             window.activatePrintPreview('buat-invoice', 'invoicePreview');
-            window.scrollTo({top: 0, behavior: 'smooth'});
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.kirimWA = function(docId) {
             const invoice = window.dbSemuaInvoice.find(inv => inv.id === docId);
-            if(!invoice) return;
-            if(!invoice.wa) { alert("Nomor WA pelanggan belum diisi pada invoice ini."); return; }
-            if(!confirm("Kirim Invoice via WhatsApp & PDF?\n\n1. Dialog cetak akan terbuka — pilih 'Save as PDF'.\n2. WhatsApp akan terbuka dengan pesan rincian.\n3. Lampirkan file PDF yang baru disimpan ke chat pelanggan.")) return;
+            if (!invoice) return;
+            if (!invoice.wa) { alert("Nomor WA pelanggan belum diisi pada invoice ini."); return; }
+            if (!confirm("Kirim Invoice via WhatsApp & PDF?\n\n1. Dialog cetak akan terbuka — pilih 'Save as PDF'.\n2. WhatsApp akan terbuka dengan pesan rincian.\n3. Lampirkan file PDF yang baru disimpan ke chat pelanggan.")) return;
 
             window.cetakUlangInvoice(docId);
-            const subtotal = invoice.subtotal != null ? invoice.subtotal : (invoice.items || []).reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+            const itemsParsed = (invoice.items || []).map(parseInvoiceItem);
+            const formatLine = (it) => {
+                const qtyStr = it.satuan && it.type === 'additional' ? `${it.qty} ${it.satuan}` : `${it.qty}x`;
+                return it.qty > 1 || (it.type === 'additional' && it.satuan)
+                    ? `• ${it.name} (${qtyStr} × ${window.formatRp(it.unitPrice)}): ${window.formatRp(it.subtotal)}\n`
+                    : `• ${it.name}: ${window.formatRp(it.subtotal)}\n`;
+            };
+            const listSvc = itemsParsed.filter(i => i.type === 'service').map(formatLine).join('');
+            const listAdd = itemsParsed.filter(i => i.type === 'additional').map(formatLine).join('');
+            const listCus = itemsParsed.filter(i => i.type === 'custom').map(formatLine).join('');
+
+            let rincianBlok = '';
+            if (listSvc) rincianBlok += `*Rincian Layanan Utama*\n${listSvc}\n`;
+            if (listAdd) rincianBlok += `*Additional Package / Add-On*\n${listAdd}\n`;
+            if (listCus) rincianBlok += `*Item / Charge Tambahan*\n${listCus}\n`;
+
+            const subtotal = invoice.subtotal != null ? invoice.subtotal : itemsParsed.reduce((a, b) => a + b.subtotal, 0);
             const diskonNominal = invoice.diskonNominal || 0;
             const total = invoice.total != null ? invoice.total : Math.max(0, subtotal - diskonNominal);
             const dp = invoice.dp || 0;
             const sisa = invoice.sisa != null ? invoice.sisa : Math.max(0, total - dp);
-            let rincianItem = '';
-            (invoice.items || []).forEach(it => rincianItem += `• ${it.name}: ${window.formatRp(it.price)}\n`);
-            let barisDiskon = diskonNominal > 0 ? `Diskon${invoice.diskonTipe === 'persen' ? ` (${invoice.diskonNilaiInput}%)` : ''}: -${window.formatRp(diskonNominal)}\n` : '';
+            const barisDiskon = diskonNominal > 0 ? `Diskon${invoice.diskonTipe === 'persen' ? ` (${invoice.diskonNilaiInput}%)` : ''}: -${window.formatRp(diskonNominal)}\n` : '';
             const barisCatatan = invoice.catatan ? `\nCatatan: ${invoice.catatan}\n` : '\n';
 
-            const pesan = `Halo kak *${invoice.nama}*,\nTerima kasih telah mempercayakan dokumentasi momen berharga Anda kepada *ARLENS.ID*.\n\nBersama pesan ini, kami juga menyiapkan dokumen *PDF Invoice* (mohon cek file PDF terlampir).\n\n*Detail Pelanggan & Acara*\n• No. Invoice: *${invoice.invoiceNo}*\n• Nama: ${invoice.nama}\n• Tanggal Acara: ${invoice.tanggal || '-'}\n• Lokasi/Alamat: ${invoice.alamat || '-'}\n\n*Rincian Layanan / Item*\n${rincianItem}\n*Ringkasan Pembayaran*\nSubtotal: ${window.formatRp(subtotal)}\n${barisDiskon}*Total Tagihan: ${window.formatRp(total)}*\nDP / Uang Muka: ${window.formatRp(dp)}\n*Sisa Tagihan: ${window.formatRp(sisa)}*${barisCatatan}\nJika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima kasih 🙏`;
+            const pesan = `Halo kak *${invoice.nama}*,\nTerima kasih telah mempercayakan dokumentasi momen berharga Anda kepada *ARLENS.ID*.\n\nBersama pesan ini, kami juga menyiapkan dokumen *PDF Invoice* (mohon cek file PDF terlampir).\n\n*Detail Pelanggan & Acara*\n• No. Invoice: *${invoice.invoiceNo}*\n• Nama: ${invoice.nama}\n• Tanggal Acara: ${invoice.tanggal || '-'}\n• Lokasi/Alamat: ${invoice.alamat || '-'}\n\n${rincianBlok}*Ringkasan Pembayaran*\nSubtotal: ${window.formatRp(subtotal)}\n${barisDiskon}*Total Tagihan: ${window.formatRp(total)}*\nDP / Uang Muka: ${window.formatRp(dp)}\n*Sisa Tagihan: ${window.formatRp(sisa)}*${barisCatatan}\nJika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima kasih 🙏`;
 
             setTimeout(() => {
                 window.print();
@@ -1444,8 +2022,8 @@
         };
 
         window.hapusInvoice = async function(docId) {
-            if(confirm("Yakin hapus riwayat invoice ini?")) {
-                try { await deleteDoc(doc(db, "invoices", docId)); window.loadRiwayatInvoice(); } catch(e) { alert("Gagal menghapus."); }
+            if (confirm("Yakin hapus riwayat invoice ini?")) {
+                try { await deleteDoc(doc(db, "invoices", docId)); window.loadRiwayatInvoice(); } catch (e) { alert("Gagal menghapus."); }
             }
         };
 
@@ -1461,7 +2039,6 @@
         // =================================================================
         async function loadKasAll() {
             try {
-                // 1. Owner Config
                 const cfgSnap = await getDoc(doc(db, "settings", "kas_config"));
                 if (cfgSnap.exists()) {
                     const c = cfgSnap.data();
@@ -1472,35 +2049,29 @@
                 }
                 populateOwnerConfigForm();
 
-                // 2. Master Karyawan
                 const mkSnap = await getDocs(collection(db, "kas_karyawan"));
                 window.dbMasterKaryawan = [];
                 mkSnap.forEach(d => window.dbMasterKaryawan.push({ id: d.id, ...d.data() }));
                 window.dbMasterKaryawan.sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
                 renderMasterKaryawanTable();
 
-                // 3. Events
                 const evSnap = await getDocs(query(collection(db, "kas_events"), orderBy("tanggal", "desc")));
                 window.dbKasEvents = [];
                 evSnap.forEach(d => window.dbKasEvents.push({ id: d.id, ...d.data() }));
 
-                // 4. Pengeluaran Kas Umum
                 const expSnap = await getDocs(collection(db, "kas_pengeluaran_umum"));
                 window.dbKasPengeluaranUmum = [];
                 expSnap.forEach(d => window.dbKasPengeluaranUmum.push({ id: d.id, ...d.data() }));
                 window.dbKasPengeluaranUmum.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
 
-                // 5. Claims Bulanan
                 const clSnap = await getDocs(collection(db, "kas_claims_bulanan"));
                 window.dbClaimsBulanan = {};
                 clSnap.forEach(d => window.dbClaimsBulanan[d.id] = { id: d.id, ...d.data() });
 
-                // 6. Tutup Buku Tahunan
                 const tbSnap = await getDocs(collection(db, "kas_tutup_buku"));
                 window.dbTutupBuku = {};
                 tbSnap.forEach(d => window.dbTutupBuku[d.id] = { id: d.id, ...d.data() });
 
-                // Ensure at least 1 crew row & 1 ops row on initial load
                 if (document.getElementById('kasCrewRows').children.length === 0) window.addKaryawanRow();
                 if (document.getElementById('kasOpsRows').children.length === 0) window.addOpsRow();
 
@@ -1510,12 +2081,9 @@
                 window.renderSlipCrewTables();
                 window.recalcKasEventForm();
                 updateDashboardStats();
-            } catch (e) {
-                console.error("Error loadKasAll:", e);
-            }
+            } catch (e) { console.error("Error loadKasAll:", e); }
         }
 
-        // --- TAB SWITCHING KAS ---
         window.switchKasTab = function(tabId) {
             window.tutupPreviewSlip();
             document.querySelectorAll('.kas-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.kastab === tabId));
@@ -1525,7 +2093,6 @@
             if (tabId === 'kas-slip-crew') window.renderSlipCrewTables();
         };
 
-        // --- MASTER OWNER ---
         function populateOwnerConfigForm() {
             const { owner1, owner2 } = window.dbOwnerConfig;
             document.getElementById('own1_nama').value = owner1.nama || '';
@@ -1564,7 +2131,6 @@
             } catch (e) { alert("Gagal menyimpan profil owner."); console.error(e); }
         };
 
-        // --- MASTER KARYAWAN ---
         function renderMasterKaryawanTable() {
             const tbody = document.getElementById('masterKaryawanTableBody');
             if (window.dbMasterKaryawan.length === 0) {
@@ -1596,9 +2162,7 @@
         function refreshCrewMasterDropdowns() {
             const opts = buildMasterKaryawanOptions();
             document.querySelectorAll('.kr-master-select').forEach(sel => {
-                const prev = sel.value;
-                sel.innerHTML = opts;
-                sel.value = prev;
+                const prev = sel.value; sel.innerHTML = opts; sel.value = prev;
             });
         }
 
@@ -1612,11 +2176,8 @@
 
             const payload = { nama, hp, bank, rekening, tarifPerJam, createdAt: new Date().toISOString() };
             try {
-                if (window.editingMasterKaryawanId) {
-                    await setDoc(doc(db, "kas_karyawan", window.editingMasterKaryawanId), payload);
-                } else {
-                    await addDoc(collection(db, "kas_karyawan"), payload);
-                }
+                if (window.editingMasterKaryawanId) await setDoc(doc(db, "kas_karyawan", window.editingMasterKaryawanId), payload);
+                else await addDoc(collection(db, "kas_karyawan"), payload);
                 window.resetMasterKaryawanForm();
                 const mkSnap = await getDocs(collection(db, "kas_karyawan"));
                 window.dbMasterKaryawan = [];
@@ -1661,7 +2222,6 @@
             } catch (e) { alert("Gagal menghapus."); }
         };
 
-        // --- FORM DINAMIS EVENT: KARYAWAN & OPERASIONAL ---
         window.addKaryawanRow = function(prefill = null) {
             const container = document.getElementById('kasCrewRows');
             const card = document.createElement('div');
@@ -1714,8 +2274,7 @@
 
         function readKasEventFormValues() {
             const uangMasuk = Math.max(0, parseFloat(document.getElementById('kas_uangMasuk').value) || 0);
-            const karyawan = [];
-            let totalGajiKaryawan = 0;
+            const karyawan = []; let totalGajiKaryawan = 0;
             document.querySelectorAll('#kasCrewRows .crew-row-card').forEach(card => {
                 const nama = card.querySelector('.kr-nama').value.trim();
                 const hp = card.querySelector('.kr-hp').value.trim();
@@ -1730,24 +2289,17 @@
                     totalGajiKaryawan += total;
                 }
             });
-
-            const operasional = [];
-            let totalOperasional = 0;
+            const operasional = []; let totalOperasional = 0;
             document.querySelectorAll('#kasOpsRows .grid-ops').forEach(row => {
                 const nama = row.querySelector('.ops-nama').value.trim();
                 const biaya = Math.max(0, parseFloat(row.querySelector('.ops-biaya').value) || 0);
-                if (nama || biaya > 0) {
-                    operasional.push({ nama: nama || 'Biaya Operasional', biaya });
-                    totalOperasional += biaya;
-                }
+                if (nama || biaya > 0) { operasional.push({ nama: nama || 'Biaya Operasional', biaya }); totalOperasional += biaya; }
             });
-
             const labaBersih = uangMasuk - totalGajiKaryawan - totalOperasional;
             const kas30 = labaBersih > 0 ? Math.round(labaBersih * 0.30) : 0;
             const owner70 = labaBersih > 0 ? (labaBersih - kas30) : 0;
             const owner1Bagian = Math.floor(owner70 / 2);
             const owner2Bagian = owner70 - owner1Bagian;
-
             return { uangMasuk, karyawan, jumlahKaryawan: karyawan.length, totalGajiKaryawan, operasional, totalOperasional, labaBersih, kas30, owner70, owner1Bagian, owner2Bagian };
         }
 
@@ -1761,10 +2313,8 @@
             document.getElementById('prev_net').innerText = window.formatRp(v.labaBersih);
             document.getElementById('prev_kas30').innerText = window.formatRp(v.kas30);
             document.getElementById('prev_owner70').innerText = window.formatRp(v.owner70);
-            document.getElementById('prev_ownerDetail').innerText =
-                `${window.dbOwnerConfig.owner1.nama}: ${window.formatRp(v.owner1Bagian)} | ${window.dbOwnerConfig.owner2.nama}: ${window.formatRp(v.owner2Bagian)}`;
-            document.getElementById('prev_lossNote').innerHTML = v.labaBersih < 0
-                ? `<span class="badge badge-danger">Rugi / Defisit — Bagi hasil Rp 0</span>` : '';
+            document.getElementById('prev_ownerDetail').innerText = `${window.dbOwnerConfig.owner1.nama}: ${window.formatRp(v.owner1Bagian)} | ${window.dbOwnerConfig.owner2.nama}: ${window.formatRp(v.owner2Bagian)}`;
+            document.getElementById('prev_lossNote').innerHTML = v.labaBersih < 0 ? `<span class="badge badge-danger">Rugi / Defisit — Bagi hasil Rp 0</span>` : '';
         };
 
         window.importInvoiceToKas = function(invId) {
@@ -1772,9 +2322,7 @@
             const inv = window.dbSemuaInvoice.find(i => i.id === invId);
             if (!inv) return;
             document.getElementById('kas_namaEvent').value = `${inv.invoiceNo} - ${inv.nama}`;
-            if (/^\d{4}-\d{2}-\d{2}$/.test(inv.tanggal || '')) {
-                document.getElementById('kas_tanggal').value = inv.tanggal;
-            }
+            if (/^\d{4}-\d{2}-\d{2}$/.test(inv.tanggal || '')) document.getElementById('kas_tanggal').value = inv.tanggal;
             document.getElementById('kas_uangMasuk').value = Number(inv.total) || 0;
             document.getElementById('kas_catatan').value = `Dari Invoice ${inv.invoiceNo} (${inv.alamat || '-'})`;
             window.recalcKasEventForm();
@@ -1798,18 +2346,12 @@
 
             const calc = readKasEventFormValues();
             const [yr, mo] = tanggal.split('-');
-            const payload = {
-                namaEvent, tanggal, bulan: `${yr}-${mo}`, tahun: parseInt(yr, 10),
-                catatan, invoiceRef, ...calc, updatedAt: new Date().toISOString()
-            };
+            const payload = { namaEvent, tanggal, bulan: `${yr}-${mo}`, tahun: parseInt(yr, 10), catatan, invoiceRef, ...calc, updatedAt: new Date().toISOString() };
             if (!window.editingKasEventId) payload.createdAt = new Date().toISOString();
 
             try {
-                if (window.editingKasEventId) {
-                    await setDoc(doc(db, "kas_events", window.editingKasEventId), payload);
-                } else {
-                    await addDoc(collection(db, "kas_events"), payload);
-                }
+                if (window.editingKasEventId) await setDoc(doc(db, "kas_events", window.editingKasEventId), payload);
+                else await addDoc(collection(db, "kas_events"), payload);
                 const evSnap = await getDocs(query(collection(db, "kas_events"), orderBy("tanggal", "desc")));
                 window.dbKasEvents = [];
                 evSnap.forEach(d => window.dbKasEvents.push({ id: d.id, ...d.data() }));
@@ -1837,15 +2379,10 @@
             document.getElementById('kas_tanggal').value = ev.tanggal || defaultToday;
             document.getElementById('kas_uangMasuk').value = ev.uangMasuk || 0;
             document.getElementById('kas_catatan').value = ev.catatan || '';
-
             document.getElementById('kasCrewRows').innerHTML = '';
-            if ((ev.karyawan || []).length > 0) ev.karyawan.forEach(k => window.addKaryawanRow(k));
-            else window.addKaryawanRow();
-
+            if ((ev.karyawan || []).length > 0) ev.karyawan.forEach(k => window.addKaryawanRow(k)); else window.addKaryawanRow();
             document.getElementById('kasOpsRows').innerHTML = '';
-            if ((ev.operasional || []).length > 0) ev.operasional.forEach(o => window.addOpsRow(o));
-            else window.addOpsRow();
-
+            if ((ev.operasional || []).length > 0) ev.operasional.forEach(o => window.addOpsRow(o)); else window.addOpsRow();
             window.recalcKasEventForm();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -1910,7 +2447,6 @@
             }).join('');
         };
 
-        // --- REKAP & CLAIM BULANAN ---
         function calcMonthlyAggregate(ym) {
             const events = window.dbKasEvents.filter(e => e.bulan === ym);
             const gross = events.reduce((s, e) => s + (Number(e.uangMasuk) || 0), 0);
@@ -1938,7 +2474,6 @@
             document.getElementById('bln_kas30').innerText = window.formatRp(agg.kas30);
             document.getElementById('bln_owner70').innerText = window.formatRp(agg.owner70);
             document.getElementById('bln_ownerSplit').innerText = `Masing-masing 35%: ${window.formatRp(agg.o1)}`;
-
             document.getElementById('bln_o1Title').innerText = `${owner1.nama} (35%)`;
             document.getElementById('bln_o1Nominal').innerText = window.formatRp(agg.o1);
             document.getElementById('bln_o1Bank').innerText = `${owner1.bank || '-'} — ${owner1.rekening || '-'}`;
@@ -1953,23 +2488,20 @@
 
             if (claimDoc) {
                 badge.innerHTML = `<span class="badge badge-success">SUDAH DI-CLAIM / CAIR</span>`;
-                btnClaim.disabled = true;
-                btnClaim.innerHTML = `<i class="fa-solid fa-check-double"></i> Sudah Dicairkan`;
+                btnClaim.disabled = true; btnClaim.innerHTML = `<i class="fa-solid fa-check-double"></i> Sudah Dicairkan`;
                 btnBatal.style.display = 'inline-flex';
                 info.innerText = `Dicairkan pada ${window.formatTanggalIndo((claimDoc.tanggalClaim || '').slice(0, 10))} sebesar ${window.formatRp(claimDoc.totalOwner70)}`;
             } else {
                 badge.innerHTML = `<span class="badge badge-warning">BELUM DI-CLAIM</span>`;
-                btnClaim.disabled = agg.owner70 <= 0;
-                btnClaim.innerHTML = `<i class="fa-solid fa-circle-check"></i> Claim / Cairkan Gaji Owner Bulan Ini`;
+                btnClaim.disabled = agg.owner70 <= 0; btnClaim.innerHTML = `<i class="fa-solid fa-circle-check"></i> Claim / Cairkan Gaji Owner Bulan Ini`;
                 btnBatal.style.display = 'none';
                 info.innerText = agg.owner70 > 0 ? `Siap dicairkan untuk periode ${window.namaBulanIndo(ym)}.` : `Belum ada laba bersih yang dapat di-claim bulan ini.`;
             }
 
             const tbody = document.getElementById('blnEventsTableBody');
-            if (agg.events.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Belum ada event pada ${window.namaBulanIndo(ym)}.</td></tr>`;
-            } else {
-                tbody.innerHTML = agg.events.map(ev => `
+            tbody.innerHTML = agg.events.length === 0
+                ? `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Belum ada event pada ${window.namaBulanIndo(ym)}.</td></tr>`
+                : agg.events.map(ev => `
                     <tr>
                         <td>${window.escapeHtml(ev.tanggal)}</td>
                         <td><strong>${window.escapeHtml(ev.namaEvent)}</strong></td>
@@ -1980,7 +2512,6 @@
                         <td style="color:#5dade2;">${window.formatRp(ev.kas30)}</td>
                         <td style="color:#58d68d;">${window.formatRp(ev.owner70)}</td>
                     </tr>`).join('');
-            }
         };
 
         window.claimGajiBulanan = async function() {
@@ -1989,20 +2520,15 @@
             if (agg.owner70 <= 0) { alert("Tidak ada hak gaji owner yang bisa di-claim pada bulan ini."); return; }
             const { owner1, owner2 } = window.dbOwnerConfig;
             if (!confirm(`Cairkan / Claim Gaji Owner bulan ${window.namaBulanIndo(ym)}?\n\nTotal 70%: ${window.formatRp(agg.owner70)}\n• ${owner1.nama}: ${window.formatRp(agg.o1)}\n• ${owner2.nama}: ${window.formatRp(agg.o2)}`)) return;
-
             const payload = {
-                bulan: ym, tahun: parseInt(ym.split('-')[0], 10), status: 'claimed',
-                tanggalClaim: new Date().toISOString().slice(0, 10),
+                bulan: ym, tahun: parseInt(ym.split('-')[0], 10), status: 'claimed', tanggalClaim: new Date().toISOString().slice(0, 10),
                 labaBersihTotal: agg.net, kas30: agg.kas30, totalOwner70: agg.owner70,
-                owner1Nama: owner1.nama, owner1Nominal: agg.o1,
-                owner2Nama: owner2.nama, owner2Nominal: agg.o2
+                owner1Nama: owner1.nama, owner1Nominal: agg.o1, owner2Nama: owner2.nama, owner2Nominal: agg.o2
             };
             try {
                 await setDoc(doc(db, "kas_claims_bulanan", ym), payload);
                 window.dbClaimsBulanan[ym] = { id: ym, ...payload };
-                window.renderRekapBulanan();
-                window.renderTutupBukuTahunan();
-                updateDashboardStats();
+                window.renderRekapBulanan(); window.renderTutupBukuTahunan(); updateDashboardStats();
                 alert("Gaji owner bulan ini berhasil ditandai Sudah Di-Claim!");
             } catch (e) { alert("Gagal memproses claim bulanan."); console.error(e); }
         };
@@ -2013,30 +2539,24 @@
             try {
                 await deleteDoc(doc(db, "kas_claims_bulanan", ym));
                 delete window.dbClaimsBulanan[ym];
-                window.renderRekapBulanan();
-                window.renderTutupBukuTahunan();
-                updateDashboardStats();
+                window.renderRekapBulanan(); window.renderTutupBukuTahunan(); updateDashboardStats();
             } catch (e) { alert("Gagal membatalkan claim."); }
         };
 
-        // --- PENGELUARAN KAS UMUM ---
         window.simpanPengeluaranKasUmum = async function() {
             const tanggal = document.getElementById('exp_tanggal').value;
             const nama = document.getElementById('exp_nama').value.trim();
             const biaya = Math.max(0, parseFloat(document.getElementById('exp_biaya').value) || 0);
             if (!tanggal || !nama || biaya <= 0) { alert("Isi tanggal, keperluan, dan nominal biaya > 0."); return; }
             const [yr, mo] = tanggal.split('-');
-            const payload = { tanggal, bulan: `${yr}-${mo}`, tahun: parseInt(yr, 10), nama, biaya, createdAt: new Date().toISOString() };
             try {
-                await addDoc(collection(db, "kas_pengeluaran_umum"), payload);
+                await addDoc(collection(db, "kas_pengeluaran_umum"), { tanggal, bulan: `${yr}-${mo}`, tahun: parseInt(yr, 10), nama, biaya, createdAt: new Date().toISOString() });
                 const expSnap = await getDocs(collection(db, "kas_pengeluaran_umum"));
                 window.dbKasPengeluaranUmum = [];
                 expSnap.forEach(d => window.dbKasPengeluaranUmum.push({ id: d.id, ...d.data() }));
                 window.dbKasPengeluaranUmum.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
-                document.getElementById('exp_nama').value = '';
-                document.getElementById('exp_biaya').value = '';
-                window.renderTutupBukuTahunan();
-                updateDashboardStats();
+                document.getElementById('exp_nama').value = ''; document.getElementById('exp_biaya').value = '';
+                window.renderTutupBukuTahunan(); updateDashboardStats();
             } catch (e) { alert("Gagal mencatat pengeluaran kas umum."); console.error(e); }
         };
 
@@ -2045,12 +2565,10 @@
             try {
                 await deleteDoc(doc(db, "kas_pengeluaran_umum", id));
                 window.dbKasPengeluaranUmum = window.dbKasPengeluaranUmum.filter(x => x.id !== id);
-                window.renderTutupBukuTahunan();
-                updateDashboardStats();
+                window.renderTutupBukuTahunan(); updateDashboardStats();
             } catch (e) { alert("Gagal menghapus."); }
         };
 
-        // --- TUTUP BUKU TAHUNAN ---
         function calcYearlyAggregate(year) {
             const months = [];
             let totEvents = 0, totGross = 0, totCrew = 0, totOps = 0, totNet = 0, totKas30 = 0, totOwner70 = 0;
@@ -2058,23 +2576,16 @@
                 const ym = `${year}-${String(m).padStart(2, '0')}`;
                 const agg = calcMonthlyAggregate(ym);
                 months.push({ m, ym, label: BULAN_INDO[m - 1], ...agg, claimed: !!window.dbClaimsBulanan[ym] });
-                totEvents += agg.events.length;
-                totGross += agg.gross;
-                totCrew += agg.crew;
-                totOps += agg.ops;
-                totNet += agg.net;
-                totKas30 += agg.kas30;
-                totOwner70 += agg.owner70;
+                totEvents += agg.events.length; totGross += agg.gross; totCrew += agg.crew;
+                totOps += agg.ops; totNet += agg.net; totKas30 += agg.kas30; totOwner70 += agg.owner70;
             }
             const expList = window.dbKasPengeluaranUmum.filter(x => Number(x.tahun) === Number(year));
             const expUmum = expList.reduce((s, x) => s + (Number(x.biaya) || 0), 0);
             const saldoKasBersih = totKas30 - expUmum;
             const rollover30 = saldoKasBersih > 0 ? Math.round(saldoKasBersih * 0.30) : saldoKasBersih;
             const bagiOwner70 = saldoKasBersih > 0 ? (saldoKasBersih - rollover30) : 0;
-            const o1Tahunan = Math.floor(bagiOwner70 / 2);
-            const o2Tahunan = bagiOwner70 - o1Tahunan;
-            const o1Bulanan = Math.floor(totOwner70 / 2);
-            const o2Bulanan = totOwner70 - o1Bulanan;
+            const o1Tahunan = Math.floor(bagiOwner70 / 2), o2Tahunan = bagiOwner70 - o1Tahunan;
+            const o1Bulanan = Math.floor(totOwner70 / 2), o2Bulanan = totOwner70 - o1Bulanan;
             return { year, months, expList, totEvents, totGross, totCrew, totOps, totNet, totKas30, totOwner70, expUmum, saldoKasBersih, rollover30, bagiOwner70, o1Tahunan, o2Tahunan, o1Bulanan, o2Bulanan };
         }
 
@@ -2097,29 +2608,15 @@
                     <td>${row.claimed ? `<span class="badge badge-success">Claimed</span>` : (row.owner70 > 0 ? `<span class="badge badge-warning">Belum</span>` : `<span style="color:var(--text-muted); font-size:0.78rem;">-</span>`)}</td>
                 </tr>`).join('') + `
                 <tr style="background:rgba(229,172,49,0.12); font-weight:800;">
-                    <td>TOTAL ${year}</td>
-                    <td>${y.totEvents}</td>
-                    <td>${window.formatRp(y.totGross)}</td>
-                    <td>${window.formatRp(y.totCrew)}</td>
-                    <td>${window.formatRp(y.totOps)}</td>
-                    <td>${window.formatRp(y.totNet)}</td>
-                    <td style="color:#5dade2;">${window.formatRp(y.totKas30)}</td>
-                    <td style="color:#58d68d;">${window.formatRp(y.totOwner70)}</td>
-                    <td>-</td>
+                    <td>TOTAL ${year}</td><td>${y.totEvents}</td><td>${window.formatRp(y.totGross)}</td><td>${window.formatRp(y.totCrew)}</td>
+                    <td>${window.formatRp(y.totOps)}</td><td>${window.formatRp(y.totNet)}</td>
+                    <td style="color:#5dade2;">${window.formatRp(y.totKas30)}</td><td style="color:#58d68d;">${window.formatRp(y.totOwner70)}</td><td>-</td>
                 </tr>`;
 
             const expBody = document.getElementById('expUmumTableBody');
-            if (y.expList.length === 0) {
-                expBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Belum ada pengeluaran kas umum tahun ${year}.</td></tr>`;
-            } else {
-                expBody.innerHTML = y.expList.map(e => `
-                    <tr>
-                        <td>${window.escapeHtml(e.tanggal)}</td>
-                        <td>${window.escapeHtml(e.nama)}</td>
-                        <td><strong>${window.formatRp(e.biaya)}</strong></td>
-                        <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="window.hapusPengeluaranKasUmum('${window.escapeHtml(e.id)}')"><i class="fa-solid fa-trash"></i></button></td>
-                    </tr>`).join('');
-            }
+            expBody.innerHTML = y.expList.length === 0
+                ? `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Belum ada pengeluaran kas umum tahun ${year}.</td></tr>`
+                : y.expList.map(e => `<tr><td>${window.escapeHtml(e.tanggal)}</td><td>${window.escapeHtml(e.nama)}</td><td><strong>${window.formatRp(e.biaya)}</strong></td><td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="window.hapusPengeluaranKasUmum('${window.escapeHtml(e.id)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
 
             document.getElementById('thn_kas30Masuk').innerText = window.formatRp(y.totKas30);
             document.getElementById('thn_expUmum').innerText = window.formatRp(y.expUmum);
@@ -2127,11 +2624,9 @@
             document.getElementById('thn_rollover30').innerText = window.formatRp(y.rollover30);
             document.getElementById('thn_bagiOwner70').innerText = window.formatRp(y.bagiOwner70);
             document.getElementById('thn_bagiOwnerSplit').innerText = `Masing-masing 35%: ${window.formatRp(y.o1Tahunan)}`;
-
             document.getElementById('thn_o1Title').innerText = `${owner1.nama} — Bagi Hasil Tahunan (35% Kas)`;
             document.getElementById('thn_o1Nominal').innerText = window.formatRp(y.o1Tahunan);
             document.getElementById('thn_o1Summary').innerText = `Gaji bulanan 12 bln: ${window.formatRp(y.o1Bulanan)} | Total thn ${year}: ${window.formatRp(y.o1Bulanan + y.o1Tahunan)}`;
-
             document.getElementById('thn_o2Title').innerText = `${owner2.nama} — Bagi Hasil Tahunan (35% Kas)`;
             document.getElementById('thn_o2Nominal').innerText = window.formatRp(y.o2Tahunan);
             document.getElementById('thn_o2Summary').innerText = `Gaji bulanan 12 bln: ${window.formatRp(y.o2Bulanan)} | Total thn ${year}: ${window.formatRp(y.o2Bulanan + y.o2Tahunan)}`;
@@ -2143,14 +2638,12 @@
 
             if (tbDoc) {
                 badge.innerHTML = `<span class="badge badge-success">TUTUP BUKU &amp; CLAIMED</span>`;
-                btnClose.disabled = true;
-                btnClose.innerHTML = `<i class="fa-solid fa-lock"></i> Buku Tahun ${year} Sudah Ditutup`;
+                btnClose.disabled = true; btnClose.innerHTML = `<i class="fa-solid fa-lock"></i> Buku Tahun ${year} Sudah Ditutup`;
                 btnOpen.style.display = 'inline-flex';
                 info.innerText = `Tutup buku dilakukan pada ${window.formatTanggalIndo(tbDoc.tanggalTutup)} — Bagi hasil owner: ${window.formatRp(tbDoc.bagiHasilOwner70)}`;
             } else {
                 badge.innerHTML = `<span class="badge badge-warning">BELUM TUTUP BUKU</span>`;
-                btnClose.disabled = y.saldoKasBersih <= 0;
-                btnClose.innerHTML = `<i class="fa-solid fa-lock"></i> Tutup Buku &amp; Claim Kas Tahunan ${year}`;
+                btnClose.disabled = y.saldoKasBersih <= 0; btnClose.innerHTML = `<i class="fa-solid fa-lock"></i> Tutup Buku &amp; Claim Kas Tahunan ${year}`;
                 btnOpen.style.display = 'none';
                 info.innerText = y.saldoKasBersih > 0 ? `Setelah tutup buku, owner baru dapat mencairkan ${window.formatRp(y.bagiOwner70)}.` : `Belum ada saldo kas bersih yang bisa ditutup buku.`;
             }
@@ -2164,20 +2657,17 @@
             const filledMonths = y.months.filter(m => m.events.length > 0).length;
             const warn12 = filledMonths < 12 ? `\n⚠️ Perhatian: baru ${filledMonths} dari 12 bulan yang memiliki data event.\n` : '';
             if (!confirm(`Tutup Buku Tahun ${year} & Claim Kas Tahunan?${warn12}\nSaldo Kas Bersih (100%): ${window.formatRp(y.saldoKasBersih)}\n• Rollover Kas 30%: ${window.formatRp(y.rollover30)}\n• Claim Owner 70%: ${window.formatRp(y.bagiOwner70)}\n   - ${owner1.nama}: ${window.formatRp(y.o1Tahunan)}\n   - ${owner2.nama}: ${window.formatRp(y.o2Tahunan)}`)) return;
-
             const payload = {
                 tahun: year, status: 'closed', tanggalTutup: new Date().toISOString().slice(0, 10),
                 totalUangMasuk: y.totGross, totalGajiKaryawan: y.totCrew, totalOpsEvent: y.totOps,
                 totalLabaBersih: y.totNet, totalKas30Masuk: y.totKas30, totalPengeluaranKasUmum: y.expUmum,
                 saldoKasBersih: y.saldoKasBersih, rolloverKas30: y.rollover30, bagiHasilOwner70: y.bagiOwner70,
-                owner1Nama: owner1.nama, owner1Nominal: y.o1Tahunan,
-                owner2Nama: owner2.nama, owner2Nominal: y.o2Tahunan
+                owner1Nama: owner1.nama, owner1Nominal: y.o1Tahunan, owner2Nama: owner2.nama, owner2Nominal: y.o2Tahunan
             };
             try {
                 await setDoc(doc(db, "kas_tutup_buku", String(year)), payload);
                 window.dbTutupBuku[String(year)] = { id: String(year), ...payload };
-                window.renderTutupBukuTahunan();
-                updateDashboardStats();
+                window.renderTutupBukuTahunan(); updateDashboardStats();
                 alert(`Tutup buku tahun ${year} berhasil! Slip gaji tahunan owner siap dicetak/dikirim.`);
             } catch (e) { alert("Gagal menutup buku tahunan."); console.error(e); }
         };
@@ -2188,86 +2678,63 @@
             try {
                 await deleteDoc(doc(db, "kas_tutup_buku", String(year)));
                 delete window.dbTutupBuku[String(year)];
-                window.renderTutupBukuTahunan();
-                updateDashboardStats();
+                window.renderTutupBukuTahunan(); updateDashboardStats();
             } catch (e) { alert("Gagal membuka kembali buku."); }
         };
 
-        // --- SLIP GAJI KARYAWAN (REKAP & PER EVENT) ---
         window.renderSlipCrewTables = function() {
             const filterBln = document.getElementById('slipCrewFilterBulan').value;
             const events = filterBln ? window.dbKasEvents.filter(e => e.bulan === filterBln) : window.dbKasEvents;
-
-            const flatRows = [];
-            const groupMap = {};
-
+            const flatRows = [], groupMap = {};
             events.forEach(ev => {
                 (ev.karyawan || []).forEach((k, idx) => {
                     flatRows.push({ evId: ev.id, evIdx: idx, tanggal: ev.tanggal, bulan: ev.bulan, namaEvent: ev.namaEvent, ...k });
                     const gKey = `${(k.nama || '').toLowerCase()}|${(k.rekening || '').toLowerCase()}`;
-                    if (!groupMap[gKey]) {
-                        groupMap[gKey] = { key: gKey, nama: k.nama, hp: k.hp || '', bank: k.bank || '-', rekening: k.rekening || '-', totalJam: 0, totalGaji: 0, items: [] };
-                    }
+                    if (!groupMap[gKey]) groupMap[gKey] = { key: gKey, nama: k.nama, hp: k.hp || '', bank: k.bank || '-', rekening: k.rekening || '-', totalJam: 0, totalGaji: 0, items: [] };
                     groupMap[gKey].totalJam += Number(k.jam) || 0;
                     groupMap[gKey].totalGaji += Number(k.total) || 0;
                     groupMap[gKey].items.push({ tanggal: ev.tanggal, namaEvent: ev.namaEvent, jam: k.jam, tarif: k.tarif, total: k.total });
                 });
             });
-
-            window._slipGroupCache = groupMap;
             const groups = Object.values(groupMap);
-            const rekapBody = document.getElementById('slipCrewRekapBody');
-            if (groups.length === 0) {
-                rekapBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data gaji karyawan${filterBln ? ' pada bulan ini' : ''}.</td></tr>`;
-            } else {
-                rekapBody.innerHTML = groups.map((g, i) => `
+            window._slipGroupList = groups;
+
+            document.getElementById('slipCrewRekapBody').innerHTML = groups.length === 0
+                ? `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data gaji karyawan${filterBln ? ' pada bulan ini' : ''}.</td></tr>`
+                : groups.map((g, i) => `
                     <tr>
-                        <td><strong>${window.escapeHtml(g.nama)}</strong></td>
-                        <td>${window.escapeHtml(g.hp || '-')}</td>
+                        <td><strong>${window.escapeHtml(g.nama)}</strong></td><td>${window.escapeHtml(g.hp || '-')}</td>
                         <td>${window.escapeHtml(g.bank)} &mdash; ${window.escapeHtml(g.rekening)}</td>
-                        <td>${g.items.length} event</td>
-                        <td>${g.totalJam} jam</td>
-                        <td><strong>${window.formatRp(g.totalGaji)}</strong></td>
+                        <td>${g.items.length} event</td><td>${g.totalJam} jam</td><td><strong>${window.formatRp(g.totalGaji)}</strong></td>
                         <td style="text-align:center; white-space:nowrap;">
                             <button type="button" class="btn btn-primary btn-sm" onclick="window.bukaSlipKaryawanRekap(${i}, false)"><i class="fa-solid fa-file-pdf"></i> PDF</button>
                             <button type="button" class="btn btn-success btn-sm" onclick="window.bukaSlipKaryawanRekap(${i}, true)"><i class="fa-brands fa-whatsapp"></i> WA</button>
                         </td>
                     </tr>`).join('');
-            }
-            window._slipGroupList = groups;
 
-            const evBody = document.getElementById('slipCrewEventBody');
-            if (flatRows.length === 0) {
-                evBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada rincian event karyawan.</td></tr>`;
-            } else {
-                evBody.innerHTML = flatRows.map(r => `
+            document.getElementById('slipCrewEventBody').innerHTML = flatRows.length === 0
+                ? `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada rincian event karyawan.</td></tr>`
+                : flatRows.map(r => `
                     <tr>
-                        <td style="white-space:nowrap;">${window.escapeHtml(r.tanggal)}</td>
-                        <td>${window.escapeHtml(r.namaEvent)}</td>
+                        <td style="white-space:nowrap;">${window.escapeHtml(r.tanggal)}</td><td>${window.escapeHtml(r.namaEvent)}</td>
                         <td><strong>${window.escapeHtml(r.nama)}</strong></td>
                         <td>${window.escapeHtml(r.hp || '-')}<br><span style="font-size:0.76rem; color:var(--text-muted);">${window.escapeHtml(r.bank || '-')} — ${window.escapeHtml(r.rekening || '-')}</span></td>
-                        <td>${r.jam} jam &times; ${window.formatRp(r.tarif)}</td>
-                        <td><strong>${window.formatRp(r.total)}</strong></td>
+                        <td>${r.jam} jam &times; ${window.formatRp(r.tarif)}</td><td><strong>${window.formatRp(r.total)}</strong></td>
                         <td style="text-align:center; white-space:nowrap;">
                             <button type="button" class="btn btn-primary btn-sm" onclick="window.bukaSlipKaryawanEvent('${window.escapeHtml(r.evId)}', ${r.evIdx}, false)"><i class="fa-solid fa-file-pdf"></i> PDF</button>
                             <button type="button" class="btn btn-success btn-sm" onclick="window.bukaSlipKaryawanEvent('${window.escapeHtml(r.evId)}', ${r.evIdx}, true)"><i class="fa-brands fa-whatsapp"></i> WA</button>
                         </td>
                     </tr>`).join('');
-            }
         };
 
-        // --- HELPER TAMPILKAN SLIP & KIRIM WA ---
         function tampilkanSlip(htmlBody, waRaw, pesanWA, autoWA) {
             document.getElementById('slipPreviewBody').innerHTML = htmlBody;
             document.getElementById('kasMainContent').style.display = 'none';
             document.getElementById('slipPreview').style.display = 'block';
             window.activatePrintPreview('kas-operasional', 'slipPreview');
-
-            const waClean = window.normalizeWA(waRaw);
-            window.currentSlipWAData = { wa: waClean, pesan: pesanWA };
+            window.currentSlipWAData = { wa: window.normalizeWA(waRaw), pesan: pesanWA };
             document.getElementById('btnSlipKirimWA').onclick = () => window.kirimWASlipAktif();
             window.scrollTo({ top: 0, behavior: 'smooth' });
-
             if (autoWA) window.kirimWASlipAktif();
         }
 
@@ -2288,12 +2755,10 @@
             document.getElementById('kasMainContent').style.display = 'block';
         };
 
-        // 1. Slip Gaji Karyawan per Event
         window.bukaSlipKaryawanEvent = function(evId, crewIdx, autoWA = false) {
             const ev = window.dbKasEvents.find(e => e.id === evId);
             if (!ev || !ev.karyawan || !ev.karyawan[crewIdx]) return;
             const k = ev.karyawan[crewIdx];
-
             const html = `
                 <div class="invoice-header">
                     <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
@@ -2301,54 +2766,32 @@
                 </div>
                 <div class="invoice-details">
                     <div><h4>Diterbitkan Oleh:</h4><p><strong>ARLENS.ID</strong><br>Jombang, Jawa Timur<br>WA: +62 856-0461-3503</p></div>
-                    <div style="text-align:right;">
-                        <h4>Penerima Gaji:</h4>
-                        <p><strong>${window.escapeHtml(k.nama)}</strong><br>No. HP: ${window.escapeHtml(k.hp || '-')}<br>Bank: ${window.escapeHtml(k.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(k.rekening || '-')}</strong></p>
-                    </div>
+                    <div style="text-align:right;"><h4>Penerima Gaji:</h4><p><strong>${window.escapeHtml(k.nama)}</strong><br>No. HP: ${window.escapeHtml(k.hp || '-')}<br>Bank: ${window.escapeHtml(k.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(k.rekening || '-')}</strong></p></div>
                 </div>
                 <div class="slip-box-info"><strong>Event:</strong> ${window.escapeHtml(ev.namaEvent)} &nbsp;|&nbsp; <strong>Tanggal Acara:</strong> ${window.formatTanggalIndo(ev.tanggal)}</div>
                 <table class="invoice-table">
                     <thead><tr><th>Deskripsi Pekerjaan</th><th style="text-align:center;">Durasi (Jam)</th><th style="text-align:right;">Tarif / Jam</th><th style="text-align:right;">Subtotal</th></tr></thead>
-                    <tbody>
-                        <tr>
-                            <td>Kru Event: ${window.escapeHtml(ev.namaEvent)}</td>
-                            <td style="text-align:center;">${k.jam} jam</td>
-                            <td style="text-align:right;">${window.formatRp(k.tarif)}</td>
-                            <td style="text-align:right;"><strong>${window.formatRp(k.total)}</strong></td>
-                        </tr>
-                    </tbody>
+                    <tbody><tr><td>Kru Event: ${window.escapeHtml(ev.namaEvent)}</td><td style="text-align:center;">${k.jam} jam</td><td style="text-align:right;">${window.formatRp(k.tarif)}</td><td style="text-align:right;"><strong>${window.formatRp(k.total)}</strong></td></tr></tbody>
                 </table>
-                <div class="invoice-summary">
-                    <div class="summary-row highlight"><span>TOTAL GAJI DITERIMA:</span><span>${window.formatRp(k.total)}</span></div>
-                </div>
+                <div class="invoice-summary"><div class="summary-row highlight"><span>TOTAL GAJI DITERIMA:</span><span>${window.formatRp(k.total)}</span></div></div>
                 <div class="slip-signature-row">
                     <div class="slip-signature-box">Penerima,<div class="slip-signature-line">${window.escapeHtml(k.nama)}</div></div>
                     <div class="slip-signature-box">Manajemen,<div class="slip-signature-line">ARLENS.ID</div></div>
                 </div>`;
-
             const pesan = `Halo kak *${k.nama}*,\nBerikut rincian *Slip Gaji Karyawan* dari *ARLENS.ID* (PDF slip terlampir):\n\n• Event: ${ev.namaEvent}\n• Tanggal: ${window.formatTanggalIndo(ev.tanggal)}\n• Rincian: ${k.jam} jam x ${window.formatRp(k.tarif)}/jam\n• *Total Diterima: ${window.formatRp(k.total)}*\n\n*Data Penerima:*\n• No. HP: ${k.hp || '-'}\n• Rekening: ${k.bank || '-'} — ${k.rekening || '-'}\n\nTerima kasih atas kerja kerasnya 🙏`;
             tampilkanSlip(html, k.hp, pesan, autoWA);
         };
 
-        // 2. Slip Gaji Karyawan Rekap Bulanan
         window.bukaSlipKaryawanRekap = function(groupIdx, autoWA = false) {
             const g = (window._slipGroupList || [])[groupIdx];
             if (!g) return;
             const filterBln = document.getElementById('slipCrewFilterBulan').value;
             const labelPeriode = filterBln ? window.namaBulanIndo(filterBln) : 'Semua Periode';
-
             let detailText = '';
             const rowsHtml = g.items.map(it => {
                 detailText += `• ${it.tanggal} - ${it.namaEvent} (${it.jam} jam × ${window.formatRp(it.tarif)}): ${window.formatRp(it.total)}\n`;
-                return `<tr>
-                    <td>${window.escapeHtml(it.tanggal)}</td>
-                    <td>${window.escapeHtml(it.namaEvent)}</td>
-                    <td style="text-align:center;">${it.jam} jam</td>
-                    <td style="text-align:right;">${window.formatRp(it.tarif)}</td>
-                    <td style="text-align:right;">${window.formatRp(it.total)}</td>
-                </tr>`;
+                return `<tr><td>${window.escapeHtml(it.tanggal)}</td><td>${window.escapeHtml(it.namaEvent)}</td><td style="text-align:center;">${it.jam} jam</td><td style="text-align:right;">${window.formatRp(it.tarif)}</td><td style="text-align:right;">${window.formatRp(it.total)}</td></tr>`;
             }).join('');
-
             const html = `
                 <div class="invoice-header">
                     <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
@@ -2356,15 +2799,9 @@
                 </div>
                 <div class="invoice-details">
                     <div><h4>Diterbitkan Oleh:</h4><p><strong>ARLENS.ID</strong><br>Jombang, Jawa Timur<br>WA: +62 856-0461-3503</p></div>
-                    <div style="text-align:right;">
-                        <h4>Penerima Gaji:</h4>
-                        <p><strong>${window.escapeHtml(g.nama)}</strong><br>No. HP: ${window.escapeHtml(g.hp || '-')}<br>Bank: ${window.escapeHtml(g.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(g.rekening || '-')}</strong></p>
-                    </div>
+                    <div style="text-align:right;"><h4>Penerima Gaji:</h4><p><strong>${window.escapeHtml(g.nama)}</strong><br>No. HP: ${window.escapeHtml(g.hp || '-')}<br>Bank: ${window.escapeHtml(g.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(g.rekening || '-')}</strong></p></div>
                 </div>
-                <table class="invoice-table">
-                    <thead><tr><th>Tanggal</th><th>Nama Event</th><th style="text-align:center;">Jam</th><th style="text-align:right;">Tarif/Jam</th><th style="text-align:right;">Subtotal</th></tr></thead>
-                    <tbody>${rowsHtml}</tbody>
-                </table>
+                <table class="invoice-table"><thead><tr><th>Tanggal</th><th>Nama Event</th><th style="text-align:center;">Jam</th><th style="text-align:right;">Tarif/Jam</th><th style="text-align:right;">Subtotal</th></tr></thead><tbody>${rowsHtml}</tbody></table>
                 <div class="invoice-summary">
                     <div class="summary-row"><span>Total Event:</span><span>${g.items.length} event</span></div>
                     <div class="summary-row"><span>Total Jam Kerja:</span><span>${g.totalJam} jam</span></div>
@@ -2374,12 +2811,10 @@
                     <div class="slip-signature-box">Penerima,<div class="slip-signature-line">${window.escapeHtml(g.nama)}</div></div>
                     <div class="slip-signature-box">Manajemen,<div class="slip-signature-line">ARLENS.ID</div></div>
                 </div>`;
-
             const pesan = `Halo kak *${g.nama}*,\nBerikut *Rekap Slip Gaji Karyawan (${labelPeriode})* dari *ARLENS.ID* (PDF slip terlampir):\n\n${detailText}\n• Total Jam: ${g.totalJam} jam (${g.items.length} event)\n• *Total Diterima: ${window.formatRp(g.totalGaji)}*\n\n*Data Penerima:*\n• No. HP: ${g.hp || '-'}\n• Rekening: ${g.bank || '-'} — ${g.rekening || '-'}\n\nTerima kasih atas kontribusinya 🙏`;
             tampilkanSlip(html, g.hp, pesan, autoWA);
         };
 
-        // 3. Slip Gaji Bulanan Owner
         window.bukaSlipOwnerBulanan = function(which, autoWA = false) {
             const ym = document.getElementById('kasBulanPilih').value || defaultMonth;
             const agg = calcMonthlyAggregate(ym);
@@ -2387,20 +2822,12 @@
             const own = window.dbOwnerConfig[which];
             const nominalHak = which === 'owner1' ? agg.o1 : agg.o2;
             const statusText = claimDoc ? `SUDAH DI-CLAIM / CAIR (${window.formatTanggalIndo(claimDoc.tanggalClaim)})` : 'BELUM DI-CLAIM';
-
             const rowsHtml = agg.events.length === 0
                 ? `<tr><td colspan="5" style="text-align:center;">Belum ada event pada periode ini.</td></tr>`
                 : agg.events.map(ev => {
                     const hakEv = which === 'owner1' ? (ev.owner1Bagian != null ? ev.owner1Bagian : Math.floor((ev.owner70||0)/2)) : (ev.owner2Bagian != null ? ev.owner2Bagian : ((ev.owner70||0) - Math.floor((ev.owner70||0)/2)));
-                    return `<tr>
-                        <td>${window.escapeHtml(ev.tanggal)}</td>
-                        <td>${window.escapeHtml(ev.namaEvent)}</td>
-                        <td style="text-align:right;">${window.formatRp(ev.uangMasuk)}</td>
-                        <td style="text-align:right;">${window.formatRp(ev.labaBersih)}</td>
-                        <td style="text-align:right;"><strong>${window.formatRp(hakEv)}</strong></td>
-                    </tr>`;
+                    return `<tr><td>${window.escapeHtml(ev.tanggal)}</td><td>${window.escapeHtml(ev.namaEvent)}</td><td style="text-align:right;">${window.formatRp(ev.uangMasuk)}</td><td style="text-align:right;">${window.formatRp(ev.labaBersih)}</td><td style="text-align:right;"><strong>${window.formatRp(hakEv)}</strong></td></tr>`;
                 }).join('');
-
             const html = `
                 <div class="invoice-header">
                     <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
@@ -2408,16 +2835,10 @@
                 </div>
                 <div class="invoice-details">
                     <div><h4>Entitas Bisnis:</h4><p><strong>ARLENS.ID</strong><br>Skema: 30% Kas Operasional / 70% Gaji 2 Owner (35% per Owner)</p></div>
-                    <div style="text-align:right;">
-                        <h4>Penerima (Owner):</h4>
-                        <p><strong>${window.escapeHtml(own.nama)}</strong><br>No. HP: ${window.escapeHtml(own.hp || '-')}<br>Bank: ${window.escapeHtml(own.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(own.rekening || '-')}</strong></p>
-                    </div>
+                    <div style="text-align:right;"><h4>Penerima (Owner):</h4><p><strong>${window.escapeHtml(own.nama)}</strong><br>No. HP: ${window.escapeHtml(own.hp || '-')}<br>Bank: ${window.escapeHtml(own.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(own.rekening || '-')}</strong></p></div>
                 </div>
                 <div class="slip-box-info"><strong>Status Pencairan (Claim):</strong> ${statusText}</div>
-                <table class="invoice-table">
-                    <thead><tr><th>Tanggal</th><th>Nama Event</th><th style="text-align:right;">Uang Masuk</th><th style="text-align:right;">Laba Bersih</th><th style="text-align:right;">Hak Owner (35%)</th></tr></thead>
-                    <tbody>${rowsHtml}</tbody>
-                </table>
+                <table class="invoice-table"><thead><tr><th>Tanggal</th><th>Nama Event</th><th style="text-align:right;">Uang Masuk</th><th style="text-align:right;">Laba Bersih</th><th style="text-align:right;">Hak Owner (35%)</th></tr></thead><tbody>${rowsHtml}</tbody></table>
                 <div class="invoice-summary">
                     <div class="summary-row"><span>Total Uang Masuk Bulan Ini:</span><span>${window.formatRp(agg.gross)}</span></div>
                     <div class="summary-row"><span>Total Potongan Crew &amp; Sewa:</span><span>-${window.formatRp(agg.crew + agg.ops)}</span></div>
@@ -2430,12 +2851,10 @@
                     <div class="slip-signature-box">Penerima (Owner),<div class="slip-signature-line">${window.escapeHtml(own.nama)}</div></div>
                     <div class="slip-signature-box">Admin / Keuangan,<div class="slip-signature-line">ARLENS.ID</div></div>
                 </div>`;
-
             const pesan = `Halo *${own.nama}*,\nBerikut *Slip Gaji Bulanan Owner (${window.namaBulanIndo(ym)})* dari *ARLENS.ID* (PDF terlampir):\n\n• Total Event: ${agg.events.length} event\n• Total Laba Bersih: ${window.formatRp(agg.net)}\n• Kas Operasional (30%): ${window.formatRp(agg.kas30)}\n• Total Hak 2 Owner (70%): ${window.formatRp(agg.owner70)}\n• *Hak ${own.nama} (35%): ${window.formatRp(nominalHak)}*\n• Status: *${statusText}*\n\nRekening Penerima: ${own.bank || '-'} — ${own.rekening || '-'}`;
             tampilkanSlip(html, own.hp, pesan, autoWA);
         };
 
-        // 4. Slip Gaji Tahunan (Tutup Buku) Owner
         window.bukaSlipOwnerTahunan = function(which, autoWA = false) {
             const year = parseInt(document.getElementById('kasTahunPilih').value, 10) || defaultYear;
             const y = calcYearlyAggregate(year);
@@ -2444,19 +2863,10 @@
             const hakBulanan12 = which === 'owner1' ? y.o1Bulanan : y.o2Bulanan;
             const hakTutupBuku = which === 'owner1' ? y.o1Tahunan : y.o2Tahunan;
             const statusText = tbDoc ? `TUTUP BUKU SELESAI / CLAIMED (${window.formatTanggalIndo(tbDoc.tanggalTutup)})` : 'ESTIMASI (BELUM TUTUP BUKU)';
-
             const rowsHtml = y.months.map(row => {
                 const hakBln = which === 'owner1' ? Math.floor(row.owner70 / 2) : (row.owner70 - Math.floor(row.owner70 / 2));
-                return `<tr>
-                    <td>${row.label}</td>
-                    <td style="text-align:center;">${row.events.length}</td>
-                    <td style="text-align:right;">${window.formatRp(row.net)}</td>
-                    <td style="text-align:right;">${window.formatRp(row.kas30)}</td>
-                    <td style="text-align:right;">${window.formatRp(hakBln)}</td>
-                    <td style="text-align:center;">${row.claimed ? 'Cair' : (row.owner70 > 0 ? 'Belum' : '-')}</td>
-                </tr>`;
+                return `<tr><td>${row.label}</td><td style="text-align:center;">${row.events.length}</td><td style="text-align:right;">${window.formatRp(row.net)}</td><td style="text-align:right;">${window.formatRp(row.kas30)}</td><td style="text-align:right;">${window.formatRp(hakBln)}</td><td style="text-align:center;">${row.claimed ? 'Cair' : (row.owner70 > 0 ? 'Belum' : '-')}</td></tr>`;
             }).join('');
-
             const html = `
                 <div class="invoice-header">
                     <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
@@ -2464,16 +2874,10 @@
                 </div>
                 <div class="invoice-details">
                     <div><h4>Entitas Bisnis:</h4><p><strong>ARLENS.ID</strong><br>Tutup Buku Tahunan (Pembagian Kas 30% / Owner 70%)</p></div>
-                    <div style="text-align:right;">
-                        <h4>Penerima (Owner):</h4>
-                        <p><strong>${window.escapeHtml(own.nama)}</strong><br>No. HP: ${window.escapeHtml(own.hp || '-')}<br>Bank: ${window.escapeHtml(own.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(own.rekening || '-')}</strong></p>
-                    </div>
+                    <div style="text-align:right;"><h4>Penerima (Owner):</h4><p><strong>${window.escapeHtml(own.nama)}</strong><br>No. HP: ${window.escapeHtml(own.hp || '-')}<br>Bank: ${window.escapeHtml(own.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(own.rekening || '-')}</strong></p></div>
                 </div>
                 <div class="slip-box-info"><strong>Status Tutup Buku:</strong> ${statusText}</div>
-                <table class="invoice-table">
-                    <thead><tr><th>Bulan</th><th style="text-align:center;">Event</th><th style="text-align:right;">Laba Bersih</th><th style="text-align:right;">Kas 30%</th><th style="text-align:right;">Gaji Bulanan (35%)</th><th style="text-align:center;">Status</th></tr></thead>
-                    <tbody>${rowsHtml}</tbody>
-                </table>
+                <table class="invoice-table"><thead><tr><th>Bulan</th><th style="text-align:center;">Event</th><th style="text-align:right;">Laba Bersih</th><th style="text-align:right;">Kas 30%</th><th style="text-align:right;">Gaji Bulanan (35%)</th><th style="text-align:center;">Status</th></tr></thead><tbody>${rowsHtml}</tbody></table>
                 <div class="invoice-summary" style="max-width:460px;">
                     <div class="summary-row"><span>Total Kas Operasional 30% (12 Bulan):</span><span>${window.formatRp(y.totKas30)}</span></div>
                     <div class="summary-row"><span>(-) Pengeluaran Kas Luar Event:</span><span>-${window.formatRp(y.expUmum)}</span></div>
@@ -2488,7 +2892,6 @@
                     <div class="slip-signature-box">Penerima (Owner),<div class="slip-signature-line">${window.escapeHtml(own.nama)}</div></div>
                     <div class="slip-signature-box">Admin / Keuangan,<div class="slip-signature-line">ARLENS.ID</div></div>
                 </div>`;
-
             const pesan = `Halo *${own.nama}*,\nBerikut *Slip Gaji Tahunan & Tutup Buku (${year})* dari *ARLENS.ID* (PDF terlampir):\n\n• Total Event 12 Bulan: ${y.totEvents} event\n• Total Kas 30% Terkumpul: ${window.formatRp(y.totKas30)}\n• Pengeluaran Kas Umum: ${window.formatRp(y.expUmum)}\n• Saldo Akhir Kas (100%): ${window.formatRp(y.saldoKasBersih)}\n• Rollover Kas Tahun Berikutnya (30%): ${window.formatRp(y.rollover30)}\n• Total Bagi Hasil 2 Owner (70%): ${window.formatRp(y.bagiOwner70)}\n\n*Rincian Hak ${own.nama}:*\n• *Claim Tutup Buku Tahunan (35% Kas): ${window.formatRp(hakTutupBuku)}*\n• Akumulasi Gaji Bulanan (12 bln): ${window.formatRp(hakBulanan12)}\n• *Total Pendapatan ${year}: ${window.formatRp(hakBulanan12 + hakTutupBuku)}*\n\nStatus: *${statusText}*\nRekening: ${own.bank || '-'} — ${own.rekening || '-'}`;
             tampilkanSlip(html, own.hp, pesan, autoWA);
         };
@@ -2498,11 +2901,12 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-target') === targetId));
             document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === targetId));
             if (targetId === 'dashboard') updateDashboardStats();
+            if (targetId === 'buat-invoice') window.recalcInvoicePreview();
         };
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                if(btn.id === 'btnLogoutAction') return;
+                if (btn.id === 'btnLogoutAction') return;
                 e.preventDefault();
                 window.switchMainPanel(btn.getAttribute('data-target'));
             });
@@ -2520,46 +2924,12 @@
                 document.getElementById('portPreview').src = 'https://via.placeholder.com/100';
                 document.getElementById('statusPort').innerText = "Berhasil disimpan!";
                 setTimeout(() => document.getElementById('statusPort').innerText = "", 2000);
-            } catch(e) {}
+            } catch (e) {}
         });
     </script>
 
     <script>
         function updatePortPreview(url) { document.getElementById('portPreview').src = url ? url : 'https://via.placeholder.com/100'; }
-
-        window.addServiceRow = function() {
-            const container = document.getElementById('selectedServicesList');
-            let optionsHTML = '<option value="" data-price="0">-- Pilih Paket dari Pricelist --</option>';
-            if (window.dbAllPackages && window.dbAllPackages.length > 0) {
-                window.dbAllPackages.forEach(pkg => {
-                    const displayName = `[${pkg.kategori.toUpperCase()}] ${pkg.name}`;
-                    optionsHTML += `<option value="${window.escapeHtml ? window.escapeHtml(displayName) : displayName}" data-price="${pkg.priceValue || 0}">${window.escapeHtml ? window.escapeHtml(displayName) : displayName}</option>`;
-                });
-            }
-            const div = document.createElement('div');
-            div.className = 'grid-invoice';
-            div.id = 'service_row_' + Date.now();
-            div.innerHTML = `
-                <div class="form-group" style="margin-bottom:0;"><select class="form-control service-select" onchange="window.updateServicePrice(this)">${optionsHTML}</select></div>
-                <div class="form-group" style="margin-bottom:0;"><input type="number" class="form-control service-price readonly-gold" value="0" readonly></div>
-                <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="height: 41px;"><i class="fa-solid fa-trash"></i></button>`;
-            container.appendChild(div);
-        };
-
-        window.updateServicePrice = function(selectEl) {
-            selectEl.closest('.grid-invoice').querySelector('.service-price').value = selectEl.options[selectEl.selectedIndex].getAttribute('data-price') || 0;
-        };
-
-        window.addCustomItemRow = function() {
-            const container = document.getElementById('customItemsList');
-            const div = document.createElement('div');
-            div.className = 'grid-invoice';
-            div.innerHTML = `
-                <div class="form-group" style="margin-bottom:0;"><input type="text" class="form-control custom-name" placeholder="Misal: Tambahan Waktu / Overtime / Flashdisk"></div>
-                <div class="form-group" style="margin-bottom:0;"><input type="number" class="form-control custom-price" placeholder="0" value="0"></div>
-                <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="height: 41px;"><i class="fa-solid fa-trash"></i></button>`;
-            container.appendChild(div);
-        };
     </script>
 </body>
 </html>

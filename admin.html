@@ -18,6 +18,9 @@
             --bg-input: #2a3338;
             --accent-gold: #e5ac31;
             --accent-copper: #b7785c;
+            --accent-green: #2ecc71;
+            --accent-blue: #3498db;
+            --accent-red: #e74c3c;
             --text-cream: #edebde;
             --text-muted: #a0aab0;
             --border-color: rgba(183, 120, 92, 0.25);
@@ -44,7 +47,7 @@
         .sidebar {
             width: var(--sidebar-width); background-color: var(--bg-card);
             border-right: 1px solid var(--border-color); display: flex; flex-direction: column;
-            position: fixed; height: 100vh; z-index: 100;
+            position: fixed; height: 100vh; z-index: 100; overflow-y: auto;
         }
         .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid var(--border-color); }
         .sidebar-header img { max-width: 140px; }
@@ -58,7 +61,7 @@
 
         /* --- MAIN CONTENT --- */
         .main-content {
-            flex: 1; margin-left: var(--sidebar-width); padding: 40px;
+            flex: 1; margin-left: var(--sidebar-width); padding: 40px; min-width: 0;
             background-image: linear-gradient(rgba(229, 172, 49, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(229, 172, 49, 0.03) 1px, transparent 1px);
             background-size: 30px 30px;
         }
@@ -66,65 +69,146 @@
         .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 25px; margin-bottom: 30px; display: none; }
         .panel.active { display: block; }
 
-        /* --- SUB TABS UNTUK KELOLA HARGA --- */
-        .price-tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-wrap: wrap; }
-        .price-tab-btn {
-            padding: 10px 20px; background: var(--bg-input); border: 1px solid var(--border-color);
-            color: var(--text-muted); border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        /* --- SUB TABS --- */
+        .price-tabs, .kas-tabs { display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-wrap: wrap; }
+        .price-tab-btn, .kas-tab-btn {
+            padding: 10px 18px; background: var(--bg-input); border: 1px solid var(--border-color);
+            color: var(--text-muted); border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.3s;
+            display: inline-flex; align-items: center; gap: 7px;
         }
-        .price-tab-btn.active { background: var(--accent-gold); color: #121d21; border-color: var(--accent-gold); }
-        .price-subpanel { display: none; }
-        .price-subpanel.active { display: block; }
+        .price-tab-btn.active, .kas-tab-btn.active { background: var(--accent-gold); color: #121d21; border-color: var(--accent-gold); }
+        .price-subpanel, .kas-subpanel { display: none; }
+        .price-subpanel.active, .kas-subpanel.active { display: block; }
 
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--accent-gold); }
-        .form-control { width: 100%; padding: 12px 15px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-cream); font-size: 0.9rem; outline: none; }
+        /* --- FORMS --- */
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.83rem; font-weight: 700; margin-bottom: 7px; color: var(--accent-gold); }
+        .form-control { width: 100%; padding: 11px 14px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-cream); font-size: 0.88rem; outline: none; }
         .form-control:focus { border-color: var(--accent-gold); }
         textarea.form-control { resize: vertical; line-height: 1.5; }
+        .readonly-gold { background: rgba(0,0,0,0.3) !important; color: var(--accent-gold) !important; font-weight: 700; }
 
-        .btn { padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s ease; }
+        .btn { padding: 11px 20px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.25s ease; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-sm { padding: 6px 11px; font-size: 0.78rem; gap: 5px; }
         .btn-primary { background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold)); color: #121d21; }
         .btn-secondary { background: var(--bg-input); color: var(--text-cream); border: 1px solid var(--border-color); }
-        .btn-success { background: #2ecc71; color: #fff; padding: 6px 12px; font-size: 0.8rem; }
-        .btn-danger { background: #e74c3c; color: #fff; padding: 6px 12px; font-size: 0.8rem; }
-        .btn-edit { background: #3498db; color: #fff; padding: 6px 12px; font-size: 0.8rem; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        .btn-success { background: var(--accent-green); color: #fff; }
+        .btn-danger { background: var(--accent-red); color: #fff; }
+        .btn-edit { background: var(--accent-blue); color: #fff; }
+        .btn-warning { background: #d68910; color: #fff; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
         .grid-invoice { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+        .grid-ops { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+
+        .crew-row-card {
+            background: rgba(0,0,0,0.22); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 14px; margin-bottom: 12px;
+        }
+        .crew-grid {
+            display: grid; grid-template-columns: 1.4fr 1.1fr 0.9fr 1.2fr 0.7fr 1fr 1fr auto;
+            gap: 8px; align-items: flex-end;
+        }
+        .section-box {
+            background: rgba(0,0,0,0.18); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 18px; margin-bottom: 20px;
+        }
+        .section-heading {
+            color: var(--accent-gold); font-size: 1rem; font-weight: 800;
+            margin-bottom: 14px; display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap;
+        }
+
+        /* --- STAT CARDS --- */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .stat-card {
+            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px;
+        }
+        .stat-card .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+        .stat-card .stat-value { font-size: 1.25rem; font-weight: 800; color: var(--text-cream); }
+        .stat-card.gold { border-color: rgba(229, 172, 49, 0.55); background: rgba(229, 172, 49, 0.08); }
+        .stat-card.gold .stat-value { color: var(--accent-gold); }
+        .stat-card.green { border-color: rgba(46, 204, 113, 0.45); background: rgba(46, 204, 113, 0.08); }
+        .stat-card.green .stat-value { color: #58d68d; }
+        .stat-card.blue { border-color: rgba(52, 152, 219, 0.45); background: rgba(52, 152, 219, 0.08); }
+        .stat-card.blue .stat-value { color: #5dade2; }
+        .stat-card.red { border-color: rgba(231, 76, 60, 0.45); background: rgba(231, 76, 60, 0.08); }
+        .stat-card.red .stat-value { color: #ec7063; }
+        .stat-card .stat-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 5px; }
+
+        .badge {
+            display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 700;
+        }
+        .badge-success { background: rgba(46, 204, 113, 0.2); color: #58d68d; border: 1px solid rgba(46, 204, 113, 0.35); }
+        .badge-warning { background: rgba(229, 172, 49, 0.18); color: var(--accent-gold); border: 1px solid rgba(229, 172, 49, 0.4); }
+        .badge-danger { background: rgba(231, 76, 60, 0.2); color: #ec7063; border: 1px solid rgba(231, 76, 60, 0.35); }
+
+        .calc-preview-bar {
+            background: rgba(229, 172, 49, 0.08); border: 1px solid var(--accent-gold);
+            border-radius: 10px; padding: 16px; margin: 18px 0;
+        }
+        .calc-line { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 4px 0; color: var(--text-cream); }
+        .calc-line.bold { font-weight: 800; color: var(--accent-gold); font-size: 1rem; border-top: 1px dashed rgba(229,172,49,0.4); margin-top: 6px; padding-top: 8px; }
 
         .thumbnail-preview { width: 80px; height: 80px; border-radius: 8px; border: 1px solid var(--border-color); object-fit: contain; background: #fff; margin-top: 8px; display: block; padding: 5px; }
 
         /* --- TABLE STYLING --- */
-        .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--bg-input); border-radius: 8px; overflow: hidden; margin-bottom: 30px; }
-        .admin-table th, .admin-table td { padding: 12px 15px; text-align: left; font-size: 0.9rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
-        .admin-table th { background: rgba(0,0,0,0.3); color: var(--accent-gold); font-weight: 700; }
+        .table-wrap { overflow-x: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--bg-input); border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+        .admin-table th, .admin-table td { padding: 11px 13px; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        .admin-table th { background: rgba(0,0,0,0.3); color: var(--accent-gold); font-weight: 700; white-space: nowrap; }
         .admin-table td img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; background: #fff; }
-        .category-header { background: rgba(229, 172, 49, 0.15) !important; color: var(--accent-gold); font-weight: 800; font-size: 1rem; text-transform: uppercase; }
-        .subcategory-header { background: rgba(183, 120, 92, 0.2) !important; color: var(--text-cream); font-weight: 700; font-size: 0.9rem; }
+        .category-header { background: rgba(229, 172, 49, 0.15) !important; color: var(--accent-gold); font-weight: 800; font-size: 0.95rem; text-transform: uppercase; }
+        .subcategory-header { background: rgba(183, 120, 92, 0.2) !important; color: var(--text-cream); font-weight: 700; font-size: 0.88rem; }
 
-        /* --- INVOICE PRINT SECTION --- */
-        #invoicePreview { background: #ffffff; color: #121d21; padding: 40px; border-radius: 8px; margin-top: 20px; display: none; }
-        .invoice-header { display: flex; justify-content: space-between; border-bottom: 2px solid #121d21; padding-bottom: 20px; margin-bottom: 25px; }
-        .invoice-header img { max-width: 150px; }
-        .invoice-title { font-size: 2rem; font-weight: 800; color: #121d21; text-align: right; }
-        .invoice-details { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
-        .invoice-details h4 { font-weight: 700; margin-bottom: 5px; color: #975a41; }
-        .invoice-details p { font-size: 0.9rem; line-height: 1.5; color: #4a555a; }
-        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        .invoice-table th { background: #f0f0f0; padding: 12px; text-align: left; font-weight: 700; color: #121d21; }
-        .invoice-table td { padding: 12px; border-bottom: 1px solid #e0e0e0; font-size: 0.95rem; }
-        .invoice-summary { width: 100%; max-width: 380px; margin-left: auto; font-size: 0.95rem; }
-        .summary-row { display: flex; justify-content: space-between; padding: 6px 0; color: #4a555a; }
-        .summary-row.highlight { font-weight: 800; font-size: 1.1rem; color: #121d21; border-top: 2px solid #121d21; margin-top: 6px; padding-top: 10px; }
-        .summary-row.sisa { font-weight: 800; font-size: 1.15rem; color: #975a41; border-top: 1px dashed #ccc; margin-top: 6px; padding-top: 8px; }
+        /* --- PRINTABLE DOCUMENTS (INVOICE & SLIP GAJI) --- */
+        .printable-area {
+            background: #ffffff; color: #121d21; padding: 36px; border-radius: 8px; margin-top: 20px; display: none;
+        }
+        .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #121d21; padding-bottom: 18px; margin-bottom: 22px; gap: 15px; }
+        .invoice-header img { max-width: 145px; }
+        .invoice-title { font-size: 1.75rem; font-weight: 800; color: #121d21; text-align: right; line-height: 1.2; }
+        .invoice-details { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+        .invoice-details h4 { font-weight: 700; margin-bottom: 5px; color: #975a41; font-size: 0.9rem; }
+        .invoice-details p { font-size: 0.86rem; line-height: 1.55; color: #3a454a; }
+        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+        .invoice-table th { background: #f0f0f0; padding: 10px; text-align: left; font-weight: 700; color: #121d21; font-size: 0.84rem; border-bottom: 1px solid #ccc; }
+        .invoice-table td { padding: 9px 10px; border-bottom: 1px solid #e0e0e0; font-size: 0.84rem; color: #1f2b30; }
+        .invoice-summary { width: 100%; max-width: 410px; margin-left: auto; font-size: 0.9rem; }
+        .summary-row { display: flex; justify-content: space-between; padding: 5px 0; color: #3a454a; gap: 12px; }
+        .summary-row.highlight { font-weight: 800; font-size: 1.05rem; color: #121d21; border-top: 2px solid #121d21; margin-top: 6px; padding-top: 9px; }
+        .summary-row.sisa { font-weight: 800; font-size: 1.1rem; color: #975a41; border-top: 1px dashed #bbb; margin-top: 6px; padding-top: 8px; }
+        .slip-box-info {
+            background: #f7f7f5; border: 1px solid #dcdcd6; border-radius: 6px; padding: 12px 15px; margin-bottom: 18px; font-size: 0.85rem; color: #2a3438;
+        }
+        .slip-signature-row {
+            display: flex; justify-content: space-between; margin-top: 38px; text-align: center; font-size: 0.84rem; color: #333;
+        }
+        .slip-signature-box { width: 200px; }
+        .slip-signature-line { margin-top: 52px; border-top: 1px solid #333; padding-top: 5px; font-weight: 700; }
+
+        .helper-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+        .status-msg { font-size: 0.85rem; color: var(--accent-gold); font-weight: 600; margin-top: 10px; min-height: 18px; }
+
+        @media (max-width: 1180px) {
+            .crew-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 820px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .main-content { padding: 20px; }
+        }
 
         @media print {
-            body { background: #ffffff; color: #000; display: block; }
-            .sidebar, .page-title, .form-panel, .btn-print, #loginOverlay { display: none !important; }
-            .main-content { margin: 0; padding: 0; background: none; }
-            .panel { border: none; padding: 0; margin: 0; box-shadow: none; }
-            #invoicePreview { display: block !important; padding: 0; }
-            @page { margin: 0.5cm; }
+            body { background: #ffffff !important; color: #000 !important; display: block !important; }
+            .sidebar, .page-title, .form-panel, .btn-print, #loginOverlay, .no-print, .price-tabs, .kas-tabs, #kasMainContent { display: none !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; background: none !important; }
+            .panel { display: none !important; border: none !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; background: none !important; }
+            .panel.printing-panel { display: block !important; }
+            .printable-area { display: none !important; }
+            .printable-area.print-active { display: block !important; padding: 0 !important; margin: 0 !important; }
+            @page { margin: 0.7cm; }
         }
     </style>
 </head>
@@ -151,6 +235,7 @@
             <li><a href="#" class="nav-btn" data-target="kelola-portofolio"><i class="fa-solid fa-images"></i> Kelola Portofolio</a></li>
             <li><a href="#" class="nav-btn" data-target="buat-invoice"><i class="fa-solid fa-file-invoice-dollar"></i> Buat Invoice Baru</a></li>
             <li><a href="#" class="nav-btn" data-target="riwayat-invoice"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Invoice</a></li>
+            <li><a href="#" class="nav-btn" data-target="kas-operasional"><i class="fa-solid fa-wallet"></i> Kas Operasional</a></li>
             <li style="margin-top: 30px;"><a href="#" id="btnLogoutAction" class="nav-btn" style="color:#b7785c;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
         </ul>
         <div style="padding: 20px; text-align: center; font-size: 0.75rem; color: var(--text-muted);">&copy; 2026 ARLENS.ID</div>
@@ -158,15 +243,39 @@
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
+
         <!-- PANEL: DASHBOARD -->
         <div class="panel active" id="dashboard">
             <h2 class="page-title">Ikhtisar Admin</h2>
-            <p style="color: var(--text-muted); line-height: 1.6;">Selamat datang. Kelola pricelist terpisah per produk, portofolio, dan buat invoice secara terintegrasi.</p>
+            <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;">
+                Selamat datang di dashboard ARLENS.ID. Kelola pricelist terpisah per produk, portofolio, invoice pelanggan, kas operasional per event, pembagian hasil 30%/70%, tutup buku tahunan, serta slip gaji karyawan &amp; owner.
+            </p>
+            <div class="stat-grid" id="dashboardStats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Invoice Tersimpan</div>
+                    <div class="stat-value" id="dashTotalInvoice">0</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-label">Event Tercatat (Bulan Ini)</div>
+                    <div class="stat-value" id="dashEventBulan">0 Event</div>
+                    <div class="stat-sub" id="dashLabelBulan">-</div>
+                </div>
+                <div class="stat-card gold">
+                    <div class="stat-label">Kas Operasional 30% (Tahun Ini)</div>
+                    <div class="stat-value" id="dashKasTahunan">Rp 0</div>
+                    <div class="stat-sub" id="dashLabelTahun">Saldo sebelum tutup buku</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-label">Hak Owner 70% (Bulan Ini)</div>
+                    <div class="stat-value" id="dashOwnerBulan">Rp 0</div>
+                    <div class="stat-sub" id="dashStatusClaimBulan">Belum dicek</div>
+                </div>
+            </div>
         </div>
 
         <!-- PANEL: KELOLA HARGA -->
         <div class="panel" id="kelola-harga">
-            <h2 class="page-title">Kelola Pricelist & Produk</h2>
+            <h2 class="page-title">Kelola Pricelist &amp; Produk</h2>
             
             <div class="price-tabs">
                 <button type="button" class="price-tab-btn active" onclick="switchPriceTab('dokumentasi')"><i class="fa-solid fa-camera"></i> Pricelist Dokumentasi</button>
@@ -191,7 +300,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Deskripsi & Catatan (Bisa Enter / Poin)</label>
+                    <label>Deskripsi &amp; Catatan (Bisa Enter / Poin)</label>
                     <textarea class="form-control" id="doc_desc" rows="3" placeholder="Contoh:&#10;- Cocok untuk intimate wedding&#10;- Bebas konsultasi"></textarea>
                 </div>
                 <div class="form-group"><label>Benefit (Pisahkan dengan koma)</label><textarea class="form-control" id="doc_benefits" rows="2" placeholder="Benefit 1, Benefit 2"></textarea></div>
@@ -225,7 +334,7 @@
                         <img id="pb_preview" src="https://via.placeholder.com/100?text=Preview" class="thumbnail-preview" alt="Preview">
                     </div>
                     <div class="form-group">
-                        <label>Deskripsi & Ketentuan (Bisa Enter / Poin)</label>
+                        <label>Deskripsi &amp; Ketentuan (Bisa Enter / Poin)</label>
                         <textarea class="form-control" id="pb_desc" rows="3" placeholder="Contoh:&#10;- Tambahan waktu 100k/jam&#10;- Persiapan rakit 30-40 min"></textarea>
                     </div>
                 </div>
@@ -249,23 +358,23 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Deskripsi & Fitur (Bisa Enter / Poin)</label>
+                    <label>Deskripsi &amp; Fitur (Bisa Enter / Poin)</label>
                     <textarea class="form-control" id="und_desc" rows="3" placeholder="Contoh:&#10;- Masa aktif 1 tahun&#10;- Musik latar bebas pilih"></textarea>
                 </div>
                 <button class="btn btn-primary" onclick="simpanPricelist('undangan')"><i class="fa-solid fa-save"></i> Simpan Paket Undangan</button>
             </div>
 
-            <p id="statusSimpan" style="margin-top:15px; font-size:0.85rem; color:var(--accent-gold);"></p>
+            <p id="statusSimpan" class="status-msg"></p>
 
-            <div style="margin-top: 40px;">
+            <div style="margin-top: 35px;">
                 <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; color: var(--accent-gold);">Daftar Pricelist Terkelompok</h3>
-                <div style="overflow-x: auto;" id="containerTabelPricelist"></div>
+                <div class="table-wrap" id="containerTabelPricelist"></div>
             </div>
         </div>
 
         <!-- PANEL: KELOLA PORTOFOLIO -->
         <div class="panel" id="kelola-portofolio">
-            <h2 class="page-title">Kelola Portofolio & Galeri Foto</h2>
+            <h2 class="page-title">Kelola Portofolio &amp; Galeri Foto</h2>
             <div class="grid-2">
                 <div class="form-group">
                     <label>Pilih Kategori Galeri</label>
@@ -283,7 +392,7 @@
                 <img id="portPreview" src="https://via.placeholder.com/100?text=Preview" class="thumbnail-preview" alt="Preview">
             </div>
             <button class="btn btn-primary" id="btnSimpanPort"><i class="fa-solid fa-circle-plus"></i> Tambah Foto ke Album</button>
-            <p id="statusPort" style="margin-top:10px; font-size:0.85rem; color:var(--accent-gold);"></p>
+            <p id="statusPort" class="status-msg"></p>
         </div>
 
         <!-- PANEL: BUAT INVOICE -->
@@ -301,7 +410,7 @@
                     <div class="form-group"><label>Catatan Invoice (Opsional)</label><input type="text" id="invCatatan" class="form-control" placeholder="Contoh: DP minimal 30%, pelunasan H-3 acara"></div>
                 </div>
 
-                <h3 style="color:var(--accent-gold); margin:20px 0 12px; font-size:1.05rem;">2. Layanan & Item Tambahan</h3>
+                <h3 style="color:var(--accent-gold); margin:20px 0 12px; font-size:1.05rem;">2. Layanan &amp; Item Tambahan</h3>
                 <div class="form-group">
                     <label>Pilih Layanan dari Pricelist</label>
                     <div id="selectedServicesList"></div>
@@ -314,7 +423,7 @@
                     <button type="button" class="btn btn-secondary" onclick="addCustomItemRow()"><i class="fa-solid fa-plus"></i> Tambah Charge Lain</button>
                 </div>
 
-                <h3 style="color:var(--accent-gold); margin:25px 0 12px; font-size:1.05rem; border-top: 1px solid var(--border-color); padding-top: 20px;">3. Diskon & DP (Down Payment)</h3>
+                <h3 style="color:var(--accent-gold); margin:25px 0 12px; font-size:1.05rem; border-top: 1px solid var(--border-color); padding-top: 20px;">3. Diskon &amp; DP (Down Payment)</h3>
                 <div class="grid-3">
                     <div class="form-group">
                         <label>Tipe Diskon</label>
@@ -334,12 +443,12 @@
                 </div>
 
                 <div style="margin-top: 25px; display: flex; gap: 10px;">
-                    <button class="btn btn-primary" onclick="simpanDanBuatInvoice()"><i class="fa-solid fa-save"></i> Simpan & Generate Invoice</button>
+                    <button class="btn btn-primary" onclick="simpanDanBuatInvoice()"><i class="fa-solid fa-save"></i> Simpan &amp; Generate Invoice</button>
                 </div>
             </div>
 
             <!-- INVOICE PREVIEW SECTION -->
-            <div id="invoicePreview">
+            <div id="invoicePreview" class="printable-area">
                 <div class="invoice-header">
                     <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);"> 
                     <div><div class="invoice-title">INVOICE</div><p style="text-align: right; color: #4a555a; font-weight: bold;" id="printNoInv">INV/ARLens/2026/001</p></div>
@@ -376,8 +485,8 @@
                     <strong>Catatan:</strong> <span id="printCatatan"></span>
                 </p>
 
-                <p style="margin-top: 40px; text-align: center; font-size: 0.85rem; color: #a0aab0;">Terima kasih telah mempercayakan dokumentasi momen berharga Anda kepada ARLENS.ID.</p>
-                <div class="btn-print" style="margin-top: 30px; text-align: center;">
+                <p style="margin-top: 40px; text-align: center; font-size: 0.85rem; color: #7a858a;">Terima kasih telah mempercayakan dokumentasi momen berharga Anda kepada ARLENS.ID.</p>
+                <div class="btn-print" style="margin-top: 30px; text-align: center; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
                     <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Download PDF</button>
                     <button class="btn btn-secondary" onclick="tutupPreviewInvoice()"><i class="fa-solid fa-xmark"></i> Tutup Preview</button>
                 </div>
@@ -387,11 +496,458 @@
         <!-- PANEL: RIWAYAT INVOICE -->
         <div class="panel" id="riwayat-invoice">
             <h2 class="page-title">Riwayat Invoice Customer</h2>
-            <div style="overflow-x: auto;">
+            <div class="table-wrap">
                 <table class="admin-table">
-                    <thead><tr><th>No. Invoice</th><th>Tanggal Acara</th><th>Nama Customer</th><th>Total / Sisa</th><th style="text-align: center;">Aksi (Cetak / WA)</th></tr></thead>
+                    <thead><tr><th>No. Invoice</th><th>Tanggal Acara</th><th>Nama Customer</th><th>Total / Sisa</th><th style="text-align: center;">Aksi (Cetak / WA / Kas)</th></tr></thead>
                     <tbody id="riwayatTableBody"><tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Memuat riwayat...</td></tr></tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- PANEL: KAS OPERASIONAL, BAGI HASIL, TUTUP BUKU & SLIP GAJI        -->
+        <!-- ================================================================ -->
+        <div class="panel" id="kas-operasional">
+            <h2 class="page-title">Kas Operasional, Bagi Hasil &amp; Slip Gaji</h2>
+
+            <div id="kasMainContent">
+                <!-- Sub-tab Kas Operasional -->
+                <div class="kas-tabs">
+                    <button type="button" class="kas-tab-btn active" data-kastab="kas-event" onclick="switchKasTab('kas-event')"><i class="fa-solid fa-calendar-plus"></i> Kas Event</button>
+                    <button type="button" class="kas-tab-btn" data-kastab="kas-bulanan" onclick="switchKasTab('kas-bulanan')"><i class="fa-solid fa-calendar-check"></i> Rekap &amp; Claim Bulanan</button>
+                    <button type="button" class="kas-tab-btn" data-kastab="kas-tahunan" onclick="switchKasTab('kas-tahunan')"><i class="fa-solid fa-book"></i> Tutup Buku Tahunan</button>
+                    <button type="button" class="kas-tab-btn" data-kastab="kas-slip-crew" onclick="switchKasTab('kas-slip-crew')"><i class="fa-solid fa-receipt"></i> Slip Gaji Karyawan</button>
+                    <button type="button" class="kas-tab-btn" data-kastab="kas-master" onclick="switchKasTab('kas-master')"><i class="fa-solid fa-users-gear"></i> Data Karyawan &amp; Owner</button>
+                </div>
+
+                <!-- SUBTAB 1: INPUT & DAFTAR KAS PER EVENT -->
+                <div id="kas-event" class="kas-subpanel active">
+                    <div class="section-box">
+                        <div class="section-heading">
+                            <span id="kasFormTitle"><i class="fa-solid fa-plus-circle"></i> Input Uang Masuk &amp; Rincian Event</span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btnBatalEditKas" style="display:none;" onclick="resetKasEventForm()"><i class="fa-solid fa-xmark"></i> Batal Edit</button>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Import Cepat dari Invoice (Opsional)</label>
+                                <select id="kas_importInvoice" class="form-control" onchange="importInvoiceToKas(this.value)">
+                                    <option value="">-- Pilih Invoice untuk Isi Otomatis --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Event / Klien</label>
+                                <input type="text" id="kas_namaEvent" class="form-control" placeholder="Contoh: Wedding Budi & Ani">
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Tanggal Event</label>
+                                <input type="date" id="kas_tanggal" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Uang Masuk Event (Rp)</label>
+                                <input type="number" id="kas_uangMasuk" class="form-control" value="0" min="0" oninput="recalcKasEventForm()">
+                            </div>
+                            <div class="form-group">
+                                <label>Catatan Event (Opsional)</label>
+                                <input type="text" id="kas_catatan" class="form-control" placeholder="Lokasi / paket / catatan pembayaran">
+                            </div>
+                        </div>
+
+                        <!-- Gaji Karyawan per jam -->
+                        <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                            <div class="section-heading" style="font-size:0.92rem;">
+                                <span><i class="fa-solid fa-user-clock"></i> Potongan Gaji Karyawan (Per Jam) — Total: <strong id="lblJumlahCrew">0 orang</strong></span>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="addKaryawanRow()"><i class="fa-solid fa-user-plus"></i> Tambah Karyawan</button>
+                            </div>
+                            <div id="kasCrewRows"></div>
+                        </div>
+
+                        <!-- Kebutuhan Operasional / Sewa -->
+                        <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                            <div class="section-heading" style="font-size:0.92rem;">
+                                <span><i class="fa-solid fa-box-open"></i> Potongan Kebutuhan Operasional Event (Sewa Alat / Transport / dll)</span>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="addOpsRow()"><i class="fa-solid fa-plus"></i> Tambah Biaya</button>
+                            </div>
+                            <div id="kasOpsRows"></div>
+                        </div>
+
+                        <!-- Ringkasan Kalkulasi Real-Time -->
+                        <div class="calc-preview-bar">
+                            <div class="calc-line"><span>Uang Masuk (Gross):</span><span id="prev_gross">Rp 0</span></div>
+                            <div class="calc-line"><span>(-) Total Gaji Karyawan (<span id="prev_crewCount">0</span> orang):</span><span id="prev_crewTotal">Rp 0</span></div>
+                            <div class="calc-line"><span>(-) Total Kebutuhan Operasional / Sewa:</span><span id="prev_opsTotal">Rp 0</span></div>
+                            <div class="calc-line bold"><span>Laba Bersih Event (100%):</span><span id="prev_net">Rp 0</span></div>
+                            <div class="calc-line" style="margin-top:6px;"><span>&rarr; Masuk Kas / Operasional (30%):</span><strong id="prev_kas30" style="color:#5dade2;">Rp 0</strong></div>
+                            <div class="calc-line"><span>&rarr; Penghasilan / Gaji 2 Owner (70%):</span><strong id="prev_owner70" style="color:#58d68d;">Rp 0</strong></div>
+                            <div class="calc-line" style="font-size:0.82rem; color:var(--text-muted);">
+                                <span id="prev_ownerDetail">Per Owner (masing-masing 35%): Owner 1 = Rp 0 | Owner 2 = Rp 0</span>
+                                <span id="prev_lossNote"></span>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" id="btnSimpanKasEvent" onclick="simpanKasEvent()"><i class="fa-solid fa-save"></i> Simpan Rincian Kas Event</button>
+                            <span id="statusKasEvent" class="status-msg" style="margin-top:0;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Event Tercatat -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+                        <h3 style="color:var(--accent-gold); font-size:1.1rem;">Daftar Kas Masuk per Event</h3>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <label for="kasFilterBulanEvent" style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">Filter Bulan:</label>
+                            <input type="month" id="kasFilterBulanEvent" class="form-control" style="width:auto; padding:7px 10px;" onchange="renderKasEventsTable()">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('kasFilterBulanEvent').value=''; renderKasEventsTable();">Semua</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Event</th>
+                                    <th>Uang Masuk</th>
+                                    <th>Crew (Org / Gaji)</th>
+                                    <th>Ops / Sewa</th>
+                                    <th>Laba Bersih</th>
+                                    <th>Kas 30%</th>
+                                    <th>Owner 70%</th>
+                                    <th style="text-align:center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kasEventsTableBody">
+                                <tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada data event.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUBTAB 2: REKAP & CLAIM BULANAN OWNER -->
+                <div id="kas-bulanan" class="kas-subpanel">
+                    <div class="section-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+                            <div>
+                                <h3 style="color:var(--accent-gold); font-size:1.15rem; margin-bottom:4px;">Rekap Operasional &amp; Claim Gaji Bulanan Owner</h3>
+                                <p class="helper-note">Gaji owner sebesar 70% laba bersih (masing-masing 35% untuk 2 owner) dicairkan/di-claim setiap bulan.</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <label for="kasBulanPilih" style="font-size:0.83rem; font-weight:700; color:var(--accent-gold);">Pilih Bulan:</label>
+                                <input type="month" id="kasBulanPilih" class="form-control" style="width:auto;" onchange="renderRekapBulanan()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="bulananStatusBar" style="margin-bottom:18px;"></div>
+
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Uang Masuk</div>
+                            <div class="stat-value" id="bln_gross">Rp 0</div>
+                            <div class="stat-sub" id="bln_countEvent">0 event</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-label">Total Potongan (Crew + Sewa)</div>
+                            <div class="stat-value" id="bln_potongan">Rp 0</div>
+                            <div class="stat-sub" id="bln_potonganDetail">Crew: Rp 0 | Sewa: Rp 0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Laba Bersih Bulan Ini (100%)</div>
+                            <div class="stat-value" id="bln_net">Rp 0</div>
+                        </div>
+                        <div class="stat-card blue">
+                            <div class="stat-label">Masuk Kas / Operasional (30%)</div>
+                            <div class="stat-value" id="bln_kas30">Rp 0</div>
+                            <div class="stat-sub">Dikumpulkan s.d. tutup buku tahunan</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-label">Hak Gaji Owner Total (70%)</div>
+                            <div class="stat-value" id="bln_owner70">Rp 0</div>
+                            <div class="stat-sub" id="bln_ownerSplit">Per owner: Rp 0</div>
+                        </div>
+                    </div>
+
+                    <!-- Aksi Claim & Slip Bulanan -->
+                    <div class="section-box">
+                        <div class="section-heading">
+                            <span><i class="fa-solid fa-hand-holding-dollar"></i> Pencairan (Claim) &amp; Slip Gaji Bulanan Owner</span>
+                            <span id="bln_claimBadge"></span>
+                        </div>
+                        <div class="grid-2" style="margin-bottom:16px;">
+                            <div class="stat-card" style="background:rgba(0,0,0,0.2);">
+                                <div class="stat-label" id="bln_o1Title">Owner 1 (35%)</div>
+                                <div class="stat-value" style="color:var(--accent-gold);" id="bln_o1Nominal">Rp 0</div>
+                                <div class="stat-sub" id="bln_o1Bank">-</div>
+                                <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="bukaSlipOwnerBulanan('owner1', false)"><i class="fa-solid fa-file-pdf"></i> Slip PDF</button>
+                                    <button type="button" class="btn btn-success btn-sm" onclick="bukaSlipOwnerBulanan('owner1', true)"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
+                                </div>
+                            </div>
+                            <div class="stat-card" style="background:rgba(0,0,0,0.2);">
+                                <div class="stat-label" id="bln_o2Title">Owner 2 (35%)</div>
+                                <div class="stat-value" style="color:var(--accent-gold);" id="bln_o2Nominal">Rp 0</div>
+                                <div class="stat-sub" id="bln_o2Bank">-</div>
+                                <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="bukaSlipOwnerBulanan('owner2', false)"><i class="fa-solid fa-file-pdf"></i> Slip PDF</button>
+                                    <button type="button" class="btn btn-success btn-sm" onclick="bukaSlipOwnerBulanan('owner2', true)"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <button type="button" class="btn btn-success" id="btnClaimBulanan" onclick="claimGajiBulanan()"><i class="fa-solid fa-circle-check"></i> Claim / Cairkan Gaji Owner Bulan Ini</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="btnBatalClaimBulanan" style="display:none;" onclick="batalClaimBulanan()"><i class="fa-solid fa-rotate-left"></i> Batalkan Status Claim</button>
+                            <span id="bln_claimInfo" class="helper-note"></span>
+                        </div>
+                    </div>
+
+                    <h3 style="color:var(--accent-gold); font-size:1.05rem; margin-bottom:8px;">Rincian Event pada Bulan Terpilih</h3>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr><th>Tanggal</th><th>Nama Event</th><th>Uang Masuk</th><th>Gaji Crew</th><th>Sewa/Ops</th><th>Laba Bersih</th><th>Kas 30%</th><th>Owner 70%</th></tr>
+                            </thead>
+                            <tbody id="blnEventsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUBTAB 3: TUTUP BUKU TAHUNAN (12 BULAN) -->
+                <div id="kas-tahunan" class="kas-subpanel">
+                    <div class="section-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+                            <div>
+                                <h3 style="color:var(--accent-gold); font-size:1.15rem; margin-bottom:4px;">Tutup Buku Tahunan (Operasional 12 Bulan)</h3>
+                                <p class="helper-note">Di akhir tahun (12 bulan berjalan), seluruh hasil pengumpulan kas/operasional 30% dibagi kembali dari 100%: <strong>30% rollover Kas Operasional</strong> &amp; <strong>70% Bagi Hasil Tahunan 2 Owner</strong>.</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <label for="kasTahunPilih" style="font-size:0.83rem; font-weight:700; color:var(--accent-gold);">Pilih Tahun:</label>
+                                <input type="number" id="kasTahunPilih" class="form-control" style="width:110px;" min="2020" max="2099" onchange="renderTutupBukuTahunan()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rekap 12 Bulan -->
+                    <h3 style="color:var(--accent-gold); font-size:1.05rem; margin-bottom:8px;">Rekap Operasional 12 Bulan (Januari &ndash; Desember)</h3>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Bulan</th>
+                                    <th>Event</th>
+                                    <th>Uang Masuk</th>
+                                    <th>Gaji Crew</th>
+                                    <th>Ops/Sewa</th>
+                                    <th>Laba Bersih</th>
+                                    <th>Kas 30%</th>
+                                    <th>Owner 70%</th>
+                                    <th>Claim Bulanan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="thnMonthsTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pengeluaran Kas Operasional Umum (Opsional dari dana 30%) -->
+                    <div class="section-box">
+                        <div class="section-heading">
+                            <span><i class="fa-solid fa-money-bill-transfer"></i> Pengeluaran Kas Operasional Umum (Di Luar Event)</span>
+                        </div>
+                        <p class="helper-note" style="margin-bottom:12px;">Catat jika ada pengeluaran rutin yang diambil langsung dari tabungan kas operasional 30% (misal: langganan software, servis alat, listrik, dll). Biarkan kosong bila tidak ada.</p>
+                        <div class="grid-4" style="align-items:flex-end;">
+                            <div class="form-group" style="margin-bottom:0;"><label>Tanggal</label><input type="date" id="exp_tanggal" class="form-control"></div>
+                            <div class="form-group" style="margin-bottom:0;"><label>Keperluan</label><input type="text" id="exp_nama" class="form-control" placeholder="Misal: Perawatan Kamera"></div>
+                            <div class="form-group" style="margin-bottom:0;"><label>Biaya (Rp)</label><input type="number" id="exp_biaya" class="form-control" placeholder="0" min="0"></div>
+                            <button type="button" class="btn btn-secondary" onclick="simpanPengeluaranKasUmum()"><i class="fa-solid fa-plus"></i> Catat Keluar</button>
+                        </div>
+                        <div class="table-wrap" style="margin-top:14px;">
+                            <table class="admin-table" style="margin-bottom:0;">
+                                <thead><tr><th>Tanggal</th><th>Keperluan</th><th>Biaya</th><th style="text-align:center; width:70px;">Aksi</th></tr></thead>
+                                <tbody id="expUmumTableBody"><tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Belum ada pengeluaran kas umum tahun ini.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Kalkulasi Pembagian Tutup Buku 100% -->
+                    <div class="section-box" style="border-color: var(--accent-gold);">
+                        <div class="section-heading">
+                            <span><i class="fa-solid fa-scale-balanced"></i> Hasil Tutup Buku &amp; Pembagian Kas Akhir Tahun (100%)</span>
+                            <span id="thn_statusBadge"></span>
+                        </div>
+                        <div class="stat-grid">
+                            <div class="stat-card">
+                                <div class="stat-label">Total Kas 30% Terkumpul (12 Bln)</div>
+                                <div class="stat-value" id="thn_kas30Masuk">Rp 0</div>
+                            </div>
+                            <div class="stat-card red">
+                                <div class="stat-label">(-) Pengeluaran Kas Luar Event</div>
+                                <div class="stat-value" id="thn_expUmum">Rp 0</div>
+                            </div>
+                            <div class="stat-card gold">
+                                <div class="stat-label">Saldo Bersih Kas Operasional (100%)</div>
+                                <div class="stat-value" id="thn_saldoKas">Rp 0</div>
+                            </div>
+                            <div class="stat-card blue">
+                                <div class="stat-label">Rollover Kas Tahun Berikutnya (30%)</div>
+                                <div class="stat-value" id="thn_rollover30">Rp 0</div>
+                            </div>
+                            <div class="stat-card green">
+                                <div class="stat-label">Claim Tahunan 2 Owner (70%)</div>
+                                <div class="stat-value" id="thn_bagiOwner70">Rp 0</div>
+                                <div class="stat-sub" id="thn_bagiOwnerSplit">Per owner: Rp 0</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:16px;">
+                            <div class="stat-card" style="background:rgba(0,0,0,0.22);">
+                                <div class="stat-label" id="thn_o1Title">Owner 1 &mdash; Bagi Hasil Tahunan (35% Kas)</div>
+                                <div class="stat-value" style="color:var(--accent-gold);" id="thn_o1Nominal">Rp 0</div>
+                                <div class="stat-sub" id="thn_o1Summary">+ Gaji bulanan 12 bln: Rp 0</div>
+                                <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="bukaSlipOwnerTahunan('owner1', false)"><i class="fa-solid fa-file-pdf"></i> Slip Tahunan PDF</button>
+                                    <button type="button" class="btn btn-success btn-sm" onclick="bukaSlipOwnerTahunan('owner1', true)"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
+                                </div>
+                            </div>
+                            <div class="stat-card" style="background:rgba(0,0,0,0.22);">
+                                <div class="stat-label" id="thn_o2Title">Owner 2 &mdash; Bagi Hasil Tahunan (35% Kas)</div>
+                                <div class="stat-value" style="color:var(--accent-gold);" id="thn_o2Nominal">Rp 0</div>
+                                <div class="stat-sub" id="thn_o2Summary">+ Gaji bulanan 12 bln: Rp 0</div>
+                                <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="bukaSlipOwnerTahunan('owner2', false)"><i class="fa-solid fa-file-pdf"></i> Slip Tahunan PDF</button>
+                                    <button type="button" class="btn btn-success btn-sm" onclick="bukaSlipOwnerTahunan('owner2', true)"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <button type="button" class="btn btn-primary" id="btnTutupBukuTahunan" onclick="tutupBukuTahunan()"><i class="fa-solid fa-lock"></i> Tutup Buku &amp; Claim Kas Tahunan</button>
+                            <button type="button" class="btn btn-danger btn-sm" id="btnBukaBukuTahunan" style="display:none;" onclick="batalTutupBukuTahunan()"><i class="fa-solid fa-lock-open"></i> Buka Kembali Buku</button>
+                            <span id="thn_claimInfo" class="helper-note"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBTAB 4: SLIP GAJI KARYAWAN -->
+                <div id="kas-slip-crew" class="kas-subpanel">
+                    <div class="section-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+                            <div>
+                                <h3 style="color:var(--accent-gold); font-size:1.15rem; margin-bottom:4px;">Slip Gaji Karyawan</h3>
+                                <p class="helper-note">Cetak atau kirim slip gaji per event maupun rekap bulanan lengkap dengan Nama, No. HP, Bank &amp; No. Rekening penerima, serta rincian jam &times; tarif per jam.</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <label for="slipCrewFilterBulan" style="font-size:0.82rem; font-weight:700; color:var(--accent-gold);">Filter Bulan:</label>
+                                <input type="month" id="slipCrewFilterBulan" class="form-control" style="width:auto;" onchange="renderSlipCrewTables()">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('slipCrewFilterBulan').value=''; renderSlipCrewTables();">Semua</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="color:var(--accent-gold); font-size:1.05rem; margin-bottom:8px;">Rekap Slip Gaji Bulanan per Karyawan</h3>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Karyawan</th>
+                                    <th>No. HP</th>
+                                    <th>Bank &amp; No. Rekening</th>
+                                    <th>Jml Event</th>
+                                    <th>Total Jam</th>
+                                    <th>Total Gaji</th>
+                                    <th style="text-align:center;">Slip Rekap</th>
+                                </tr>
+                            </thead>
+                            <tbody id="slipCrewRekapBody"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="color:var(--accent-gold); font-size:1.05rem; margin-bottom:8px;">Rincian Slip Gaji per Event</h3>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Event</th>
+                                    <th>Nama Karyawan</th>
+                                    <th>No. HP / Rekening</th>
+                                    <th>Jam &times; Tarif/Jam</th>
+                                    <th>Total Gaji</th>
+                                    <th style="text-align:center;">Slip Event</th>
+                                </tr>
+                            </thead>
+                            <tbody id="slipCrewEventBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUBTAB 5: DATA MASTER KARYAWAN & PROFIL 2 OWNER -->
+                <div id="kas-master" class="kas-subpanel">
+                    <!-- Profil 2 Owner -->
+                    <div class="section-box">
+                        <div class="section-heading"><span><i class="fa-solid fa-crown"></i> Profil &amp; Rekening 2 Owner (Penerima Bagi Hasil 70%)</span></div>
+                        <div class="grid-2">
+                            <div class="crew-row-card">
+                                <h4 style="color:var(--accent-gold); margin-bottom:12px;">Owner 1 (35% Laba Bersih)</h4>
+                                <div class="form-group"><label>Nama Owner 1</label><input type="text" id="own1_nama" class="form-control" placeholder="Nama lengkap Owner 1"></div>
+                                <div class="form-group"><label>No. HP / WhatsApp</label><input type="text" id="own1_hp" class="form-control" placeholder="0812xxxx"></div>
+                                <div class="grid-2">
+                                    <div class="form-group"><label>Nama Bank / E-Wallet</label><input type="text" id="own1_bank" class="form-control" placeholder="BCA / BRI / Mandiri"></div>
+                                    <div class="form-group"><label>No. Rekening</label><input type="text" id="own1_rek" class="form-control" placeholder="1234567890"></div>
+                                </div>
+                            </div>
+                            <div class="crew-row-card">
+                                <h4 style="color:var(--accent-gold); margin-bottom:12px;">Owner 2 (35% Laba Bersih)</h4>
+                                <div class="form-group"><label>Nama Owner 2</label><input type="text" id="own2_nama" class="form-control" placeholder="Nama lengkap Owner 2"></div>
+                                <div class="form-group"><label>No. HP / WhatsApp</label><input type="text" id="own2_hp" class="form-control" placeholder="0812xxxx"></div>
+                                <div class="grid-2">
+                                    <div class="form-group"><label>Nama Bank / E-Wallet</label><input type="text" id="own2_bank" class="form-control" placeholder="BCA / BRI / Mandiri"></div>
+                                    <div class="form-group"><label>No. Rekening</label><input type="text" id="own2_rek" class="form-control" placeholder="0987654321"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="simpanOwnerConfig()"><i class="fa-solid fa-save"></i> Simpan Data 2 Owner</button>
+                        <span id="statusOwnerConfig" class="status-msg" style="margin-left:12px;"></span>
+                    </div>
+
+                    <!-- Master Karyawan -->
+                    <div class="section-box">
+                        <div class="section-heading">
+                            <span><i class="fa-solid fa-users"></i> Master Data Karyawan (Pilihan Cepat di Kas Event)</span>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-group"><label>Nama Karyawan</label><input type="text" id="mk_nama" class="form-control" placeholder="Nama Lengkap"></div>
+                            <div class="form-group"><label>No. HP / WA</label><input type="text" id="mk_hp" class="form-control" placeholder="0812xxxx"></div>
+                            <div class="form-group"><label>Tarif Default / Jam (Rp)</label><input type="number" id="mk_tarif" class="form-control" placeholder="25000" min="0"></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group"><label>Bank / E-Wallet</label><input type="text" id="mk_bank" class="form-control" placeholder="BCA / BRI / Dana / dll"></div>
+                            <div class="form-group"><label>No. Rekening Penerima</label><input type="text" id="mk_rek" class="form-control" placeholder="1234567890"></div>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" id="btnSimpanMasterKaryawan" onclick="simpanMasterKaryawan()"><i class="fa-solid fa-user-plus"></i> Simpan Karyawan</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btnBatalEditMK" style="display:none;" onclick="resetMasterKaryawanForm()">Batal Edit</button>
+                            <span id="statusMK" class="status-msg" style="margin-top:0;"></span>
+                        </div>
+
+                        <div class="table-wrap" style="margin-top:18px;">
+                            <table class="admin-table" style="margin-bottom:0;">
+                                <thead><tr><th>Nama</th><th>No. HP</th><th>Bank &amp; No. Rekening</th><th>Tarif / Jam</th><th style="text-align:center;">Aksi</th></tr></thead>
+                                <tbody id="masterKaryawanTableBody"><tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Belum ada data karyawan tersimpan.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRINTABLE SLIP GAJI (KARYAWAN / OWNER BULANAN / OWNER TAHUNAN) -->
+            <div id="slipPreview" class="printable-area">
+                <div id="slipPreviewBody"></div>
+                <div class="btn-print" style="margin-top: 28px; text-align: center; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Download PDF</button>
+                    <button type="button" class="btn btn-success" id="btnSlipKirimWA"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>
+                    <button type="button" class="btn btn-secondary" onclick="tutupPreviewSlip()"><i class="fa-solid fa-xmark"></i> Tutup Preview</button>
+                </div>
             </div>
         </div>
     </main>
@@ -400,7 +956,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, doc, getDoc, setDoc, deleteDoc, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBnaFOFKMPXa683ByiYAW3a5p144RfOKcI",
@@ -415,22 +971,77 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // --- GLOBAL STATE ---
         window.dbAllPackages = [];
-        window.dbSemuaInvoice = []; 
+        window.dbSemuaInvoice = [];
+        window.dbKasEvents = [];
+        window.dbKasPengeluaranUmum = [];
+        window.dbMasterKaryawan = [];
+        window.dbClaimsBulanan = {};   // map YYYY-MM -> doc
+        window.dbTutupBuku = {};       // map YYYY -> doc
+        window.dbOwnerConfig = {
+            owner1: { nama: 'Owner 1', hp: '', bank: '-', rekening: '-' },
+            owner2: { nama: 'Owner 2', hp: '', bank: '-', rekening: '-' }
+        };
+        window.editingKasEventId = null;
+        window.editingMasterKaryawanId = null;
+        window.currentSlipWAData = { wa: '', pesan: '' };
 
         const formatter = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
-        window.formatRp = (num) => formatter.format(Number(num) || 0);
+        window.formatRp = (num) => formatter.format(Math.round(Number(num) || 0));
 
+        const BULAN_INDO = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        window.namaBulanIndo = (ym) => {
+            if (!ym || !ym.includes('-')) return ym || '-';
+            const [y, m] = ym.split('-');
+            const idx = parseInt(m, 10) - 1;
+            return `${BULAN_INDO[idx] || m} ${y}`;
+        };
+        window.formatTanggalIndo = (iso) => {
+            if (!iso || !iso.includes('-')) return iso || '-';
+            const [y, m, d] = iso.split('-');
+            return `${parseInt(d, 10)} ${BULAN_INDO[parseInt(m, 10) - 1] || m} ${y}`;
+        };
+        window.escapeHtml = (s) => String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        window.normalizeWA = (raw) => {
+            let wa = String(raw || '').replace(/\D/g, '');
+            if (wa.startsWith('0')) wa = '62' + wa.substring(1);
+            return wa;
+        };
+
+        const nowDate = new Date();
+        const defaultYear = nowDate.getFullYear();
+        const defaultMonth = `${defaultYear}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`;
+        const defaultToday = `${defaultMonth}-${String(nowDate.getDate()).padStart(2, '0')}`;
+
+        // Set default pickers
+        document.getElementById('kasBulanPilih').value = defaultMonth;
+        document.getElementById('kasTahunPilih').value = defaultYear;
+        document.getElementById('kas_tanggal').value = defaultToday;
+        document.getElementById('exp_tanggal').value = defaultToday;
+        document.getElementById('slipCrewFilterBulan').value = defaultMonth;
+
+        // --- AUTH ---
         const loginOverlay = document.getElementById('loginOverlay');
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 loginOverlay.style.display = 'none';
-                loadPricelistData();
-                loadRiwayatInvoice();
+                initDashboardData();
             } else {
                 loginOverlay.style.display = 'flex';
             }
         });
+
+        async function initDashboardData() {
+            await Promise.all([
+                loadPricelistData(),
+                loadRiwayatInvoice(),
+                loadKasAll()
+            ]);
+            updateDashboardStats();
+        }
 
         document.getElementById('btnLoginAction').addEventListener('click', () => {
             const email = document.getElementById('loginEmail').value;
@@ -443,11 +1054,42 @@
 
         document.getElementById('btnLogoutAction').addEventListener('click', (e) => { e.preventDefault(); signOut(auth); });
 
-        // --- SWITCH SUB-TAB KELOLA HARGA ---
+        // --- PRINT TARGET HELPER ---
+        window.activatePrintPreview = (panelId, previewId) => {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('printing-panel'));
+            document.querySelectorAll('.printable-area').forEach(el => el.classList.remove('print-active'));
+            const panelEl = document.getElementById(panelId);
+            const prevEl = document.getElementById(previewId);
+            if (panelEl) panelEl.classList.add('printing-panel');
+            if (prevEl) prevEl.classList.add('print-active');
+        };
+
+        // --- DASHBOARD STATS ---
+        function updateDashboardStats() {
+            document.getElementById('dashTotalInvoice').innerText = window.dbSemuaInvoice.length;
+            const evBulan = window.dbKasEvents.filter(e => e.bulan === defaultMonth);
+            const ownerBulan = evBulan.reduce((s, e) => s + (Number(e.owner70) || 0), 0);
+            const evTahun = window.dbKasEvents.filter(e => Number(e.tahun) === defaultYear);
+            const kas30Tahun = evTahun.reduce((s, e) => s + (Number(e.kas30) || 0), 0);
+            const expTahun = window.dbKasPengeluaranUmum.filter(e => Number(e.tahun) === defaultYear).reduce((s, e) => s + (Number(e.biaya) || 0), 0);
+            const claimed = !!window.dbClaimsBulanan[defaultMonth];
+
+            document.getElementById('dashEventBulan').innerText = `${evBulan.length} Event`;
+            document.getElementById('dashLabelBulan').innerText = window.namaBulanIndo(defaultMonth);
+            document.getElementById('dashKasTahunan').innerText = window.formatRp(kas30Tahun - expTahun);
+            document.getElementById('dashLabelTahun').innerText = window.dbTutupBuku[String(defaultYear)]
+                ? `Tahun ${defaultYear} sudah tutup buku`
+                : `Akumulasi Kas 30% thn ${defaultYear}`;
+            document.getElementById('dashOwnerBulan').innerText = window.formatRp(ownerBulan);
+            document.getElementById('dashStatusClaimBulan').innerText = claimed ? 'Sudah di-claim' : 'Belum di-claim';
+        }
+
+        // =================================================================
+        // PRICELIST (TETAP SEPERTI SEBELUMNYA)
+        // =================================================================
         window.switchPriceTab = function(tabName) {
             document.querySelectorAll('.price-tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.price-subpanel').forEach(p => p.classList.remove('active'));
-            
             if(tabName === 'dokumentasi') {
                 document.querySelectorAll('.price-tab-btn')[0].classList.add('active');
                 document.getElementById('subpanel-dokumentasi').classList.add('active');
@@ -458,12 +1100,10 @@
                 document.querySelectorAll('.price-tab-btn')[2].classList.add('active');
                 document.getElementById('subpanel-undangan').classList.add('active');
             }
-        }
+        };
 
-        // --- SIMPAN PRICELIST PER KATEGORI ---
         window.simpanPricelist = async function(kategori) {
             let idVal, orderVal, nameVal, priceVal, descVal, imgVal = '', subkatVal = 'umum', benefitsVal = [];
-            
             if(kategori === 'dokumentasi') {
                 idVal = document.getElementById('doc_id').value.trim().toLowerCase();
                 orderVal = parseInt(document.getElementById('doc_order').value) || 1;
@@ -489,45 +1129,30 @@
                 descVal = document.getElementById('und_desc').value.trim();
             }
 
-            if(!idVal || !nameVal) {
-                alert("Kode Paket dan Nama Paket wajib diisi!");
-                return;
-            }
+            if(!idVal || !nameVal) { alert("Kode Paket dan Nama Paket wajib diisi!"); return; }
 
             try {
                 const docId = `${kategori}_${subkatVal !== 'umum' ? subkatVal + '_' : ''}${idVal}`;
-                const docRef = doc(db, "pricelist", docId);
-                await setDoc(docRef, {
-                    kategori: kategori,
-                    subkategori: subkatVal,
-                    order: orderVal,
-                    name: nameVal,
-                    desc: descVal,
-                    img: imgVal,
-                    price: `Rp. ${priceVal.toLocaleString('id-ID')},00`,
-                    priceValue: priceVal,
-                    benefits: benefitsVal
+                await setDoc(doc(db, "pricelist", docId), {
+                    kategori, subkategori: subkatVal, order: orderVal, name: nameVal, desc: descVal,
+                    img: imgVal, price: `Rp. ${priceVal.toLocaleString('id-ID')},00`, priceValue: priceVal, benefits: benefitsVal
                 });
-
-                document.getElementById('statusSimpan').innerText = "✅ Paket berhasil disimpan!";
+                document.getElementById('statusSimpan').innerText = "Paket berhasil disimpan!";
                 loadPricelistData();
                 setTimeout(() => document.getElementById('statusSimpan').innerText = "", 2000);
-            } catch(e) {
-                alert("Gagal menyimpan data!");
-                console.error(e);
-            }
-        }
+            } catch(e) { alert("Gagal menyimpan data!"); console.error(e); }
+        };
 
-        // --- LOAD & RENDER TABEL TERPISAH PER KATEGORI ---
         async function loadPricelistData() {
             try {
                 const qSnap = await getDocs(collection(db, "pricelist"));
                 const container = document.getElementById('containerTabelPricelist');
                 container.innerHTML = ''; window.dbAllPackages = [];
-                
-                if (qSnap.empty) { 
-                    container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada paket tersimpan.</div>`; 
-                    return; 
+                if (qSnap.empty) {
+                    container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">Belum ada paket tersimpan.</div>`;
+                    if(document.getElementById('selectedServicesList').children.length === 0) window.addServiceRow();
+                    if(document.getElementById('customItemsList').children.length === 0) window.addCustomItemRow();
+                    return;
                 }
 
                 qSnap.forEach((docSnap) => {
@@ -544,85 +1169,43 @@
                     window.dbAllPackages.push({ id: docSnap.id, ...data });
                 });
 
-                window.dbAllPackages.sort((a, b) => {
-                    if(a.kategori < b.kategori) return -1;
-                    if(a.kategori > b.kategori) return 1;
-                    return a.order - b.order;
-                });
+                window.dbAllPackages.sort((a, b) => a.kategori !== b.kategori ? (a.kategori < b.kategori ? -1 : 1) : (a.order - b.order));
 
-                const kategoriList = ['dokumentasi', 'photobooth', 'undangan'];
-
-                kategoriList.forEach(kat => {
+                ['dokumentasi', 'photobooth', 'undangan'].forEach(kat => {
                     const paketsInKat = window.dbAllPackages.filter(p => p.kategori === kat);
                     if(paketsInKat.length === 0) return;
-                    
                     let tableHTML = `
                         <table class="admin-table">
                             <thead>
-                                <tr>
-                                    <th colspan="6" class="category-header"><i class="fa-solid fa-layer-group"></i> Kategori: ${kat.toUpperCase()}</th>
-                                </tr>
-                                <tr>
-                                    <th style="width: 60px;">Gambar</th>
-                                    <th style="width: 60px;">Urutan</th>
-                                    <th>Nama Paket / Item</th>
-                                    <th>Deskripsi (Poin / Catatan)</th>
-                                    <th>Harga</th>
-                                    <th style="text-align: center; width: 110px;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                                <tr><th colspan="6" class="category-header"><i class="fa-solid fa-layer-group"></i> Kategori: ${kat.toUpperCase()}</th></tr>
+                                <tr><th style="width:60px;">Gambar</th><th style="width:60px;">Urutan</th><th>Nama Paket / Item</th><th>Deskripsi (Poin / Catatan)</th><th>Harga</th><th style="text-align:center; width:110px;">Aksi</th></tr>
+                            </thead><tbody>
                     `;
+                    const renderRow = (data) => `
+                        <tr>
+                            <td><img src="${window.escapeHtml(data.img || '')}" alt="Thumb" onerror="this.src='https://via.placeholder.com/40'"></td>
+                            <td><strong>#${data.order}</strong></td>
+                            <td>${window.escapeHtml(data.name)}</td>
+                            <td style="color:var(--text-muted); font-size:0.83rem; line-height:1.4;">${window.escapeHtml(data.desc || '-').replace(/\n/g, '<br>')}</td>
+                            <td>Rp ${data.priceValue.toLocaleString('id-ID')}</td>
+                            <td style="text-align:center; white-space:nowrap;">
+                                <button class="btn btn-edit btn-sm" onclick="window.panggilEdit('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-danger btn-sm" onclick="window.hapusPaket('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>`;
 
                     if(kat === 'photobooth') {
-                        const subKatMap = {
-                            'qr_only': 'Paket QR Only',
-                            'limited_print': 'Paket Limited Print',
-                            'unlimited_print': 'Paket Unlimited Print',
-                            'addon': 'Add-On / Tambahan'
-                        };
-
+                        const subKatMap = { qr_only: 'Paket QR Only', limited_print: 'Paket Limited Print', unlimited_print: 'Paket Unlimited Print', addon: 'Add-On / Tambahan' };
                         Object.keys(subKatMap).forEach(subKey => {
                             const subPakets = paketsInKat.filter(p => p.subkategori === subKey);
                             if(subPakets.length > 0) {
                                 tableHTML += `<tr><td colspan="6" class="subcategory-header"><i class="fa-solid fa-angles-right"></i> ${subKatMap[subKey]}</td></tr>`;
-                                subPakets.forEach(data => {
-                                    const formattedDesc = (data.desc || '-').replace(/\n/g, '<br>');
-                                    tableHTML += `
-                                        <tr>
-                                            <td><img src="${data.img || ''}" alt="Thumb" onerror="this.src='https://via.placeholder.com/40'"></td>
-                                            <td><strong>#${data.order}</strong></td>
-                                            <td>${data.name}</td>
-                                            <td style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4;">${formattedDesc}</td>
-                                            <td>Rp ${data.priceValue.toLocaleString('id-ID')}</td>
-                                            <td style="text-align: center; white-space: nowrap;">
-                                                <button class="btn btn-edit" onclick="window.panggilEdit('${data.id}')"><i class="fa-solid fa-pen"></i></button>
-                                                <button class="btn btn-danger" onclick="window.hapusPaket('${data.id}')"><i class="fa-solid fa-trash"></i></button>
-                                            </td>
-                                        </tr>
-                                    `;
-                                });
+                                subPakets.forEach(d => tableHTML += renderRow(d));
                             }
                         });
                     } else {
-                        paketsInKat.forEach(data => {
-                            const formattedDesc = (data.desc || '-').replace(/\n/g, '<br>');
-                            tableHTML += `
-                                <tr>
-                                    <td><img src="${data.img || ''}" alt="Thumb" onerror="this.src='https://via.placeholder.com/40'"></td>
-                                    <td><strong>#${data.order}</strong></td>
-                                    <td>${data.name}</td>
-                                    <td style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4;">${formattedDesc}</td>
-                                    <td>Rp ${data.priceValue.toLocaleString('id-ID')}</td>
-                                    <td style="text-align: center; white-space: nowrap;">
-                                        <button class="btn btn-edit" onclick="window.panggilEdit('${data.id}')"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="btn btn-danger" onclick="window.hapusPaket('${data.id}')"><i class="fa-solid fa-trash"></i></button>
-                                    </td>
-                                </tr>
-                            `;
-                        });
+                        paketsInKat.forEach(d => tableHTML += renderRow(d));
                     }
-
                     tableHTML += `</tbody></table>`;
                     container.innerHTML += tableHTML;
                 });
@@ -632,58 +1215,52 @@
             } catch (e) { console.error(e); }
         }
 
-        // --- PANGGIL EDIT ---
         window.panggilEdit = function(docId) {
             const pkg = window.dbAllPackages.find(p => p.id === docId);
-            if(pkg) {
-                switchPriceTab(pkg.kategori);
-                if(pkg.kategori === 'dokumentasi') {
-                    document.getElementById('doc_id').value = docId.replace('dokumentasi_', '');
-                    document.getElementById('doc_order').value = pkg.order || 1;
-                    document.getElementById('doc_name').value = pkg.name;
-                    document.getElementById('doc_price').value = pkg.priceValue;
-                    document.getElementById('doc_img').value = pkg.img || '';
-                    document.getElementById('doc_preview').src = pkg.img || 'https://via.placeholder.com/100';
-                    document.getElementById('doc_desc').value = pkg.desc || '';
-                    document.getElementById('doc_benefits').value = (pkg.benefits || []).join(', ');
-                } else if(pkg.kategori === 'photobooth') {
-                    document.getElementById('pb_subkategori').value = pkg.subkategori || 'qr_only';
-                    document.getElementById('pb_id').value = docId.split('_').slice(2).join('_');
-                    document.getElementById('pb_order').value = pkg.order || 1;
-                    document.getElementById('pb_name').value = pkg.name;
-                    document.getElementById('pb_price').value = pkg.priceValue;
-                    document.getElementById('pb_img').value = pkg.img || '';
-                    document.getElementById('pb_preview').src = pkg.img || 'https://via.placeholder.com/100';
-                    document.getElementById('pb_desc').value = pkg.desc || '';
-                } else if(pkg.kategori === 'undangan') {
-                    document.getElementById('und_id').value = docId.replace('undangan_', '');
-                    document.getElementById('und_order').value = pkg.order || 1;
-                    document.getElementById('und_name').value = pkg.name;
-                    document.getElementById('und_price').value = pkg.priceValue;
-                    document.getElementById('und_img').value = pkg.img || '';
-                    document.getElementById('und_preview').src = pkg.img || 'https://via.placeholder.com/100';
-                    document.getElementById('und_desc').value = pkg.desc || '';
-                }
-
-                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-                document.querySelector('[data-target="kelola-harga"]').classList.add('active');
-                document.getElementById('kelola-harga').classList.add('active');
-                window.scrollTo({top: 0, behavior: 'smooth'});
+            if(!pkg) return;
+            switchPriceTab(pkg.kategori);
+            if(pkg.kategori === 'dokumentasi') {
+                document.getElementById('doc_id').value = docId.replace('dokumentasi_', '');
+                document.getElementById('doc_order').value = pkg.order || 1;
+                document.getElementById('doc_name').value = pkg.name;
+                document.getElementById('doc_price').value = pkg.priceValue;
+                document.getElementById('doc_img').value = pkg.img || '';
+                document.getElementById('doc_preview').src = pkg.img || 'https://via.placeholder.com/100';
+                document.getElementById('doc_desc').value = pkg.desc || '';
+                document.getElementById('doc_benefits').value = (pkg.benefits || []).join(', ');
+            } else if(pkg.kategori === 'photobooth') {
+                const sub = pkg.subkategori || 'qr_only';
+                document.getElementById('pb_subkategori').value = sub;
+                document.getElementById('pb_id').value = docId.replace(`photobooth_${sub}_`, '');
+                document.getElementById('pb_order').value = pkg.order || 1;
+                document.getElementById('pb_name').value = pkg.name;
+                document.getElementById('pb_price').value = pkg.priceValue;
+                document.getElementById('pb_img').value = pkg.img || '';
+                document.getElementById('pb_preview').src = pkg.img || 'https://via.placeholder.com/100';
+                document.getElementById('pb_desc').value = pkg.desc || '';
+            } else if(pkg.kategori === 'undangan') {
+                document.getElementById('und_id').value = docId.replace('undangan_', '');
+                document.getElementById('und_order').value = pkg.order || 1;
+                document.getElementById('und_name').value = pkg.name;
+                document.getElementById('und_price').value = pkg.priceValue;
+                document.getElementById('und_img').value = pkg.img || '';
+                document.getElementById('und_preview').src = pkg.img || 'https://via.placeholder.com/100';
+                document.getElementById('und_desc').value = pkg.desc || '';
             }
+            window.switchMainPanel('kelola-harga');
+            window.scrollTo({top: 0, behavior: 'smooth'});
         };
 
         window.hapusPaket = async function(docId) {
             if(confirm(`Yakin ingin menghapus paket ini?`)) {
-                try {
-                    await deleteDoc(doc(db, "pricelist", docId));
-                    loadPricelistData();
-                    alert("Paket berhasil dihapus!");
-                } catch(e) { alert("Gagal menghapus."); }
+                try { await deleteDoc(doc(db, "pricelist", docId)); loadPricelistData(); alert("Paket berhasil dihapus!"); }
+                catch(e) { alert("Gagal menghapus."); }
             }
         };
 
-        // --- LOAD RIWAYAT INVOICE ---
+        // =================================================================
+        // INVOICE (TETAP LENGKAP + TOMBOL + KAS)
+        // =================================================================
         window.loadRiwayatInvoice = async function() {
             try {
                 const q = query(collection(db, "invoices"), orderBy("createdAt", "desc"));
@@ -691,52 +1268,55 @@
                 const tbody = document.getElementById('riwayatTableBody');
                 tbody.innerHTML = ''; window.dbSemuaInvoice = [];
 
-                if(qSnap.empty) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Belum ada invoice.</td></tr>`; return; }
+                const impSel = document.getElementById('kas_importInvoice');
+                impSel.innerHTML = '<option value="">-- Pilih Invoice untuk Isi Otomatis --</option>';
+
+                if(qSnap.empty) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Belum ada invoice.</td></tr>`;
+                    updateDashboardStats();
+                    return;
+                }
 
                 qSnap.forEach(docSnap => {
                     const data = docSnap.data(); data.id = docSnap.id;
                     window.dbSemuaInvoice.push(data);
                     const sisa = Math.max(0, (Number(data.total) || 0) - (Number(data.dp) || 0));
+
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td><strong style="color:var(--accent-gold);">${data.invoiceNo}</strong></td>
-                        <td>${data.tanggal}</td>
-                        <td>
-                            <strong>${data.nama}</strong><br>
-                            <span style="font-size:0.8rem; color:var(--text-muted);">${data.alamat || '-'}</span>
-                        </td>
-                        <td>
-                            <strong>Total: ${window.formatRp(data.total)}</strong><br>
-                            <span style="font-size:0.8rem; color:var(--text-muted);">DP: ${window.formatRp(data.dp)} | Sisa: ${window.formatRp(sisa)}</span>
-                        </td>
-                        <td style="text-align: center; white-space:nowrap;">
-                            <button class="btn btn-primary" onclick="window.cetakUlangInvoice('${data.id}')" title="Cetak PDF"><i class="fa-solid fa-print"></i> PDF</button>
-                            <button class="btn btn-success" onclick="window.kirimWA('${data.id}')" title="Kirim WA + PDF"><i class="fa-brands fa-whatsapp"></i> WA</button>
-                            <button class="btn btn-danger" onclick="window.hapusInvoice('${data.id}')"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    `;
+                        <td><strong style="color:var(--accent-gold);">${window.escapeHtml(data.invoiceNo)}</strong></td>
+                        <td>${window.escapeHtml(data.tanggal || '-')}</td>
+                        <td><strong>${window.escapeHtml(data.nama)}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${window.escapeHtml(data.alamat || '-')}</span></td>
+                        <td><strong>Total: ${window.formatRp(data.total)}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">DP: ${window.formatRp(data.dp)} | Sisa: ${window.formatRp(sisa)}</span></td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <button class="btn btn-primary btn-sm" onclick="window.cetakUlangInvoice('${window.escapeHtml(data.id)}')" title="Cetak PDF"><i class="fa-solid fa-print"></i> PDF</button>
+                            <button class="btn btn-success btn-sm" onclick="window.kirimWA('${window.escapeHtml(data.id)}')" title="Kirim WA + PDF"><i class="fa-brands fa-whatsapp"></i> WA</button>
+                            <button class="btn btn-edit btn-sm" onclick="window.tarikInvoiceKeKas('${window.escapeHtml(data.id)}')" title="Catat ke Kas Operasional"><i class="fa-solid fa-wallet"></i> +Kas</button>
+                            <button class="btn btn-danger btn-sm" onclick="window.hapusInvoice('${window.escapeHtml(data.id)}')"><i class="fa-solid fa-trash"></i></button>
+                        </td>`;
                     tbody.appendChild(tr);
-                });
-            } catch (e) { console.error(e); }
-        }
 
-        // --- SIMPAN INVOICE BARU (DENGAN DATA PELANGGAN, DISKON %/RP, DAN DP) ---
+                    const opt = document.createElement('option');
+                    opt.value = data.id;
+                    opt.textContent = `${data.invoiceNo} | ${data.nama} (${window.formatRp(data.total)})`;
+                    impSel.appendChild(opt);
+                });
+                updateDashboardStats();
+            } catch (e) { console.error(e); }
+        };
+
         window.simpanDanBuatInvoice = async function() {
             const nama = document.getElementById('invNama').value.trim() || 'Pelanggan Yth';
             const tanggal = document.getElementById('invTanggal').value || '-';
             const alamat = document.getElementById('invAlamat').value.trim() || '-';
             const catatan = document.getElementById('invCatatan').value.trim() || '';
-            let waRaw = document.getElementById('invWA').value || '';
-            let wa = waRaw.replace(/\D/g, ''); 
-            if(wa.startsWith('0')) wa = '62' + wa.substring(1); 
+            const wa = window.normalizeWA(document.getElementById('invWA').value);
 
             const diskonTipe = document.getElementById('invDiskonTipe').value;
             const diskonNilaiInput = Math.max(0, parseFloat(document.getElementById('invDiskonNilai').value) || 0);
             const dpInput = Math.max(0, parseFloat(document.getElementById('invDP').value) || 0);
 
-            let itemsData = [];
-            let subtotalSum = 0;
-
+            let itemsData = []; let subtotalSum = 0;
             document.querySelectorAll('#selectedServicesList .grid-invoice').forEach(row => {
                 const name = row.querySelector('.service-select').value;
                 const price = parseFloat(row.querySelector('.service-price').value) || 0;
@@ -752,12 +1332,10 @@
 
             let diskonNominal = 0;
             if(diskonTipe === 'persen') {
-                const persenAman = Math.min(100, diskonNilaiInput);
-                diskonNominal = Math.round((subtotalSum * persenAman) / 100);
+                diskonNominal = Math.round((subtotalSum * Math.min(100, diskonNilaiInput)) / 100);
             } else {
                 diskonNominal = Math.min(subtotalSum, diskonNilaiInput);
             }
-
             const totalTagihan = Math.max(0, subtotalSum - diskonNominal);
             const dpTerbayar = Math.min(totalTagihan, dpInput);
             const sisaTagihan = Math.max(0, totalTagihan - dpTerbayar);
@@ -769,23 +1347,10 @@
             const newInvoiceNo = `INV/ARLens/${currentYear}/${String(nextSequence).padStart(3, '0')}`;
 
             const invoicePayload = {
-                invoiceNo: newInvoiceNo,
-                year: currentYear,
-                sequence: nextSequence,
-                nama,
-                tanggal,
-                alamat,
-                catatan,
-                wa,
-                items: itemsData,
-                subtotal: subtotalSum,
-                diskonTipe,
-                diskonNilaiInput,
-                diskonNominal,
-                total: totalTagihan,
-                dp: dpTerbayar,
-                sisa: sisaTagihan,
-                createdAt: new Date().toISOString()
+                invoiceNo: newInvoiceNo, year: currentYear, sequence: nextSequence,
+                nama, tanggal, alamat, catatan, wa, items: itemsData,
+                subtotal: subtotalSum, diskonTipe, diskonNilaiInput, diskonNominal,
+                total: totalTagihan, dp: dpTerbayar, sisa: sisaTagihan, createdAt: new Date().toISOString()
             };
 
             try {
@@ -794,6 +1359,7 @@
                 window.renderTampilanInvoice(invoicePayload);
                 document.getElementById('formBuatInvoice').style.display = 'none';
                 document.getElementById('invoicePreview').style.display = 'block';
+                window.activatePrintPreview('buat-invoice', 'invoicePreview');
 
                 document.getElementById('invNama').value = '';
                 document.getElementById('invTanggal').value = '';
@@ -805,13 +1371,9 @@
                 document.getElementById('selectedServicesList').innerHTML = '';
                 document.getElementById('customItemsList').innerHTML = '';
                 window.addServiceRow(); window.addCustomItemRow();
-            } catch(e) {
-                alert("Gagal menyimpan invoice!");
-                console.error(e);
-            }
+            } catch(e) { alert("Gagal menyimpan invoice!"); console.error(e); }
         };
 
-        // --- RENDER INVOICE ---
         window.renderTampilanInvoice = function(data) {
             document.getElementById('printNoInv').innerText = data.invoiceNo;
             document.getElementById('printNama').innerText = data.nama || '-';
@@ -819,17 +1381,10 @@
             document.getElementById('printAlamat').innerText = data.alamat || '-';
             document.getElementById('printTanggal').innerText = data.tanggal || '-';
 
-            const tbody = document.getElementById('printTableBody');
-            tbody.innerHTML = '';
-
+            const tbody = document.getElementById('printTableBody'); tbody.innerHTML = '';
             (data.items || []).forEach(item => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${item.name}</td>
-                    <td style="text-align: center;">1</td>
-                    <td style="text-align: right;">${window.formatRp(item.price)}</td>
-                    <td style="text-align: right;">${window.formatRp(item.price)}</td>
-                `;
+                tr.innerHTML = `<td>${window.escapeHtml(item.name)}</td><td style="text-align:center;">1</td><td style="text-align:right;">${window.formatRp(item.price)}</td><td style="text-align:right;">${window.formatRp(item.price)}</td>`;
                 tbody.appendChild(tr);
             });
 
@@ -840,100 +1395,51 @@
             const sisa = data.sisa != null ? data.sisa : Math.max(0, total - dp);
 
             document.getElementById('printSubtotal').innerText = window.formatRp(subtotal);
-            const diskonLabel = data.diskonTipe === 'persen' && data.diskonNilaiInput > 0 ? ` (${data.diskonNilaiInput}%)` : '';
-            document.getElementById('printDiskonLabel').innerText = diskonLabel;
+            document.getElementById('printDiskonLabel').innerText = data.diskonTipe === 'persen' && data.diskonNilaiInput > 0 ? ` (${data.diskonNilaiInput}%)` : '';
             document.getElementById('printDiskon').innerText = `-${window.formatRp(diskonNominal)}`;
             document.getElementById('printDiskonRow').style.display = diskonNominal > 0 ? 'flex' : 'none';
-
             document.getElementById('printTotal').innerText = window.formatRp(total);
             document.getElementById('printDP').innerText = window.formatRp(dp);
             document.getElementById('printSisa').innerText = window.formatRp(sisa);
 
             const catatanBox = document.getElementById('printCatatanBox');
-            if (data.catatan) {
-                document.getElementById('printCatatan').innerText = data.catatan;
-                catatanBox.style.display = 'block';
-            } else {
-                catatanBox.style.display = 'none';
-            }
+            if (data.catatan) { document.getElementById('printCatatan').innerText = data.catatan; catatanBox.style.display = 'block'; }
+            else { catatanBox.style.display = 'none'; }
         };
 
         window.cetakUlangInvoice = function(docId) {
             const invoice = window.dbSemuaInvoice.find(inv => inv.id === docId);
-            if(invoice) {
-                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-                document.querySelector('[data-target="buat-invoice"]').classList.add('active');
-                document.getElementById('buat-invoice').classList.add('active');
-                document.getElementById('formBuatInvoice').style.display = 'none';
-                window.renderTampilanInvoice(invoice);
-                document.getElementById('invoicePreview').style.display = 'block';
-                window.scrollTo({top: 0, behavior: 'smooth'});
-            }
+            if(!invoice) return;
+            window.switchMainPanel('buat-invoice');
+            document.getElementById('formBuatInvoice').style.display = 'none';
+            window.renderTampilanInvoice(invoice);
+            document.getElementById('invoicePreview').style.display = 'block';
+            window.activatePrintPreview('buat-invoice', 'invoicePreview');
+            window.scrollTo({top: 0, behavior: 'smooth'});
         };
 
         window.kirimWA = function(docId) {
             const invoice = window.dbSemuaInvoice.find(inv => inv.id === docId);
             if(!invoice) return;
-
-            if(!invoice.wa || invoice.wa === '') {
-                alert("Nomor WA pelanggan belum diisi pada invoice ini.");
-                return;
-            }
-
-            if(!confirm("Kirim Invoice via WhatsApp & PDF?\n\n1. Dialog cetak akan terbuka — pilih 'Save as PDF' / 'Simpan sebagai PDF'.\n2. Setelah itu WhatsApp akan terbuka dengan pesan rincian.\n3. Lampirkan file PDF yang baru disimpan ke chat pelanggan.")) {
-                return;
-            }
+            if(!invoice.wa) { alert("Nomor WA pelanggan belum diisi pada invoice ini."); return; }
+            if(!confirm("Kirim Invoice via WhatsApp & PDF?\n\n1. Dialog cetak akan terbuka — pilih 'Save as PDF'.\n2. WhatsApp akan terbuka dengan pesan rincian.\n3. Lampirkan file PDF yang baru disimpan ke chat pelanggan.")) return;
 
             window.cetakUlangInvoice(docId);
-
             const subtotal = invoice.subtotal != null ? invoice.subtotal : (invoice.items || []).reduce((acc, it) => acc + (Number(it.price) || 0), 0);
             const diskonNominal = invoice.diskonNominal || 0;
             const total = invoice.total != null ? invoice.total : Math.max(0, subtotal - diskonNominal);
             const dp = invoice.dp || 0;
             const sisa = invoice.sisa != null ? invoice.sisa : Math.max(0, total - dp);
-
             let rincianItem = '';
-            (invoice.items || []).forEach(it => {
-                rincianItem += `• ${it.name}: ${window.formatRp(it.price)}\n`;
-            });
-
-            let barisDiskon = '';
-            if (diskonNominal > 0) {
-                const infoPersen = invoice.diskonTipe === 'persen' ? ` (${invoice.diskonNilaiInput}%)` : '';
-                barisDiskon = `Diskon${infoPersen}: -${window.formatRp(diskonNominal)}\n`;
-            }
-
+            (invoice.items || []).forEach(it => rincianItem += `• ${it.name}: ${window.formatRp(it.price)}\n`);
+            let barisDiskon = diskonNominal > 0 ? `Diskon${invoice.diskonTipe === 'persen' ? ` (${invoice.diskonNilaiInput}%)` : ''}: -${window.formatRp(diskonNominal)}\n` : '';
             const barisCatatan = invoice.catatan ? `\nCatatan: ${invoice.catatan}\n` : '\n';
 
-            const pesan =
-`Halo kak *${invoice.nama}*,
-Terima kasih telah mempercayakan dokumentasi momen berharga Anda kepada *ARLENS.ID*.
-
-Bersama pesan ini, kami juga menyiapkan dokumen *PDF Invoice* (silakan lampirkan file PDF yang baru saja disimpan).
-
-*Detail Pelanggan & Acara*
-• No. Invoice: *${invoice.invoiceNo}*
-• Nama: ${invoice.nama}
-• Tanggal Acara: ${invoice.tanggal || '-'}
-• Lokasi/Alamat: ${invoice.alamat || '-'}
-
-*Rincian Layanan / Item*
-${rincianItem}
-*Ringkasan Pembayaran*
-Subtotal: ${window.formatRp(subtotal)}
-${barisDiskon}*Total Tagihan: ${window.formatRp(total)}*
-DP / Uang Muka: ${window.formatRp(dp)}
-*Sisa Tagihan: ${window.formatRp(sisa)}*${barisCatatan}
-Jika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima kasih 🙏`;
-
-            const waUrl = `https://wa.me/${invoice.wa}?text=${encodeURIComponent(pesan)}`;
+            const pesan = `Halo kak *${invoice.nama}*,\nTerima kasih telah mempercayakan dokumentasi momen berharga Anda kepada *ARLENS.ID*.\n\nBersama pesan ini, kami juga menyiapkan dokumen *PDF Invoice* (mohon cek file PDF terlampir).\n\n*Detail Pelanggan & Acara*\n• No. Invoice: *${invoice.invoiceNo}*\n• Nama: ${invoice.nama}\n• Tanggal Acara: ${invoice.tanggal || '-'}\n• Lokasi/Alamat: ${invoice.alamat || '-'}\n\n*Rincian Layanan / Item*\n${rincianItem}\n*Ringkasan Pembayaran*\nSubtotal: ${window.formatRp(subtotal)}\n${barisDiskon}*Total Tagihan: ${window.formatRp(total)}*\nDP / Uang Muka: ${window.formatRp(dp)}\n*Sisa Tagihan: ${window.formatRp(sisa)}*${barisCatatan}\nJika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima kasih 🙏`;
 
             setTimeout(() => {
                 window.print();
-                setTimeout(() => {
-                    window.open(waUrl, '_blank');
-                }, 500);
+                setTimeout(() => window.open(`https://wa.me/${invoice.wa}?text=${encodeURIComponent(pesan)}`, '_blank'), 500);
             }, 400);
         };
 
@@ -945,20 +1451,1064 @@ Jika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima 
 
         window.tutupPreviewInvoice = function() {
             document.getElementById('invoicePreview').style.display = 'none';
+            document.getElementById('invoicePreview').classList.remove('print-active');
+            document.getElementById('buat-invoice').classList.remove('printing-panel');
             document.getElementById('formBuatInvoice').style.display = 'block';
         };
 
-        // --- SISTEM TABS NAVIGATION ---
+        // =================================================================
+        // KAS OPERASIONAL, BAGI HASIL, TUTUP BUKU & SLIP GAJI
+        // =================================================================
+        async function loadKasAll() {
+            try {
+                // 1. Owner Config
+                const cfgSnap = await getDoc(doc(db, "settings", "kas_config"));
+                if (cfgSnap.exists()) {
+                    const c = cfgSnap.data();
+                    window.dbOwnerConfig = {
+                        owner1: { nama: 'Owner 1', hp: '', bank: '-', rekening: '-', ...(c.owner1 || {}) },
+                        owner2: { nama: 'Owner 2', hp: '', bank: '-', rekening: '-', ...(c.owner2 || {}) }
+                    };
+                }
+                populateOwnerConfigForm();
+
+                // 2. Master Karyawan
+                const mkSnap = await getDocs(collection(db, "kas_karyawan"));
+                window.dbMasterKaryawan = [];
+                mkSnap.forEach(d => window.dbMasterKaryawan.push({ id: d.id, ...d.data() }));
+                window.dbMasterKaryawan.sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+                renderMasterKaryawanTable();
+
+                // 3. Events
+                const evSnap = await getDocs(query(collection(db, "kas_events"), orderBy("tanggal", "desc")));
+                window.dbKasEvents = [];
+                evSnap.forEach(d => window.dbKasEvents.push({ id: d.id, ...d.data() }));
+
+                // 4. Pengeluaran Kas Umum
+                const expSnap = await getDocs(collection(db, "kas_pengeluaran_umum"));
+                window.dbKasPengeluaranUmum = [];
+                expSnap.forEach(d => window.dbKasPengeluaranUmum.push({ id: d.id, ...d.data() }));
+                window.dbKasPengeluaranUmum.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+
+                // 5. Claims Bulanan
+                const clSnap = await getDocs(collection(db, "kas_claims_bulanan"));
+                window.dbClaimsBulanan = {};
+                clSnap.forEach(d => window.dbClaimsBulanan[d.id] = { id: d.id, ...d.data() });
+
+                // 6. Tutup Buku Tahunan
+                const tbSnap = await getDocs(collection(db, "kas_tutup_buku"));
+                window.dbTutupBuku = {};
+                tbSnap.forEach(d => window.dbTutupBuku[d.id] = { id: d.id, ...d.data() });
+
+                // Ensure at least 1 crew row & 1 ops row on initial load
+                if (document.getElementById('kasCrewRows').children.length === 0) window.addKaryawanRow();
+                if (document.getElementById('kasOpsRows').children.length === 0) window.addOpsRow();
+
+                window.renderKasEventsTable();
+                window.renderRekapBulanan();
+                window.renderTutupBukuTahunan();
+                window.renderSlipCrewTables();
+                window.recalcKasEventForm();
+                updateDashboardStats();
+            } catch (e) {
+                console.error("Error loadKasAll:", e);
+            }
+        }
+
+        // --- TAB SWITCHING KAS ---
+        window.switchKasTab = function(tabId) {
+            window.tutupPreviewSlip();
+            document.querySelectorAll('.kas-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.kastab === tabId));
+            document.querySelectorAll('.kas-subpanel').forEach(p => p.classList.toggle('active', p.id === tabId));
+            if (tabId === 'kas-bulanan') window.renderRekapBulanan();
+            if (tabId === 'kas-tahunan') window.renderTutupBukuTahunan();
+            if (tabId === 'kas-slip-crew') window.renderSlipCrewTables();
+        };
+
+        // --- MASTER OWNER ---
+        function populateOwnerConfigForm() {
+            const { owner1, owner2 } = window.dbOwnerConfig;
+            document.getElementById('own1_nama').value = owner1.nama || '';
+            document.getElementById('own1_hp').value = owner1.hp || '';
+            document.getElementById('own1_bank').value = owner1.bank || '';
+            document.getElementById('own1_rek').value = owner1.rekening || '';
+            document.getElementById('own2_nama').value = owner2.nama || '';
+            document.getElementById('own2_hp').value = owner2.hp || '';
+            document.getElementById('own2_bank').value = owner2.bank || '';
+            document.getElementById('own2_rek').value = owner2.rekening || '';
+        }
+
+        window.simpanOwnerConfig = async function() {
+            const cfg = {
+                owner1: {
+                    nama: document.getElementById('own1_nama').value.trim() || 'Owner 1',
+                    hp: document.getElementById('own1_hp').value.trim(),
+                    bank: document.getElementById('own1_bank').value.trim() || '-',
+                    rekening: document.getElementById('own1_rek').value.trim() || '-'
+                },
+                owner2: {
+                    nama: document.getElementById('own2_nama').value.trim() || 'Owner 2',
+                    hp: document.getElementById('own2_hp').value.trim(),
+                    bank: document.getElementById('own2_bank').value.trim() || '-',
+                    rekening: document.getElementById('own2_rek').value.trim() || '-'
+                }
+            };
+            try {
+                await setDoc(doc(db, "settings", "kas_config"), cfg);
+                window.dbOwnerConfig = cfg;
+                document.getElementById('statusOwnerConfig').innerText = "Data 2 Owner tersimpan!";
+                window.recalcKasEventForm();
+                window.renderRekapBulanan();
+                window.renderTutupBukuTahunan();
+                setTimeout(() => document.getElementById('statusOwnerConfig').innerText = "", 2500);
+            } catch (e) { alert("Gagal menyimpan profil owner."); console.error(e); }
+        };
+
+        // --- MASTER KARYAWAN ---
+        function renderMasterKaryawanTable() {
+            const tbody = document.getElementById('masterKaryawanTableBody');
+            if (window.dbMasterKaryawan.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Belum ada data karyawan tersimpan.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = window.dbMasterKaryawan.map(k => `
+                <tr>
+                    <td><strong>${window.escapeHtml(k.nama)}</strong></td>
+                    <td>${window.escapeHtml(k.hp || '-')}</td>
+                    <td>${window.escapeHtml(k.bank || '-')} &mdash; ${window.escapeHtml(k.rekening || '-')}</td>
+                    <td>${window.formatRp(k.tarifPerJam || 0)}/jam</td>
+                    <td style="text-align:center; white-space:nowrap;">
+                        <button type="button" class="btn btn-edit btn-sm" onclick="window.editMasterKaryawan('${window.escapeHtml(k.id)}')"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="window.hapusMasterKaryawan('${window.escapeHtml(k.id)}')"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`).join('');
+            refreshCrewMasterDropdowns();
+        }
+
+        function buildMasterKaryawanOptions() {
+            let html = `<option value="">-- Pilih Master Karyawan (atau isi manual) --</option>`;
+            window.dbMasterKaryawan.forEach(k => {
+                html += `<option value="${window.escapeHtml(k.id)}">${window.escapeHtml(k.nama)} (${window.formatRp(k.tarifPerJam || 0)}/jam)</option>`;
+            });
+            return html;
+        }
+
+        function refreshCrewMasterDropdowns() {
+            const opts = buildMasterKaryawanOptions();
+            document.querySelectorAll('.kr-master-select').forEach(sel => {
+                const prev = sel.value;
+                sel.innerHTML = opts;
+                sel.value = prev;
+            });
+        }
+
+        window.simpanMasterKaryawan = async function() {
+            const nama = document.getElementById('mk_nama').value.trim();
+            const hp = document.getElementById('mk_hp').value.trim();
+            const bank = document.getElementById('mk_bank').value.trim();
+            const rekening = document.getElementById('mk_rek').value.trim();
+            const tarifPerJam = Math.max(0, parseFloat(document.getElementById('mk_tarif').value) || 0);
+            if (!nama) { alert("Nama karyawan wajib diisi."); return; }
+
+            const payload = { nama, hp, bank, rekening, tarifPerJam, createdAt: new Date().toISOString() };
+            try {
+                if (window.editingMasterKaryawanId) {
+                    await setDoc(doc(db, "kas_karyawan", window.editingMasterKaryawanId), payload);
+                } else {
+                    await addDoc(collection(db, "kas_karyawan"), payload);
+                }
+                window.resetMasterKaryawanForm();
+                const mkSnap = await getDocs(collection(db, "kas_karyawan"));
+                window.dbMasterKaryawan = [];
+                mkSnap.forEach(d => window.dbMasterKaryawan.push({ id: d.id, ...d.data() }));
+                window.dbMasterKaryawan.sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+                renderMasterKaryawanTable();
+                document.getElementById('statusMK').innerText = "Data karyawan disimpan!";
+                setTimeout(() => document.getElementById('statusMK').innerText = "", 2000);
+            } catch (e) { alert("Gagal menyimpan karyawan."); console.error(e); }
+        };
+
+        window.editMasterKaryawan = function(id) {
+            const k = window.dbMasterKaryawan.find(x => x.id === id);
+            if (!k) return;
+            window.editingMasterKaryawanId = id;
+            document.getElementById('mk_nama').value = k.nama || '';
+            document.getElementById('mk_hp').value = k.hp || '';
+            document.getElementById('mk_bank').value = k.bank || '';
+            document.getElementById('mk_rek').value = k.rekening || '';
+            document.getElementById('mk_tarif').value = k.tarifPerJam || 0;
+            document.getElementById('btnSimpanMasterKaryawan').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Karyawan`;
+            document.getElementById('btnBatalEditMK').style.display = 'inline-flex';
+        };
+
+        window.resetMasterKaryawanForm = function() {
+            window.editingMasterKaryawanId = null;
+            document.getElementById('mk_nama').value = '';
+            document.getElementById('mk_hp').value = '';
+            document.getElementById('mk_bank').value = '';
+            document.getElementById('mk_rek').value = '';
+            document.getElementById('mk_tarif').value = '';
+            document.getElementById('btnSimpanMasterKaryawan').innerHTML = `<i class="fa-solid fa-user-plus"></i> Simpan Karyawan`;
+            document.getElementById('btnBatalEditMK').style.display = 'none';
+        };
+
+        window.hapusMasterKaryawan = async function(id) {
+            if (!confirm("Hapus karyawan dari data master?")) return;
+            try {
+                await deleteDoc(doc(db, "kas_karyawan", id));
+                window.dbMasterKaryawan = window.dbMasterKaryawan.filter(x => x.id !== id);
+                renderMasterKaryawanTable();
+            } catch (e) { alert("Gagal menghapus."); }
+        };
+
+        // --- FORM DINAMIS EVENT: KARYAWAN & OPERASIONAL ---
+        window.addKaryawanRow = function(prefill = null) {
+            const container = document.getElementById('kasCrewRows');
+            const card = document.createElement('div');
+            card.className = 'crew-row-card';
+            const jamVal = prefill && prefill.jam != null ? prefill.jam : 0;
+            const tarifVal = prefill && prefill.tarif != null ? prefill.tarif : 0;
+            card.innerHTML = `
+                <div style="margin-bottom:8px;">
+                    <select class="form-control kr-master-select" style="padding:7px 10px; font-size:0.8rem;" onchange="window.pilihMasterKaryawan(this)">
+                        ${buildMasterKaryawanOptions()}
+                    </select>
+                </div>
+                <div class="crew-grid">
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Nama Karyawan</label><input type="text" class="form-control kr-nama" placeholder="Nama" value="${window.escapeHtml(prefill?.nama || '')}" oninput="window.recalcKasEventForm()"></div>
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">No. HP / WA</label><input type="text" class="form-control kr-hp" placeholder="08xx" value="${window.escapeHtml(prefill?.hp || '')}"></div>
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Bank</label><input type="text" class="form-control kr-bank" placeholder="BCA/BRI" value="${window.escapeHtml(prefill?.bank || '')}"></div>
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">No. Rekening</label><input type="text" class="form-control kr-rek" placeholder="No. Rekening" value="${window.escapeHtml(prefill?.rekening || '')}"></div>
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Jam</label><input type="number" class="form-control kr-jam" min="0" step="0.5" value="${jamVal}" oninput="window.recalcKasEventForm()"></div>
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Tarif/Jam (Rp)</label><input type="number" class="form-control kr-tarif" min="0" value="${tarifVal}" oninput="window.recalcKasEventForm()"></div>
+                    <div><label style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Subtotal</label><input type="text" class="form-control kr-subtotal readonly-gold" value="Rp 0" readonly></div>
+                    <div><button type="button" class="btn btn-danger btn-sm" style="height:39px;" onclick="this.closest('.crew-row-card').remove(); window.recalcKasEventForm();"><i class="fa-solid fa-trash"></i></button></div>
+                </div>`;
+            container.appendChild(card);
+            window.recalcKasEventForm();
+        };
+
+        window.pilihMasterKaryawan = function(sel) {
+            const k = window.dbMasterKaryawan.find(x => x.id === sel.value);
+            if (!k) return;
+            const card = sel.closest('.crew-row-card');
+            card.querySelector('.kr-nama').value = k.nama || '';
+            card.querySelector('.kr-hp').value = k.hp || '';
+            card.querySelector('.kr-bank').value = k.bank || '';
+            card.querySelector('.kr-rek').value = k.rekening || '';
+            card.querySelector('.kr-tarif').value = k.tarifPerJam || 0;
+            window.recalcKasEventForm();
+        };
+
+        window.addOpsRow = function(prefill = null) {
+            const container = document.getElementById('kasOpsRows');
+            const div = document.createElement('div');
+            div.className = 'grid-ops';
+            div.innerHTML = `
+                <div><input type="text" class="form-control ops-nama" placeholder="Misal: Sewa Printer / Kamera / Bensin / Kertas" value="${window.escapeHtml(prefill?.nama || '')}"></div>
+                <div><input type="number" class="form-control ops-biaya" min="0" placeholder="0" value="${prefill?.biaya != null ? prefill.biaya : 0}" oninput="window.recalcKasEventForm()"></div>
+                <button type="button" class="btn btn-danger btn-sm" style="height:41px;" onclick="this.parentElement.remove(); window.recalcKasEventForm();"><i class="fa-solid fa-trash"></i></button>`;
+            container.appendChild(div);
+            window.recalcKasEventForm();
+        };
+
+        function readKasEventFormValues() {
+            const uangMasuk = Math.max(0, parseFloat(document.getElementById('kas_uangMasuk').value) || 0);
+            const karyawan = [];
+            let totalGajiKaryawan = 0;
+            document.querySelectorAll('#kasCrewRows .crew-row-card').forEach(card => {
+                const nama = card.querySelector('.kr-nama').value.trim();
+                const hp = card.querySelector('.kr-hp').value.trim();
+                const bank = card.querySelector('.kr-bank').value.trim();
+                const rekening = card.querySelector('.kr-rek').value.trim();
+                const jam = Math.max(0, parseFloat(card.querySelector('.kr-jam').value) || 0);
+                const tarif = Math.max(0, parseFloat(card.querySelector('.kr-tarif').value) || 0);
+                const total = Math.round(jam * tarif);
+                card.querySelector('.kr-subtotal').value = window.formatRp(total);
+                if (nama || total > 0 || jam > 0) {
+                    karyawan.push({ nama: nama || 'Karyawan', hp, bank, rekening, jam, tarif, total });
+                    totalGajiKaryawan += total;
+                }
+            });
+
+            const operasional = [];
+            let totalOperasional = 0;
+            document.querySelectorAll('#kasOpsRows .grid-ops').forEach(row => {
+                const nama = row.querySelector('.ops-nama').value.trim();
+                const biaya = Math.max(0, parseFloat(row.querySelector('.ops-biaya').value) || 0);
+                if (nama || biaya > 0) {
+                    operasional.push({ nama: nama || 'Biaya Operasional', biaya });
+                    totalOperasional += biaya;
+                }
+            });
+
+            const labaBersih = uangMasuk - totalGajiKaryawan - totalOperasional;
+            const kas30 = labaBersih > 0 ? Math.round(labaBersih * 0.30) : 0;
+            const owner70 = labaBersih > 0 ? (labaBersih - kas30) : 0;
+            const owner1Bagian = Math.floor(owner70 / 2);
+            const owner2Bagian = owner70 - owner1Bagian;
+
+            return { uangMasuk, karyawan, jumlahKaryawan: karyawan.length, totalGajiKaryawan, operasional, totalOperasional, labaBersih, kas30, owner70, owner1Bagian, owner2Bagian };
+        }
+
+        window.recalcKasEventForm = function() {
+            const v = readKasEventFormValues();
+            document.getElementById('lblJumlahCrew').innerText = `${v.jumlahKaryawan} orang`;
+            document.getElementById('prev_gross').innerText = window.formatRp(v.uangMasuk);
+            document.getElementById('prev_crewCount').innerText = v.jumlahKaryawan;
+            document.getElementById('prev_crewTotal').innerText = window.formatRp(v.totalGajiKaryawan);
+            document.getElementById('prev_opsTotal').innerText = window.formatRp(v.totalOperasional);
+            document.getElementById('prev_net').innerText = window.formatRp(v.labaBersih);
+            document.getElementById('prev_kas30').innerText = window.formatRp(v.kas30);
+            document.getElementById('prev_owner70').innerText = window.formatRp(v.owner70);
+            document.getElementById('prev_ownerDetail').innerText =
+                `${window.dbOwnerConfig.owner1.nama}: ${window.formatRp(v.owner1Bagian)} | ${window.dbOwnerConfig.owner2.nama}: ${window.formatRp(v.owner2Bagian)}`;
+            document.getElementById('prev_lossNote').innerHTML = v.labaBersih < 0
+                ? `<span class="badge badge-danger">Rugi / Defisit — Bagi hasil Rp 0</span>` : '';
+        };
+
+        window.importInvoiceToKas = function(invId) {
+            if (!invId) return;
+            const inv = window.dbSemuaInvoice.find(i => i.id === invId);
+            if (!inv) return;
+            document.getElementById('kas_namaEvent').value = `${inv.invoiceNo} - ${inv.nama}`;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(inv.tanggal || '')) {
+                document.getElementById('kas_tanggal').value = inv.tanggal;
+            }
+            document.getElementById('kas_uangMasuk').value = Number(inv.total) || 0;
+            document.getElementById('kas_catatan').value = `Dari Invoice ${inv.invoiceNo} (${inv.alamat || '-'})`;
+            window.recalcKasEventForm();
+        };
+
+        window.tarikInvoiceKeKas = function(invId) {
+            window.resetKasEventForm();
+            window.switchMainPanel('kas-operasional');
+            window.switchKasTab('kas-event');
+            document.getElementById('kas_importInvoice').value = invId;
+            window.importInvoiceToKas(invId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.simpanKasEvent = async function() {
+            const namaEvent = document.getElementById('kas_namaEvent').value.trim();
+            const tanggal = document.getElementById('kas_tanggal').value;
+            const catatan = document.getElementById('kas_catatan').value.trim();
+            const invoiceRef = document.getElementById('kas_importInvoice').value || '';
+            if (!namaEvent || !tanggal) { alert("Nama Event dan Tanggal Event wajib diisi!"); return; }
+
+            const calc = readKasEventFormValues();
+            const [yr, mo] = tanggal.split('-');
+            const payload = {
+                namaEvent, tanggal, bulan: `${yr}-${mo}`, tahun: parseInt(yr, 10),
+                catatan, invoiceRef, ...calc, updatedAt: new Date().toISOString()
+            };
+            if (!window.editingKasEventId) payload.createdAt = new Date().toISOString();
+
+            try {
+                if (window.editingKasEventId) {
+                    await setDoc(doc(db, "kas_events", window.editingKasEventId), payload);
+                } else {
+                    await addDoc(collection(db, "kas_events"), payload);
+                }
+                const evSnap = await getDocs(query(collection(db, "kas_events"), orderBy("tanggal", "desc")));
+                window.dbKasEvents = [];
+                evSnap.forEach(d => window.dbKasEvents.push({ id: d.id, ...d.data() }));
+
+                window.resetKasEventForm();
+                window.renderKasEventsTable();
+                window.renderRekapBulanan();
+                window.renderTutupBukuTahunan();
+                window.renderSlipCrewTables();
+                updateDashboardStats();
+                document.getElementById('statusKasEvent').innerText = "Rincian kas event berhasil disimpan!";
+                setTimeout(() => document.getElementById('statusKasEvent').innerText = "", 2500);
+            } catch (e) { alert("Gagal menyimpan data kas event."); console.error(e); }
+        };
+
+        window.editKasEvent = function(id) {
+            const ev = window.dbKasEvents.find(x => x.id === id);
+            if (!ev) return;
+            window.editingKasEventId = id;
+            document.getElementById('kasFormTitle').innerHTML = `<i class="fa-solid fa-pen"></i> Edit Event: ${window.escapeHtml(ev.namaEvent)}`;
+            document.getElementById('btnSimpanKasEvent').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Kas Event`;
+            document.getElementById('btnBatalEditKas').style.display = 'inline-flex';
+            document.getElementById('kas_importInvoice').value = ev.invoiceRef || '';
+            document.getElementById('kas_namaEvent').value = ev.namaEvent || '';
+            document.getElementById('kas_tanggal').value = ev.tanggal || defaultToday;
+            document.getElementById('kas_uangMasuk').value = ev.uangMasuk || 0;
+            document.getElementById('kas_catatan').value = ev.catatan || '';
+
+            document.getElementById('kasCrewRows').innerHTML = '';
+            if ((ev.karyawan || []).length > 0) ev.karyawan.forEach(k => window.addKaryawanRow(k));
+            else window.addKaryawanRow();
+
+            document.getElementById('kasOpsRows').innerHTML = '';
+            if ((ev.operasional || []).length > 0) ev.operasional.forEach(o => window.addOpsRow(o));
+            else window.addOpsRow();
+
+            window.recalcKasEventForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetKasEventForm = function() {
+            window.editingKasEventId = null;
+            document.getElementById('kasFormTitle').innerHTML = `<i class="fa-solid fa-plus-circle"></i> Input Uang Masuk &amp; Rincian Event`;
+            document.getElementById('btnSimpanKasEvent').innerHTML = `<i class="fa-solid fa-save"></i> Simpan Rincian Kas Event`;
+            document.getElementById('btnBatalEditKas').style.display = 'none';
+            document.getElementById('kas_importInvoice').value = '';
+            document.getElementById('kas_namaEvent').value = '';
+            document.getElementById('kas_tanggal').value = defaultToday;
+            document.getElementById('kas_uangMasuk').value = '0';
+            document.getElementById('kas_catatan').value = '';
+            document.getElementById('kasCrewRows').innerHTML = '';
+            document.getElementById('kasOpsRows').innerHTML = '';
+            window.addKaryawanRow();
+            window.addOpsRow();
+            window.recalcKasEventForm();
+        };
+
+        window.hapusKasEvent = async function(id) {
+            if (!confirm("Hapus catatan kas event ini?")) return;
+            try {
+                await deleteDoc(doc(db, "kas_events", id));
+                window.dbKasEvents = window.dbKasEvents.filter(x => x.id !== id);
+                window.renderKasEventsTable();
+                window.renderRekapBulanan();
+                window.renderTutupBukuTahunan();
+                window.renderSlipCrewTables();
+                updateDashboardStats();
+            } catch (e) { alert("Gagal menghapus event."); }
+        };
+
+        window.renderKasEventsTable = function() {
+            const filterBln = document.getElementById('kasFilterBulanEvent').value;
+            const list = filterBln ? window.dbKasEvents.filter(e => e.bulan === filterBln) : window.dbKasEvents;
+            const tbody = document.getElementById('kasEventsTableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Belum ada data event${filterBln ? ' pada bulan ini' : ''}.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(ev => {
+                const crewCount = ev.jumlahKaryawan != null ? ev.jumlahKaryawan : (ev.karyawan || []).length;
+                const badgeLoss = ev.labaBersih < 0 ? `<br><span class="badge badge-danger">Rugi</span>` : '';
+                return `
+                <tr>
+                    <td style="white-space:nowrap;">${window.escapeHtml(ev.tanggal)}</td>
+                    <td><strong>${window.escapeHtml(ev.namaEvent)}</strong>${ev.catatan ? `<br><span style="font-size:0.76rem; color:var(--text-muted);">${window.escapeHtml(ev.catatan)}</span>` : ''}</td>
+                    <td>${window.formatRp(ev.uangMasuk)}</td>
+                    <td>${crewCount} org<br><span style="font-size:0.78rem; color:var(--text-muted);">${window.formatRp(ev.totalGajiKaryawan)}</span></td>
+                    <td>${window.formatRp(ev.totalOperasional)}</td>
+                    <td><strong>${window.formatRp(ev.labaBersih)}</strong>${badgeLoss}</td>
+                    <td style="color:#5dade2;"><strong>${window.formatRp(ev.kas30)}</strong></td>
+                    <td style="color:#58d68d;"><strong>${window.formatRp(ev.owner70)}</strong></td>
+                    <td style="text-align:center; white-space:nowrap;">
+                        <button type="button" class="btn btn-edit btn-sm" onclick="window.editKasEvent('${window.escapeHtml(ev.id)}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="window.switchKasTab('kas-slip-crew'); document.getElementById('slipCrewFilterBulan').value='${window.escapeHtml(ev.bulan || '')}'; window.renderSlipCrewTables();" title="Lihat Slip Crew"><i class="fa-solid fa-receipt"></i></button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="window.hapusKasEvent('${window.escapeHtml(ev.id)}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        // --- REKAP & CLAIM BULANAN ---
+        function calcMonthlyAggregate(ym) {
+            const events = window.dbKasEvents.filter(e => e.bulan === ym);
+            const gross = events.reduce((s, e) => s + (Number(e.uangMasuk) || 0), 0);
+            const crew = events.reduce((s, e) => s + (Number(e.totalGajiKaryawan) || 0), 0);
+            const ops = events.reduce((s, e) => s + (Number(e.totalOperasional) || 0), 0);
+            const net = events.reduce((s, e) => s + (Number(e.labaBersih) || 0), 0);
+            const kas30 = events.reduce((s, e) => s + (Number(e.kas30) || 0), 0);
+            const owner70 = events.reduce((s, e) => s + (Number(e.owner70) || 0), 0);
+            const o1 = Math.floor(owner70 / 2);
+            const o2 = owner70 - o1;
+            return { ym, events, gross, crew, ops, net, kas30, owner70, o1, o2 };
+        }
+
+        window.renderRekapBulanan = function() {
+            const ym = document.getElementById('kasBulanPilih').value || defaultMonth;
+            const agg = calcMonthlyAggregate(ym);
+            const claimDoc = window.dbClaimsBulanan[ym];
+            const { owner1, owner2 } = window.dbOwnerConfig;
+
+            document.getElementById('bln_gross').innerText = window.formatRp(agg.gross);
+            document.getElementById('bln_countEvent').innerText = `${agg.events.length} event pada ${window.namaBulanIndo(ym)}`;
+            document.getElementById('bln_potongan').innerText = window.formatRp(agg.crew + agg.ops);
+            document.getElementById('bln_potonganDetail').innerText = `Crew: ${window.formatRp(agg.crew)} | Sewa/Ops: ${window.formatRp(agg.ops)}`;
+            document.getElementById('bln_net').innerText = window.formatRp(agg.net);
+            document.getElementById('bln_kas30').innerText = window.formatRp(agg.kas30);
+            document.getElementById('bln_owner70').innerText = window.formatRp(agg.owner70);
+            document.getElementById('bln_ownerSplit').innerText = `Masing-masing 35%: ${window.formatRp(agg.o1)}`;
+
+            document.getElementById('bln_o1Title').innerText = `${owner1.nama} (35%)`;
+            document.getElementById('bln_o1Nominal').innerText = window.formatRp(agg.o1);
+            document.getElementById('bln_o1Bank').innerText = `${owner1.bank || '-'} — ${owner1.rekening || '-'}`;
+            document.getElementById('bln_o2Title').innerText = `${owner2.nama} (35%)`;
+            document.getElementById('bln_o2Nominal').innerText = window.formatRp(agg.o2);
+            document.getElementById('bln_o2Bank').innerText = `${owner2.bank || '-'} — ${owner2.rekening || '-'}`;
+
+            const badge = document.getElementById('bln_claimBadge');
+            const btnClaim = document.getElementById('btnClaimBulanan');
+            const btnBatal = document.getElementById('btnBatalClaimBulanan');
+            const info = document.getElementById('bln_claimInfo');
+
+            if (claimDoc) {
+                badge.innerHTML = `<span class="badge badge-success">SUDAH DI-CLAIM / CAIR</span>`;
+                btnClaim.disabled = true;
+                btnClaim.innerHTML = `<i class="fa-solid fa-check-double"></i> Sudah Dicairkan`;
+                btnBatal.style.display = 'inline-flex';
+                info.innerText = `Dicairkan pada ${window.formatTanggalIndo((claimDoc.tanggalClaim || '').slice(0, 10))} sebesar ${window.formatRp(claimDoc.totalOwner70)}`;
+            } else {
+                badge.innerHTML = `<span class="badge badge-warning">BELUM DI-CLAIM</span>`;
+                btnClaim.disabled = agg.owner70 <= 0;
+                btnClaim.innerHTML = `<i class="fa-solid fa-circle-check"></i> Claim / Cairkan Gaji Owner Bulan Ini`;
+                btnBatal.style.display = 'none';
+                info.innerText = agg.owner70 > 0 ? `Siap dicairkan untuk periode ${window.namaBulanIndo(ym)}.` : `Belum ada laba bersih yang dapat di-claim bulan ini.`;
+            }
+
+            const tbody = document.getElementById('blnEventsTableBody');
+            if (agg.events.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Belum ada event pada ${window.namaBulanIndo(ym)}.</td></tr>`;
+            } else {
+                tbody.innerHTML = agg.events.map(ev => `
+                    <tr>
+                        <td>${window.escapeHtml(ev.tanggal)}</td>
+                        <td><strong>${window.escapeHtml(ev.namaEvent)}</strong></td>
+                        <td>${window.formatRp(ev.uangMasuk)}</td>
+                        <td>${window.formatRp(ev.totalGajiKaryawan)} (${ev.jumlahKaryawan || (ev.karyawan||[]).length} org)</td>
+                        <td>${window.formatRp(ev.totalOperasional)}</td>
+                        <td><strong>${window.formatRp(ev.labaBersih)}</strong></td>
+                        <td style="color:#5dade2;">${window.formatRp(ev.kas30)}</td>
+                        <td style="color:#58d68d;">${window.formatRp(ev.owner70)}</td>
+                    </tr>`).join('');
+            }
+        };
+
+        window.claimGajiBulanan = async function() {
+            const ym = document.getElementById('kasBulanPilih').value || defaultMonth;
+            const agg = calcMonthlyAggregate(ym);
+            if (agg.owner70 <= 0) { alert("Tidak ada hak gaji owner yang bisa di-claim pada bulan ini."); return; }
+            const { owner1, owner2 } = window.dbOwnerConfig;
+            if (!confirm(`Cairkan / Claim Gaji Owner bulan ${window.namaBulanIndo(ym)}?\n\nTotal 70%: ${window.formatRp(agg.owner70)}\n• ${owner1.nama}: ${window.formatRp(agg.o1)}\n• ${owner2.nama}: ${window.formatRp(agg.o2)}`)) return;
+
+            const payload = {
+                bulan: ym, tahun: parseInt(ym.split('-')[0], 10), status: 'claimed',
+                tanggalClaim: new Date().toISOString().slice(0, 10),
+                labaBersihTotal: agg.net, kas30: agg.kas30, totalOwner70: agg.owner70,
+                owner1Nama: owner1.nama, owner1Nominal: agg.o1,
+                owner2Nama: owner2.nama, owner2Nominal: agg.o2
+            };
+            try {
+                await setDoc(doc(db, "kas_claims_bulanan", ym), payload);
+                window.dbClaimsBulanan[ym] = { id: ym, ...payload };
+                window.renderRekapBulanan();
+                window.renderTutupBukuTahunan();
+                updateDashboardStats();
+                alert("Gaji owner bulan ini berhasil ditandai Sudah Di-Claim!");
+            } catch (e) { alert("Gagal memproses claim bulanan."); console.error(e); }
+        };
+
+        window.batalClaimBulanan = async function() {
+            const ym = document.getElementById('kasBulanPilih').value || defaultMonth;
+            if (!confirm(`Batalkan status claim gaji owner bulan ${window.namaBulanIndo(ym)}?`)) return;
+            try {
+                await deleteDoc(doc(db, "kas_claims_bulanan", ym));
+                delete window.dbClaimsBulanan[ym];
+                window.renderRekapBulanan();
+                window.renderTutupBukuTahunan();
+                updateDashboardStats();
+            } catch (e) { alert("Gagal membatalkan claim."); }
+        };
+
+        // --- PENGELUARAN KAS UMUM ---
+        window.simpanPengeluaranKasUmum = async function() {
+            const tanggal = document.getElementById('exp_tanggal').value;
+            const nama = document.getElementById('exp_nama').value.trim();
+            const biaya = Math.max(0, parseFloat(document.getElementById('exp_biaya').value) || 0);
+            if (!tanggal || !nama || biaya <= 0) { alert("Isi tanggal, keperluan, dan nominal biaya > 0."); return; }
+            const [yr, mo] = tanggal.split('-');
+            const payload = { tanggal, bulan: `${yr}-${mo}`, tahun: parseInt(yr, 10), nama, biaya, createdAt: new Date().toISOString() };
+            try {
+                await addDoc(collection(db, "kas_pengeluaran_umum"), payload);
+                const expSnap = await getDocs(collection(db, "kas_pengeluaran_umum"));
+                window.dbKasPengeluaranUmum = [];
+                expSnap.forEach(d => window.dbKasPengeluaranUmum.push({ id: d.id, ...d.data() }));
+                window.dbKasPengeluaranUmum.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+                document.getElementById('exp_nama').value = '';
+                document.getElementById('exp_biaya').value = '';
+                window.renderTutupBukuTahunan();
+                updateDashboardStats();
+            } catch (e) { alert("Gagal mencatat pengeluaran kas umum."); console.error(e); }
+        };
+
+        window.hapusPengeluaranKasUmum = async function(id) {
+            if (!confirm("Hapus catatan pengeluaran kas umum ini?")) return;
+            try {
+                await deleteDoc(doc(db, "kas_pengeluaran_umum", id));
+                window.dbKasPengeluaranUmum = window.dbKasPengeluaranUmum.filter(x => x.id !== id);
+                window.renderTutupBukuTahunan();
+                updateDashboardStats();
+            } catch (e) { alert("Gagal menghapus."); }
+        };
+
+        // --- TUTUP BUKU TAHUNAN ---
+        function calcYearlyAggregate(year) {
+            const months = [];
+            let totEvents = 0, totGross = 0, totCrew = 0, totOps = 0, totNet = 0, totKas30 = 0, totOwner70 = 0;
+            for (let m = 1; m <= 12; m++) {
+                const ym = `${year}-${String(m).padStart(2, '0')}`;
+                const agg = calcMonthlyAggregate(ym);
+                months.push({ m, ym, label: BULAN_INDO[m - 1], ...agg, claimed: !!window.dbClaimsBulanan[ym] });
+                totEvents += agg.events.length;
+                totGross += agg.gross;
+                totCrew += agg.crew;
+                totOps += agg.ops;
+                totNet += agg.net;
+                totKas30 += agg.kas30;
+                totOwner70 += agg.owner70;
+            }
+            const expList = window.dbKasPengeluaranUmum.filter(x => Number(x.tahun) === Number(year));
+            const expUmum = expList.reduce((s, x) => s + (Number(x.biaya) || 0), 0);
+            const saldoKasBersih = totKas30 - expUmum;
+            const rollover30 = saldoKasBersih > 0 ? Math.round(saldoKasBersih * 0.30) : saldoKasBersih;
+            const bagiOwner70 = saldoKasBersih > 0 ? (saldoKasBersih - rollover30) : 0;
+            const o1Tahunan = Math.floor(bagiOwner70 / 2);
+            const o2Tahunan = bagiOwner70 - o1Tahunan;
+            const o1Bulanan = Math.floor(totOwner70 / 2);
+            const o2Bulanan = totOwner70 - o1Bulanan;
+            return { year, months, expList, totEvents, totGross, totCrew, totOps, totNet, totKas30, totOwner70, expUmum, saldoKasBersih, rollover30, bagiOwner70, o1Tahunan, o2Tahunan, o1Bulanan, o2Bulanan };
+        }
+
+        window.renderTutupBukuTahunan = function() {
+            const year = parseInt(document.getElementById('kasTahunPilih').value, 10) || defaultYear;
+            const y = calcYearlyAggregate(year);
+            const tbDoc = window.dbTutupBuku[String(year)];
+            const { owner1, owner2 } = window.dbOwnerConfig;
+
+            document.getElementById('thnMonthsTableBody').innerHTML = y.months.map(row => `
+                <tr>
+                    <td><strong>${row.label} ${year}</strong></td>
+                    <td>${row.events.length}</td>
+                    <td>${window.formatRp(row.gross)}</td>
+                    <td>${window.formatRp(row.crew)}</td>
+                    <td>${window.formatRp(row.ops)}</td>
+                    <td><strong>${window.formatRp(row.net)}</strong></td>
+                    <td style="color:#5dade2;">${window.formatRp(row.kas30)}</td>
+                    <td style="color:#58d68d;">${window.formatRp(row.owner70)}</td>
+                    <td>${row.claimed ? `<span class="badge badge-success">Claimed</span>` : (row.owner70 > 0 ? `<span class="badge badge-warning">Belum</span>` : `<span style="color:var(--text-muted); font-size:0.78rem;">-</span>`)}</td>
+                </tr>`).join('') + `
+                <tr style="background:rgba(229,172,49,0.12); font-weight:800;">
+                    <td>TOTAL ${year}</td>
+                    <td>${y.totEvents}</td>
+                    <td>${window.formatRp(y.totGross)}</td>
+                    <td>${window.formatRp(y.totCrew)}</td>
+                    <td>${window.formatRp(y.totOps)}</td>
+                    <td>${window.formatRp(y.totNet)}</td>
+                    <td style="color:#5dade2;">${window.formatRp(y.totKas30)}</td>
+                    <td style="color:#58d68d;">${window.formatRp(y.totOwner70)}</td>
+                    <td>-</td>
+                </tr>`;
+
+            const expBody = document.getElementById('expUmumTableBody');
+            if (y.expList.length === 0) {
+                expBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Belum ada pengeluaran kas umum tahun ${year}.</td></tr>`;
+            } else {
+                expBody.innerHTML = y.expList.map(e => `
+                    <tr>
+                        <td>${window.escapeHtml(e.tanggal)}</td>
+                        <td>${window.escapeHtml(e.nama)}</td>
+                        <td><strong>${window.formatRp(e.biaya)}</strong></td>
+                        <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="window.hapusPengeluaranKasUmum('${window.escapeHtml(e.id)}')"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>`).join('');
+            }
+
+            document.getElementById('thn_kas30Masuk').innerText = window.formatRp(y.totKas30);
+            document.getElementById('thn_expUmum').innerText = window.formatRp(y.expUmum);
+            document.getElementById('thn_saldoKas').innerText = window.formatRp(y.saldoKasBersih);
+            document.getElementById('thn_rollover30').innerText = window.formatRp(y.rollover30);
+            document.getElementById('thn_bagiOwner70').innerText = window.formatRp(y.bagiOwner70);
+            document.getElementById('thn_bagiOwnerSplit').innerText = `Masing-masing 35%: ${window.formatRp(y.o1Tahunan)}`;
+
+            document.getElementById('thn_o1Title').innerText = `${owner1.nama} — Bagi Hasil Tahunan (35% Kas)`;
+            document.getElementById('thn_o1Nominal').innerText = window.formatRp(y.o1Tahunan);
+            document.getElementById('thn_o1Summary').innerText = `Gaji bulanan 12 bln: ${window.formatRp(y.o1Bulanan)} | Total thn ${year}: ${window.formatRp(y.o1Bulanan + y.o1Tahunan)}`;
+
+            document.getElementById('thn_o2Title').innerText = `${owner2.nama} — Bagi Hasil Tahunan (35% Kas)`;
+            document.getElementById('thn_o2Nominal').innerText = window.formatRp(y.o2Tahunan);
+            document.getElementById('thn_o2Summary').innerText = `Gaji bulanan 12 bln: ${window.formatRp(y.o2Bulanan)} | Total thn ${year}: ${window.formatRp(y.o2Bulanan + y.o2Tahunan)}`;
+
+            const badge = document.getElementById('thn_statusBadge');
+            const btnClose = document.getElementById('btnTutupBukuTahunan');
+            const btnOpen = document.getElementById('btnBukaBukuTahunan');
+            const info = document.getElementById('thn_claimInfo');
+
+            if (tbDoc) {
+                badge.innerHTML = `<span class="badge badge-success">TUTUP BUKU &amp; CLAIMED</span>`;
+                btnClose.disabled = true;
+                btnClose.innerHTML = `<i class="fa-solid fa-lock"></i> Buku Tahun ${year} Sudah Ditutup`;
+                btnOpen.style.display = 'inline-flex';
+                info.innerText = `Tutup buku dilakukan pada ${window.formatTanggalIndo(tbDoc.tanggalTutup)} — Bagi hasil owner: ${window.formatRp(tbDoc.bagiHasilOwner70)}`;
+            } else {
+                badge.innerHTML = `<span class="badge badge-warning">BELUM TUTUP BUKU</span>`;
+                btnClose.disabled = y.saldoKasBersih <= 0;
+                btnClose.innerHTML = `<i class="fa-solid fa-lock"></i> Tutup Buku &amp; Claim Kas Tahunan ${year}`;
+                btnOpen.style.display = 'none';
+                info.innerText = y.saldoKasBersih > 0 ? `Setelah tutup buku, owner baru dapat mencairkan ${window.formatRp(y.bagiOwner70)}.` : `Belum ada saldo kas bersih yang bisa ditutup buku.`;
+            }
+        };
+
+        window.tutupBukuTahunan = async function() {
+            const year = parseInt(document.getElementById('kasTahunPilih').value, 10) || defaultYear;
+            const y = calcYearlyAggregate(year);
+            if (y.saldoKasBersih <= 0) { alert("Saldo kas bersih tahun ini belum mencukupi untuk tutup buku."); return; }
+            const { owner1, owner2 } = window.dbOwnerConfig;
+            const filledMonths = y.months.filter(m => m.events.length > 0).length;
+            const warn12 = filledMonths < 12 ? `\n⚠️ Perhatian: baru ${filledMonths} dari 12 bulan yang memiliki data event.\n` : '';
+            if (!confirm(`Tutup Buku Tahun ${year} & Claim Kas Tahunan?${warn12}\nSaldo Kas Bersih (100%): ${window.formatRp(y.saldoKasBersih)}\n• Rollover Kas 30%: ${window.formatRp(y.rollover30)}\n• Claim Owner 70%: ${window.formatRp(y.bagiOwner70)}\n   - ${owner1.nama}: ${window.formatRp(y.o1Tahunan)}\n   - ${owner2.nama}: ${window.formatRp(y.o2Tahunan)}`)) return;
+
+            const payload = {
+                tahun: year, status: 'closed', tanggalTutup: new Date().toISOString().slice(0, 10),
+                totalUangMasuk: y.totGross, totalGajiKaryawan: y.totCrew, totalOpsEvent: y.totOps,
+                totalLabaBersih: y.totNet, totalKas30Masuk: y.totKas30, totalPengeluaranKasUmum: y.expUmum,
+                saldoKasBersih: y.saldoKasBersih, rolloverKas30: y.rollover30, bagiHasilOwner70: y.bagiOwner70,
+                owner1Nama: owner1.nama, owner1Nominal: y.o1Tahunan,
+                owner2Nama: owner2.nama, owner2Nominal: y.o2Tahunan
+            };
+            try {
+                await setDoc(doc(db, "kas_tutup_buku", String(year)), payload);
+                window.dbTutupBuku[String(year)] = { id: String(year), ...payload };
+                window.renderTutupBukuTahunan();
+                updateDashboardStats();
+                alert(`Tutup buku tahun ${year} berhasil! Slip gaji tahunan owner siap dicetak/dikirim.`);
+            } catch (e) { alert("Gagal menutup buku tahunan."); console.error(e); }
+        };
+
+        window.batalTutupBukuTahunan = async function() {
+            const year = parseInt(document.getElementById('kasTahunPilih').value, 10) || defaultYear;
+            if (!confirm(`Buka kembali tutup buku tahun ${year}?`)) return;
+            try {
+                await deleteDoc(doc(db, "kas_tutup_buku", String(year)));
+                delete window.dbTutupBuku[String(year)];
+                window.renderTutupBukuTahunan();
+                updateDashboardStats();
+            } catch (e) { alert("Gagal membuka kembali buku."); }
+        };
+
+        // --- SLIP GAJI KARYAWAN (REKAP & PER EVENT) ---
+        window.renderSlipCrewTables = function() {
+            const filterBln = document.getElementById('slipCrewFilterBulan').value;
+            const events = filterBln ? window.dbKasEvents.filter(e => e.bulan === filterBln) : window.dbKasEvents;
+
+            const flatRows = [];
+            const groupMap = {};
+
+            events.forEach(ev => {
+                (ev.karyawan || []).forEach((k, idx) => {
+                    flatRows.push({ evId: ev.id, evIdx: idx, tanggal: ev.tanggal, bulan: ev.bulan, namaEvent: ev.namaEvent, ...k });
+                    const gKey = `${(k.nama || '').toLowerCase()}|${(k.rekening || '').toLowerCase()}`;
+                    if (!groupMap[gKey]) {
+                        groupMap[gKey] = { key: gKey, nama: k.nama, hp: k.hp || '', bank: k.bank || '-', rekening: k.rekening || '-', totalJam: 0, totalGaji: 0, items: [] };
+                    }
+                    groupMap[gKey].totalJam += Number(k.jam) || 0;
+                    groupMap[gKey].totalGaji += Number(k.total) || 0;
+                    groupMap[gKey].items.push({ tanggal: ev.tanggal, namaEvent: ev.namaEvent, jam: k.jam, tarif: k.tarif, total: k.total });
+                });
+            });
+
+            window._slipGroupCache = groupMap;
+            const groups = Object.values(groupMap);
+            const rekapBody = document.getElementById('slipCrewRekapBody');
+            if (groups.length === 0) {
+                rekapBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada data gaji karyawan${filterBln ? ' pada bulan ini' : ''}.</td></tr>`;
+            } else {
+                rekapBody.innerHTML = groups.map((g, i) => `
+                    <tr>
+                        <td><strong>${window.escapeHtml(g.nama)}</strong></td>
+                        <td>${window.escapeHtml(g.hp || '-')}</td>
+                        <td>${window.escapeHtml(g.bank)} &mdash; ${window.escapeHtml(g.rekening)}</td>
+                        <td>${g.items.length} event</td>
+                        <td>${g.totalJam} jam</td>
+                        <td><strong>${window.formatRp(g.totalGaji)}</strong></td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="window.bukaSlipKaryawanRekap(${i}, false)"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="window.bukaSlipKaryawanRekap(${i}, true)"><i class="fa-brands fa-whatsapp"></i> WA</button>
+                        </td>
+                    </tr>`).join('');
+            }
+            window._slipGroupList = groups;
+
+            const evBody = document.getElementById('slipCrewEventBody');
+            if (flatRows.length === 0) {
+                evBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada rincian event karyawan.</td></tr>`;
+            } else {
+                evBody.innerHTML = flatRows.map(r => `
+                    <tr>
+                        <td style="white-space:nowrap;">${window.escapeHtml(r.tanggal)}</td>
+                        <td>${window.escapeHtml(r.namaEvent)}</td>
+                        <td><strong>${window.escapeHtml(r.nama)}</strong></td>
+                        <td>${window.escapeHtml(r.hp || '-')}<br><span style="font-size:0.76rem; color:var(--text-muted);">${window.escapeHtml(r.bank || '-')} — ${window.escapeHtml(r.rekening || '-')}</span></td>
+                        <td>${r.jam} jam &times; ${window.formatRp(r.tarif)}</td>
+                        <td><strong>${window.formatRp(r.total)}</strong></td>
+                        <td style="text-align:center; white-space:nowrap;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="window.bukaSlipKaryawanEvent('${window.escapeHtml(r.evId)}', ${r.evIdx}, false)"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            <button type="button" class="btn btn-success btn-sm" onclick="window.bukaSlipKaryawanEvent('${window.escapeHtml(r.evId)}', ${r.evIdx}, true)"><i class="fa-brands fa-whatsapp"></i> WA</button>
+                        </td>
+                    </tr>`).join('');
+            }
+        };
+
+        // --- HELPER TAMPILKAN SLIP & KIRIM WA ---
+        function tampilkanSlip(htmlBody, waRaw, pesanWA, autoWA) {
+            document.getElementById('slipPreviewBody').innerHTML = htmlBody;
+            document.getElementById('kasMainContent').style.display = 'none';
+            document.getElementById('slipPreview').style.display = 'block';
+            window.activatePrintPreview('kas-operasional', 'slipPreview');
+
+            const waClean = window.normalizeWA(waRaw);
+            window.currentSlipWAData = { wa: waClean, pesan: pesanWA };
+            document.getElementById('btnSlipKirimWA').onclick = () => window.kirimWASlipAktif();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (autoWA) window.kirimWASlipAktif();
+        }
+
+        window.kirimWASlipAktif = function() {
+            const { wa, pesan } = window.currentSlipWAData;
+            if (!wa) { alert("Nomor HP/WA penerima belum diisi!"); return; }
+            if (!confirm("Kirim Slip Gaji via WhatsApp & PDF?\n\n1. Dialog cetak akan terbuka — pilih 'Save as PDF'.\n2. WhatsApp akan terbuka dengan rincian pesan.\n3. Lampirkan file PDF slip yang baru disimpan.")) return;
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => window.open(`https://wa.me/${wa}?text=${encodeURIComponent(pesan)}`, '_blank'), 500);
+            }, 350);
+        };
+
+        window.tutupPreviewSlip = function() {
+            document.getElementById('slipPreview').style.display = 'none';
+            document.getElementById('slipPreview').classList.remove('print-active');
+            document.getElementById('kas-operasional').classList.remove('printing-panel');
+            document.getElementById('kasMainContent').style.display = 'block';
+        };
+
+        // 1. Slip Gaji Karyawan per Event
+        window.bukaSlipKaryawanEvent = function(evId, crewIdx, autoWA = false) {
+            const ev = window.dbKasEvents.find(e => e.id === evId);
+            if (!ev || !ev.karyawan || !ev.karyawan[crewIdx]) return;
+            const k = ev.karyawan[crewIdx];
+
+            const html = `
+                <div class="invoice-header">
+                    <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
+                    <div><div class="invoice-title">SLIP GAJI KARYAWAN</div><p style="text-align:right; color:#4a555a; font-weight:700;">Per Event &mdash; ${window.formatTanggalIndo(ev.tanggal)}</p></div>
+                </div>
+                <div class="invoice-details">
+                    <div><h4>Diterbitkan Oleh:</h4><p><strong>ARLENS.ID</strong><br>Jombang, Jawa Timur<br>WA: +62 856-0461-3503</p></div>
+                    <div style="text-align:right;">
+                        <h4>Penerima Gaji:</h4>
+                        <p><strong>${window.escapeHtml(k.nama)}</strong><br>No. HP: ${window.escapeHtml(k.hp || '-')}<br>Bank: ${window.escapeHtml(k.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(k.rekening || '-')}</strong></p>
+                    </div>
+                </div>
+                <div class="slip-box-info"><strong>Event:</strong> ${window.escapeHtml(ev.namaEvent)} &nbsp;|&nbsp; <strong>Tanggal Acara:</strong> ${window.formatTanggalIndo(ev.tanggal)}</div>
+                <table class="invoice-table">
+                    <thead><tr><th>Deskripsi Pekerjaan</th><th style="text-align:center;">Durasi (Jam)</th><th style="text-align:right;">Tarif / Jam</th><th style="text-align:right;">Subtotal</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>Kru Event: ${window.escapeHtml(ev.namaEvent)}</td>
+                            <td style="text-align:center;">${k.jam} jam</td>
+                            <td style="text-align:right;">${window.formatRp(k.tarif)}</td>
+                            <td style="text-align:right;"><strong>${window.formatRp(k.total)}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="invoice-summary">
+                    <div class="summary-row highlight"><span>TOTAL GAJI DITERIMA:</span><span>${window.formatRp(k.total)}</span></div>
+                </div>
+                <div class="slip-signature-row">
+                    <div class="slip-signature-box">Penerima,<div class="slip-signature-line">${window.escapeHtml(k.nama)}</div></div>
+                    <div class="slip-signature-box">Manajemen,<div class="slip-signature-line">ARLENS.ID</div></div>
+                </div>`;
+
+            const pesan = `Halo kak *${k.nama}*,\nBerikut rincian *Slip Gaji Karyawan* dari *ARLENS.ID* (PDF slip terlampir):\n\n• Event: ${ev.namaEvent}\n• Tanggal: ${window.formatTanggalIndo(ev.tanggal)}\n• Rincian: ${k.jam} jam x ${window.formatRp(k.tarif)}/jam\n• *Total Diterima: ${window.formatRp(k.total)}*\n\n*Data Penerima:*\n• No. HP: ${k.hp || '-'}\n• Rekening: ${k.bank || '-'} — ${k.rekening || '-'}\n\nTerima kasih atas kerja kerasnya 🙏`;
+            tampilkanSlip(html, k.hp, pesan, autoWA);
+        };
+
+        // 2. Slip Gaji Karyawan Rekap Bulanan
+        window.bukaSlipKaryawanRekap = function(groupIdx, autoWA = false) {
+            const g = (window._slipGroupList || [])[groupIdx];
+            if (!g) return;
+            const filterBln = document.getElementById('slipCrewFilterBulan').value;
+            const labelPeriode = filterBln ? window.namaBulanIndo(filterBln) : 'Semua Periode';
+
+            let detailText = '';
+            const rowsHtml = g.items.map(it => {
+                detailText += `• ${it.tanggal} - ${it.namaEvent} (${it.jam} jam × ${window.formatRp(it.tarif)}): ${window.formatRp(it.total)}\n`;
+                return `<tr>
+                    <td>${window.escapeHtml(it.tanggal)}</td>
+                    <td>${window.escapeHtml(it.namaEvent)}</td>
+                    <td style="text-align:center;">${it.jam} jam</td>
+                    <td style="text-align:right;">${window.formatRp(it.tarif)}</td>
+                    <td style="text-align:right;">${window.formatRp(it.total)}</td>
+                </tr>`;
+            }).join('');
+
+            const html = `
+                <div class="invoice-header">
+                    <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
+                    <div><div class="invoice-title">SLIP GAJI KARYAWAN</div><p style="text-align:right; color:#4a555a; font-weight:700;">Rekap Periode: ${window.escapeHtml(labelPeriode)}</p></div>
+                </div>
+                <div class="invoice-details">
+                    <div><h4>Diterbitkan Oleh:</h4><p><strong>ARLENS.ID</strong><br>Jombang, Jawa Timur<br>WA: +62 856-0461-3503</p></div>
+                    <div style="text-align:right;">
+                        <h4>Penerima Gaji:</h4>
+                        <p><strong>${window.escapeHtml(g.nama)}</strong><br>No. HP: ${window.escapeHtml(g.hp || '-')}<br>Bank: ${window.escapeHtml(g.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(g.rekening || '-')}</strong></p>
+                    </div>
+                </div>
+                <table class="invoice-table">
+                    <thead><tr><th>Tanggal</th><th>Nama Event</th><th style="text-align:center;">Jam</th><th style="text-align:right;">Tarif/Jam</th><th style="text-align:right;">Subtotal</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="invoice-summary">
+                    <div class="summary-row"><span>Total Event:</span><span>${g.items.length} event</span></div>
+                    <div class="summary-row"><span>Total Jam Kerja:</span><span>${g.totalJam} jam</span></div>
+                    <div class="summary-row highlight"><span>TOTAL GAJI DITERIMA:</span><span>${window.formatRp(g.totalGaji)}</span></div>
+                </div>
+                <div class="slip-signature-row">
+                    <div class="slip-signature-box">Penerima,<div class="slip-signature-line">${window.escapeHtml(g.nama)}</div></div>
+                    <div class="slip-signature-box">Manajemen,<div class="slip-signature-line">ARLENS.ID</div></div>
+                </div>`;
+
+            const pesan = `Halo kak *${g.nama}*,\nBerikut *Rekap Slip Gaji Karyawan (${labelPeriode})* dari *ARLENS.ID* (PDF slip terlampir):\n\n${detailText}\n• Total Jam: ${g.totalJam} jam (${g.items.length} event)\n• *Total Diterima: ${window.formatRp(g.totalGaji)}*\n\n*Data Penerima:*\n• No. HP: ${g.hp || '-'}\n• Rekening: ${g.bank || '-'} — ${g.rekening || '-'}\n\nTerima kasih atas kontribusinya 🙏`;
+            tampilkanSlip(html, g.hp, pesan, autoWA);
+        };
+
+        // 3. Slip Gaji Bulanan Owner
+        window.bukaSlipOwnerBulanan = function(which, autoWA = false) {
+            const ym = document.getElementById('kasBulanPilih').value || defaultMonth;
+            const agg = calcMonthlyAggregate(ym);
+            const claimDoc = window.dbClaimsBulanan[ym];
+            const own = window.dbOwnerConfig[which];
+            const nominalHak = which === 'owner1' ? agg.o1 : agg.o2;
+            const statusText = claimDoc ? `SUDAH DI-CLAIM / CAIR (${window.formatTanggalIndo(claimDoc.tanggalClaim)})` : 'BELUM DI-CLAIM';
+
+            const rowsHtml = agg.events.length === 0
+                ? `<tr><td colspan="5" style="text-align:center;">Belum ada event pada periode ini.</td></tr>`
+                : agg.events.map(ev => {
+                    const hakEv = which === 'owner1' ? (ev.owner1Bagian != null ? ev.owner1Bagian : Math.floor((ev.owner70||0)/2)) : (ev.owner2Bagian != null ? ev.owner2Bagian : ((ev.owner70||0) - Math.floor((ev.owner70||0)/2)));
+                    return `<tr>
+                        <td>${window.escapeHtml(ev.tanggal)}</td>
+                        <td>${window.escapeHtml(ev.namaEvent)}</td>
+                        <td style="text-align:right;">${window.formatRp(ev.uangMasuk)}</td>
+                        <td style="text-align:right;">${window.formatRp(ev.labaBersih)}</td>
+                        <td style="text-align:right;"><strong>${window.formatRp(hakEv)}</strong></td>
+                    </tr>`;
+                }).join('');
+
+            const html = `
+                <div class="invoice-header">
+                    <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
+                    <div><div class="invoice-title">SLIP GAJI BULANAN OWNER</div><p style="text-align:right; color:#4a555a; font-weight:700;">Periode: ${window.namaBulanIndo(ym)}</p></div>
+                </div>
+                <div class="invoice-details">
+                    <div><h4>Entitas Bisnis:</h4><p><strong>ARLENS.ID</strong><br>Skema: 30% Kas Operasional / 70% Gaji 2 Owner (35% per Owner)</p></div>
+                    <div style="text-align:right;">
+                        <h4>Penerima (Owner):</h4>
+                        <p><strong>${window.escapeHtml(own.nama)}</strong><br>No. HP: ${window.escapeHtml(own.hp || '-')}<br>Bank: ${window.escapeHtml(own.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(own.rekening || '-')}</strong></p>
+                    </div>
+                </div>
+                <div class="slip-box-info"><strong>Status Pencairan (Claim):</strong> ${statusText}</div>
+                <table class="invoice-table">
+                    <thead><tr><th>Tanggal</th><th>Nama Event</th><th style="text-align:right;">Uang Masuk</th><th style="text-align:right;">Laba Bersih</th><th style="text-align:right;">Hak Owner (35%)</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="invoice-summary">
+                    <div class="summary-row"><span>Total Uang Masuk Bulan Ini:</span><span>${window.formatRp(agg.gross)}</span></div>
+                    <div class="summary-row"><span>Total Potongan Crew &amp; Sewa:</span><span>-${window.formatRp(agg.crew + agg.ops)}</span></div>
+                    <div class="summary-row"><span>Total Laba Bersih (100%):</span><span>${window.formatRp(agg.net)}</span></div>
+                    <div class="summary-row"><span>Masuk Kas Operasional (30%):</span><span>${window.formatRp(agg.kas30)}</span></div>
+                    <div class="summary-row"><span>Total Bagian 2 Owner (70%):</span><span>${window.formatRp(agg.owner70)}</span></div>
+                    <div class="summary-row highlight"><span>HAK ${window.escapeHtml(own.nama.toUpperCase())} (35%):</span><span>${window.formatRp(nominalHak)}</span></div>
+                </div>
+                <div class="slip-signature-row">
+                    <div class="slip-signature-box">Penerima (Owner),<div class="slip-signature-line">${window.escapeHtml(own.nama)}</div></div>
+                    <div class="slip-signature-box">Admin / Keuangan,<div class="slip-signature-line">ARLENS.ID</div></div>
+                </div>`;
+
+            const pesan = `Halo *${own.nama}*,\nBerikut *Slip Gaji Bulanan Owner (${window.namaBulanIndo(ym)})* dari *ARLENS.ID* (PDF terlampir):\n\n• Total Event: ${agg.events.length} event\n• Total Laba Bersih: ${window.formatRp(agg.net)}\n• Kas Operasional (30%): ${window.formatRp(agg.kas30)}\n• Total Hak 2 Owner (70%): ${window.formatRp(agg.owner70)}\n• *Hak ${own.nama} (35%): ${window.formatRp(nominalHak)}*\n• Status: *${statusText}*\n\nRekening Penerima: ${own.bank || '-'} — ${own.rekening || '-'}`;
+            tampilkanSlip(html, own.hp, pesan, autoWA);
+        };
+
+        // 4. Slip Gaji Tahunan (Tutup Buku) Owner
+        window.bukaSlipOwnerTahunan = function(which, autoWA = false) {
+            const year = parseInt(document.getElementById('kasTahunPilih').value, 10) || defaultYear;
+            const y = calcYearlyAggregate(year);
+            const tbDoc = window.dbTutupBuku[String(year)];
+            const own = window.dbOwnerConfig[which];
+            const hakBulanan12 = which === 'owner1' ? y.o1Bulanan : y.o2Bulanan;
+            const hakTutupBuku = which === 'owner1' ? y.o1Tahunan : y.o2Tahunan;
+            const statusText = tbDoc ? `TUTUP BUKU SELESAI / CLAIMED (${window.formatTanggalIndo(tbDoc.tanggalTutup)})` : 'ESTIMASI (BELUM TUTUP BUKU)';
+
+            const rowsHtml = y.months.map(row => {
+                const hakBln = which === 'owner1' ? Math.floor(row.owner70 / 2) : (row.owner70 - Math.floor(row.owner70 / 2));
+                return `<tr>
+                    <td>${row.label}</td>
+                    <td style="text-align:center;">${row.events.length}</td>
+                    <td style="text-align:right;">${window.formatRp(row.net)}</td>
+                    <td style="text-align:right;">${window.formatRp(row.kas30)}</td>
+                    <td style="text-align:right;">${window.formatRp(hakBln)}</td>
+                    <td style="text-align:center;">${row.claimed ? 'Cair' : (row.owner70 > 0 ? 'Belum' : '-')}</td>
+                </tr>`;
+            }).join('');
+
+            const html = `
+                <div class="invoice-header">
+                    <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS Logo" style="filter: invert(1);">
+                    <div><div class="invoice-title">SLIP GAJI TAHUNAN &amp; TUTUP BUKU</div><p style="text-align:right; color:#4a555a; font-weight:700;">Periode: Januari &ndash; Desember ${year}</p></div>
+                </div>
+                <div class="invoice-details">
+                    <div><h4>Entitas Bisnis:</h4><p><strong>ARLENS.ID</strong><br>Tutup Buku Tahunan (Pembagian Kas 30% / Owner 70%)</p></div>
+                    <div style="text-align:right;">
+                        <h4>Penerima (Owner):</h4>
+                        <p><strong>${window.escapeHtml(own.nama)}</strong><br>No. HP: ${window.escapeHtml(own.hp || '-')}<br>Bank: ${window.escapeHtml(own.bank || '-')}<br>No. Rekening: <strong>${window.escapeHtml(own.rekening || '-')}</strong></p>
+                    </div>
+                </div>
+                <div class="slip-box-info"><strong>Status Tutup Buku:</strong> ${statusText}</div>
+                <table class="invoice-table">
+                    <thead><tr><th>Bulan</th><th style="text-align:center;">Event</th><th style="text-align:right;">Laba Bersih</th><th style="text-align:right;">Kas 30%</th><th style="text-align:right;">Gaji Bulanan (35%)</th><th style="text-align:center;">Status</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="invoice-summary" style="max-width:460px;">
+                    <div class="summary-row"><span>Total Kas Operasional 30% (12 Bulan):</span><span>${window.formatRp(y.totKas30)}</span></div>
+                    <div class="summary-row"><span>(-) Pengeluaran Kas Luar Event:</span><span>-${window.formatRp(y.expUmum)}</span></div>
+                    <div class="summary-row"><span>Saldo Akhir Kas Operasional (100%):</span><span><strong>${window.formatRp(y.saldoKasBersih)}</strong></span></div>
+                    <div class="summary-row"><span>Rollover Kas Tahun Berikutnya (30%):</span><span>${window.formatRp(y.rollover30)}</span></div>
+                    <div class="summary-row"><span>Bagi Hasil Tutup Buku 2 Owner (70%):</span><span>${window.formatRp(y.bagiOwner70)}</span></div>
+                    <div class="summary-row sisa"><span>CLAIM TUTUP BUKU ${window.escapeHtml(own.nama.toUpperCase())} (35%):</span><span>${window.formatRp(hakTutupBuku)}</span></div>
+                    <div class="summary-row"><span>Akumulasi Gaji Bulanan (12 Bulan):</span><span>${window.formatRp(hakBulanan12)}</span></div>
+                    <div class="summary-row highlight"><span>TOTAL PENDAPATAN TAHUN ${year}:</span><span>${window.formatRp(hakBulanan12 + hakTutupBuku)}</span></div>
+                </div>
+                <div class="slip-signature-row">
+                    <div class="slip-signature-box">Penerima (Owner),<div class="slip-signature-line">${window.escapeHtml(own.nama)}</div></div>
+                    <div class="slip-signature-box">Admin / Keuangan,<div class="slip-signature-line">ARLENS.ID</div></div>
+                </div>`;
+
+            const pesan = `Halo *${own.nama}*,\nBerikut *Slip Gaji Tahunan & Tutup Buku (${year})* dari *ARLENS.ID* (PDF terlampir):\n\n• Total Event 12 Bulan: ${y.totEvents} event\n• Total Kas 30% Terkumpul: ${window.formatRp(y.totKas30)}\n• Pengeluaran Kas Umum: ${window.formatRp(y.expUmum)}\n• Saldo Akhir Kas (100%): ${window.formatRp(y.saldoKasBersih)}\n• Rollover Kas Tahun Berikutnya (30%): ${window.formatRp(y.rollover30)}\n• Total Bagi Hasil 2 Owner (70%): ${window.formatRp(y.bagiOwner70)}\n\n*Rincian Hak ${own.nama}:*\n• *Claim Tutup Buku Tahunan (35% Kas): ${window.formatRp(hakTutupBuku)}*\n• Akumulasi Gaji Bulanan (12 bln): ${window.formatRp(hakBulanan12)}\n• *Total Pendapatan ${year}: ${window.formatRp(hakBulanan12 + hakTutupBuku)}*\n\nStatus: *${statusText}*\nRekening: ${own.bank || '-'} — ${own.rekening || '-'}`;
+            tampilkanSlip(html, own.hp, pesan, autoWA);
+        };
+
+        // --- NAVIGASI SIDEBAR ---
+        window.switchMainPanel = function(targetId) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-target') === targetId));
+            document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === targetId));
+            if (targetId === 'dashboard') updateDashboardStats();
+        };
+
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                if(btn.id === 'btnLogoutAction') return; e.preventDefault();
-                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+                if(btn.id === 'btnLogoutAction') return;
+                e.preventDefault();
+                window.switchMainPanel(btn.getAttribute('data-target'));
             });
         });
 
+        // --- PORTOFOLIO ---
         document.getElementById('btnSimpanPort').addEventListener('click', async () => {
             const kategori = document.getElementById('portKategori').value;
             const eventName = document.getElementById('portEventName').value;
@@ -983,7 +2533,7 @@ Jika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima 
             if (window.dbAllPackages && window.dbAllPackages.length > 0) {
                 window.dbAllPackages.forEach(pkg => {
                     const displayName = `[${pkg.kategori.toUpperCase()}] ${pkg.name}`;
-                    optionsHTML += `<option value="${displayName}" data-price="${pkg.priceValue || 0}">${displayName}</option>`;
+                    optionsHTML += `<option value="${window.escapeHtml ? window.escapeHtml(displayName) : displayName}" data-price="${pkg.priceValue || 0}">${window.escapeHtml ? window.escapeHtml(displayName) : displayName}</option>`;
                 });
             }
             const div = document.createElement('div');
@@ -991,15 +2541,14 @@ Jika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima 
             div.id = 'service_row_' + Date.now();
             div.innerHTML = `
                 <div class="form-group" style="margin-bottom:0;"><select class="form-control service-select" onchange="window.updateServicePrice(this)">${optionsHTML}</select></div>
-                <div class="form-group" style="margin-bottom:0;"><input type="number" class="form-control service-price" value="0" readonly style="background: rgba(0,0,0,0.3); color: var(--accent-gold); font-weight: bold;"></div>
-                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()" style="height: 45px;"><i class="fa-solid fa-trash"></i></button>
-            `;
+                <div class="form-group" style="margin-bottom:0;"><input type="number" class="form-control service-price readonly-gold" value="0" readonly></div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="height: 41px;"><i class="fa-solid fa-trash"></i></button>`;
             container.appendChild(div);
-        }
+        };
 
         window.updateServicePrice = function(selectEl) {
             selectEl.closest('.grid-invoice').querySelector('.service-price').value = selectEl.options[selectEl.selectedIndex].getAttribute('data-price') || 0;
-        }
+        };
 
         window.addCustomItemRow = function() {
             const container = document.getElementById('customItemsList');
@@ -1008,10 +2557,9 @@ Jika ada pertanyaan atau konfirmasi pembayaran, silakan balas pesan ini. Terima 
             div.innerHTML = `
                 <div class="form-group" style="margin-bottom:0;"><input type="text" class="form-control custom-name" placeholder="Misal: Tambahan Waktu / Overtime / Flashdisk"></div>
                 <div class="form-group" style="margin-bottom:0;"><input type="number" class="form-control custom-price" placeholder="0" value="0"></div>
-                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()" style="height: 45px;"><i class="fa-solid fa-trash"></i></button>
-            `;
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="height: 41px;"><i class="fa-solid fa-trash"></i></button>`;
             container.appendChild(div);
-        }
+        };
     </script>
 </body>
 </html>

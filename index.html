@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ARLENS.ID | Creative Visual & Digital Invitation</title>
+    <title>ARLENS.ID | Photobooth & Creative Visual</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
             --text-cream: #edebde;
             --text-muted: #a0aab0;
             --grid-color: rgba(229, 172, 49, 0.05);
-            --border-color: rgba(183, 120, 92, 0.2);
+            --border-color: rgba(183, 120, 92, 0.22);
             --glow-color: rgba(229, 172, 49, 0.35);
             --shadow-subtle: rgba(0,0,0,0.4);
         }
@@ -31,7 +31,7 @@
         [data-theme="light"] {
             --bg-main: #edebde;
             --bg-alt: #e3dfd0;
-            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card: rgba(255, 255, 255, 0.88);
             --bg-card-solid: #ffffff;
             --accent-copper: #975a41;
             --accent-terracotta: #b7785c;
@@ -346,7 +346,11 @@
         }
 
         .section-padded {
-            padding: 50px 8% 25px 8%;
+            padding: 60px 8% 45px 8%;
+        }
+
+        .contact-section {
+            padding: 60px 8% 55px 8%;
         }
 
         /* --- HERO SECTION --- */
@@ -410,10 +414,20 @@
             box-shadow: 0 4px 15px var(--glow-color);
         }
 
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
         .btn-secondary {
             background: transparent;
             color: var(--text-cream);
             border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
         }
 
         .hero-visual {
@@ -445,7 +459,7 @@
         /* --- ABOUT SECTION --- */
         .section-title {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
         }
 
         .section-title h2 {
@@ -506,52 +520,252 @@
             filter: drop-shadow(0 12px 25px rgba(255, 255, 255, 0.25)) drop-shadow(0 20px 35px rgba(0, 0, 0, 0.6));
         }
 
-        /* --- PRODUCTS, PRICELISTS & PORTFOLIO TABS --- */
-        .tab-navigation {
+        /* --- PRICELIST 2-TAB PAGE SWITCHER --- */
+        .pricelist-page-tabs-wrap {
+            max-width: 720px;
+            margin: 0 auto 36px auto;
+        }
+
+        .pricelist-page-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: var(--bg-card);
+            padding: 8px;
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 30px var(--shadow-subtle);
+        }
+
+        .page-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--text-muted);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: left;
+        }
+
+        .page-tab-btn i {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .page-tab-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .page-tab-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .page-tab-sub {
+            font-size: 0.74rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .page-tab-btn:hover {
+            color: var(--text-cream);
+            background: rgba(229, 172, 49, 0.08);
+        }
+
+        .page-tab-btn.active {
+            background: linear-gradient(135deg, rgba(151, 90, 65, 0.32), rgba(229, 172, 49, 0.25));
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            box-shadow: 0 6px 20px rgba(229, 172, 49, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+        }
+
+        [data-theme="light"] .page-tab-btn.active {
+            background: linear-gradient(135deg, #975a41, #b7785c);
+            color: #ffffff;
+            border-color: #975a41;
+        }
+
+        /* --- PRICELIST PAGE VIEWS --- */
+        .pricelist-page {
+            display: none;
+        }
+
+        .pricelist-page.active {
+            display: block;
+            animation: pageFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-view-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .page-view-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-gold);
+            background: rgba(229, 172, 49, 0.12);
+            border: 1px solid rgba(229, 172, 49, 0.3);
+            padding: 5px 14px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+        }
+
+        .page-view-header h3 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-cream);
+            margin-bottom: 6px;
+        }
+
+        .page-view-header p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* --- QUICK JUMP PILLS FOR 3 PHOTOBOOTH CATEGORIES --- */
+        .pb-cat-jump {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .pb-cat-jump-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-cream);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.25s ease;
+        }
+
+        .pb-cat-jump-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        .pb-cat-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(229, 172, 49, 0.18);
+            color: var(--accent-gold);
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        /* --- 3 CATEGORY BLOCKS INSIDE PHOTOBOOTH TAB --- */
+        .pb-category-block {
+            background: rgba(18, 29, 33, 0.35);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 26px;
+            margin-bottom: 30px;
+            scroll-margin-top: 95px;
+        }
+
+        [data-theme="light"] .pb-category-block {
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .pb-category-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .pb-category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pb-category-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .pb-category-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(151, 90, 65, 0.25), rgba(229, 172, 49, 0.22));
+            border: 1px solid rgba(229, 172, 49, 0.35);
+            color: var(--accent-gold);
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            margin: 0 auto;
-            flex-wrap: wrap;
-            background: var(--bg-card);
-            padding: 8px 16px;
-            border-radius: 50px;
-            border: 1px solid var(--border-color);
-            width: fit-content;
-            backdrop-filter: blur(10px);
+            font-size: 1.2rem;
+            flex-shrink: 0;
         }
 
-        .tab-btn {
-            background: transparent;
-            border: 1px solid transparent;
+        .pb-category-header h4 {
+            font-size: 1.28rem;
+            font-weight: 800;
             color: var(--text-cream);
-            padding: 9px 20px;
-            border-radius: 30px;
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 2px;
+        }
+
+        .pb-category-header p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .pb-count-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            padding: 5px 12px;
+            border-radius: 20px;
             white-space: nowrap;
         }
 
-        .tab-btn:hover {
-            color: var(--accent-gold);
-            background: rgba(229, 172, 49, 0.1);
-        }
-
-        .tab-btn.active {
-            background: rgba(229, 172, 49, 0.2);
-            color: var(--accent-gold);
-            border: 1px solid rgba(229, 172, 49, 0.4);
-            box-shadow: 0 6px 20px rgba(229, 172, 49, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.4);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-
+        /* --- CARDS GRID --- */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
             gap: 20px;
         }
 
@@ -574,9 +788,17 @@
             box-shadow: 0 10px 25px var(--glow-color);
         }
 
-        .card-img {
+        .card-img-wrap {
             width: 100%;
             height: 220px;
+            overflow: hidden;
+            background-color: transparent;
+            cursor: pointer;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
             object-fit: cover;
             object-position: center;
             padding: 0;
@@ -584,6 +806,11 @@
             border-radius: 0;
             background-color: transparent;
             display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.04);
         }
 
         .card-body {
@@ -593,51 +820,163 @@
             flex: 1;
         }
 
-        .card-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--text-cream);
-            margin-bottom: 4px;
-        }
-
         .card-category {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--accent-gold);
             text-transform: uppercase;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text-cream);
+            margin-bottom: 6px;
         }
 
         .card-price {
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             font-weight: 800;
             color: var(--accent-terracotta);
-            margin-bottom: 15px;
-            margin-top: auto; 
+            margin-bottom: 12px;
+        }
+
+        .card-benefits-preview {
+            list-style: none;
+            margin-bottom: 16px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .card-benefits-preview li {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+        }
+
+        .card-benefits-preview li i {
+            color: var(--accent-gold);
+            font-size: 0.78rem;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .card-desc-preview {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 16px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-more-hint {
+            font-size: 0.76rem;
+            color: var(--accent-gold);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .card-footer {
+            margin-top: auto;
         }
 
         .card-btn {
             background: transparent;
             border: 1px solid var(--border-color);
             color: var(--text-cream);
-            padding: 9px;
+            padding: 10px;
             border-radius: 8px;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 0.82rem;
             cursor: pointer;
             transition: all 0.3s ease;
             width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
         }
 
         .card-btn:hover {
             border-color: var(--accent-gold);
             color: var(--accent-gold);
+            background: rgba(229, 172, 49, 0.12);
+        }
+
+        .empty-state-box {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 32px 20px;
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .empty-state-box i {
+            display: block;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 8px;
+            opacity: 0.75;
+        }
+
+        /* --- PORTFOLIO FILTER TABS (DINAMIS) --- */
+        .tab-navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto 24px auto;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            width: fit-content;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-cream);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--accent-gold);
             background: rgba(229, 172, 49, 0.1);
         }
 
+        .tab-btn.active {
+            background: rgba(229, 172, 49, 0.2);
+            color: var(--accent-gold);
+            border: 1px solid rgba(229, 172, 49, 0.4);
+        }
+
         /* --- GALLERY PORTFOLIO --- */
-        #galleryContainer {
+        #liveGalleryContainer {
             animation: fadeIn 0.4s ease;
         }
 
@@ -891,13 +1230,6 @@
             transition: all 0.3s ease;
         }
 
-        .footer-brand h3 {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--text-cream);
-            margin-bottom: 8px;
-        }
-
         .footer-col h4 {
             font-size: 0.95rem;
             font-weight: 700;
@@ -911,6 +1243,10 @@
             text-decoration: none;
             color: var(--text-muted);
             font-size: 0.85rem;
+            transition: color 0.25s ease;
+        }
+        .footer-col ul li a:hover {
+            color: var(--accent-gold);
         }
 
         /* --- MUSIC BUBBLE BUTTON --- */
@@ -985,11 +1321,18 @@
             .hero-text h1 { font-size: 1.8rem; }
             .hero-text p { font-size: 0.9rem; margin-bottom: 20px; }
             .section-title h2 { font-size: 1.6rem; }
-            .section-padded { padding: 40px 5% 20px 5%; }
+            .section-padded { padding: 45px 5% 30px 5%; }
             .about-section { padding: 50px 5%; gap: 30px; }
+            .pb-category-block { padding: 18px 14px; }
+            .pb-category-header h4 { font-size: 1.12rem; }
+            .page-tab-btn { padding: 12px 10px; gap: 8px; flex-direction: column; text-align: center; }
+            .page-tab-text { align-items: center; }
+            .page-tab-title { font-size: 0.86rem; }
+            .page-tab-sub { display: none; }
+            .page-view-header h3 { font-size: 1.35rem; }
             .cards-grid { grid-template-columns: 1fr; }
             .photo-row { grid-template-columns: 1fr; }
-            .contact-section { padding: 40px 5%; }
+            .contact-section { padding: 45px 5%; }
             footer { padding: 35px 5% 20px 5%; }
             .music-bubble { bottom: 25px; left: 20px; width: 45px; height: 45px; font-size: 1.05rem; }
         }
@@ -997,7 +1340,7 @@
         /* --- MODAL DETAIL PAKET --- */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px);
+            background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px);
             display: flex; justify-content: center; align-items: center;
             z-index: 10000; opacity: 0; visibility: hidden;
             transition: all 0.3s ease; padding: 20px;
@@ -1005,10 +1348,11 @@
         .modal-overlay.active { opacity: 1; visibility: visible; }
         .modal-box {
             background: var(--bg-card-solid); border: 1px solid var(--border-color);
-            width: 100%; max-width: 480px; border-radius: 16px;
+            width: 100%; max-width: 500px; border-radius: 16px;
             padding: 0; position: relative;
-            transform: scale(0.9); transition: transform 0.3s ease;
+            transform: scale(0.92); transition: transform 0.3s ease;
             max-height: 90vh; overflow-y: auto; overflow-x: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.55);
         }
         .modal-overlay.active .modal-box { transform: scale(1); }
         .modal-img-wrap {
@@ -1019,7 +1363,7 @@
         .modal-img {
             width: 100%;
             height: auto;
-            max-height: 300px;
+            max-height: 320px;
             object-fit: cover;
             object-position: center;
             display: block;
@@ -1032,10 +1376,10 @@
         .modal-close {
             position: absolute; top: 12px; right: 12px;
             width: 34px; height: 34px; border-radius: 50%;
-            background: rgba(18, 29, 33, 0.75);
+            background: rgba(18, 29, 33, 0.78);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             color: #edebde; font-size: 1rem; cursor: pointer;
             display: flex; justify-content: center; align-items: center;
             z-index: 10; transition: all 0.25s ease;
@@ -1045,30 +1389,56 @@
             color: #121d21;
             border-color: var(--accent-gold);
         }
-        .modal-title { font-size: 1.3rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 4px; }
-        .modal-price { font-size: 1.05rem; font-weight: 700; color: var(--accent-terracotta); margin-bottom: 15px; }
-        
+        .modal-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+        }
+        .modal-title { font-size: 1.35rem; font-weight: 800; color: var(--text-cream); margin-bottom: 4px; }
+        .modal-price { font-size: 1.08rem; font-weight: 800; color: var(--accent-terracotta); margin-bottom: 16px; }
+        .modal-section-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
         .modal-benefits { list-style: none; }
         .modal-benefits li { 
             font-size: 0.88rem; 
             color: var(--text-cream); 
             margin-bottom: 8px; 
             display: flex; 
-            gap: 8px; 
+            align-items: flex-start;
+            gap: 9px;
+            line-height: 1.45;
         }
-        .modal-benefits li i { color: var(--accent-gold); flex-shrink: 0; margin-top: 3px; }
+        .modal-benefits li i { color: var(--accent-gold); flex-shrink: 0; margin-top: 4px; }
 
-        .modal-benefits li.note-item {
+        .modal-note-box {
             margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border-color);
-            font-size: 0.82rem;
-            color: var(--accent-terracotta);
-            font-weight: 600;
-            line-height: 1.4;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(183, 120, 92, 0.12);
+            border: 1px dashed var(--border-color);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 0.84rem;
+            color: var(--text-cream);
+            line-height: 1.55;
         }
-        .modal-benefits li.note-item i {
+        .modal-note-box i {
             color: var(--accent-terracotta);
+            flex-shrink: 0;
+            margin-top: 3px;
         }
     </style>
 </head>
@@ -1105,7 +1475,6 @@
                 <div class="nav-indicator" id="navIndicator"></div>
                 <li><a href="#home" class="nav-link active">Home</a></li>
                 <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#products" class="nav-link">Products</a></li>
                 <li><a href="#pricelist" class="nav-link">Pricelist</a></li>
                 <li><a href="#portfolio" class="nav-link">Portfolio</a></li>
                 <li><a href="#contacts" class="nav-link">Contacts</a></li>
@@ -1127,7 +1496,7 @@
         <div class="hero-text">
             <h1>RAYAKAN SETIAP MOMENT BAHAGIA BERSAMA <span>ARLENS.ID</span></h1>
             <p>
-                Abadikan setiap momen berharga Anda menjadi karya seni visual yang natural dan elegan. Melalui layanan Dokumentasi, Photobooth, dan Undangan Digital, kami menghadirkan pengalaman unik yang dirancang penuh presisi untuk hari spesial Anda.
+                Abadikan setiap momen seru Anda menjadi kenangan visual yang natural dan estetik. Melalui layanan Photobooth QR, Limited Print, Unlimited Print, dan berbagai Additional Package, kami menghadirkan pengalaman unik untuk hari spesial Anda.
             </p>
             
             <div class="trial-notice">
@@ -1136,7 +1505,7 @@
             </div>
 
             <div class="hero-cta">
-                <a href="#products" class="btn btn-primary"><i class="fa-solid fa-camera"></i> Lihat Layanan</a>
+                <a href="#pricelist" class="btn btn-primary"><i class="fa-solid fa-tags"></i> Lihat Pricelist</a>
                 <a href="https://wa.me/6285604613503" target="_blank" class="btn btn-secondary"><i class="fa-brands fa-whatsapp"></i> Hubungi Kami</a>
             </div>
         </div>
@@ -1159,7 +1528,7 @@
                 Setiap acara memiliki ceritanya sendiri, dan kami di ARLENS.ID percaya bahwa momen terbaik layak dikenang selamanya. Kami adalah tim kreatif profesional yang berdedikasi untuk menangkap emosi, tawa, dan kehangatan di setiap perayaan Anda.
             </p>
             <p>
-                Berawal dari kecintaan pada seni visual, ARLENS.ID kini telah dipercaya untuk menangani berbagai acara mulai dari pernikahan, lamaran, ulang tahun, hingga acara perusahaan. Pendekatan kami tidak hanya sekadar memotret, tetapi juga menceritakan kisah Anda melalui bingkai foto dan video yang jujur, estetik, dan tak lekang oleh waktu.
+                Berawal dari kecintaan pada seni visual, ARLENS.ID kini telah dipercaya untuk menangani berbagai acara mulai dari pernikahan, lamaran, ulang tahun, hingga acara perusahaan. Pendekatan kami tidak hanya sekadar memotret, tetapi juga menceritakan kisah Anda melalui bingkai foto yang jujur, estetik, dan tak lekang oleh waktu.
             </p>
         </div>
 
@@ -1170,39 +1539,141 @@
         </div>
     </section>
 
-    <!-- 5. PRODUCTS SECTION -->
-    <section class="section-padded reveal-section" id="products">
+    <!-- 5. PRICE LIST SECTION (2 TAB SEPERTI BEDA HALAMAN) -->
+    <section class="section-padded reveal-section" id="pricelist">
         <div class="section-title">
-            <p>Pilihan Layanan Kami</p>
-            <h2>Layanan Arlens.ID</h2>
-        </div>
-        <div class="tab-navigation">
-            <button class="tab-btn active" onclick="switchLiveTab('dokumentasi', this)">Dokumentasi (Photo Only)</button>
-            <button class="tab-btn" onclick="switchLiveTab('photobooth', this)">Photobooth</button>
-            <button class="tab-btn" onclick="switchLiveTab('undangan', this)">Undangan Digital</button>
-        </div>
-    </section>
-
-    <!-- 6. PRICE LIST SECTION -->
-    <section class="section-padded alternate-bg reveal-section" id="pricelist">
-        <div class="section-title">
-            <p>Rincian Harga</p>
+            <p>Daftar Harga & Paket</p>
             <h2>Price List</h2>
         </div>
-        <div class="cards-grid" id="liveCardsGrid">
-            <!-- Dinamis dimuat dari Firebase berdasarkan input Admin -->
+
+        <!-- 2 Tab Navigasi Utama di Atas -->
+        <div class="pricelist-page-tabs-wrap">
+            <div class="pricelist-page-tabs" role="tablist">
+                <button type="button" class="page-tab-btn active" id="tabBtnPhotobooth" role="tab" aria-selected="true" onclick="window.switchPricelistPage('photobooth')">
+                    <i class="fa-solid fa-camera-retro"></i>
+                    <span class="page-tab-text">
+                        <span class="page-tab-title">Pricelist Photobooth</span>
+                        <span class="page-tab-sub">QR, Limited &amp; Unlimited Print</span>
+                    </span>
+                </button>
+                <button type="button" class="page-tab-btn" id="tabBtnAdditional" role="tab" aria-selected="false" onclick="window.switchPricelistPage('additional')">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span class="page-tab-text">
+                        <span class="page-tab-title">Additional Package</span>
+                        <span class="page-tab-sub">Layanan Tambahan &amp; Add-On</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- HALAMAN 1: PRICELIST PHOTOBOOTH (3 KATEGORI) -->
+        <div class="pricelist-page active" id="page-photobooth" role="tabpanel">
+            <div class="page-view-header">
+                <div class="page-view-badge"><i class="fa-solid fa-print"></i> Halaman 1 &bull; Paket Utama</div>
+                <h3>Pricelist Photobooth</h3>
+                <p>Pilih kategori photobooth sesuai kebutuhan acara Anda. Setiap kategori berisi pilihan harga per jam beserta benefit lengkapnya.</p>
+            </div>
+
+            <!-- Tombol Pintas ke 3 Kategori -->
+            <div class="pb-cat-jump">
+                <button type="button" class="pb-cat-jump-btn" onclick="scrollToCategory('cat-qr_only')">
+                    <span class="pb-cat-num">1</span> Photobooth QR
+                </button>
+                <button type="button" class="pb-cat-jump-btn" onclick="scrollToCategory('cat-limited_print')">
+                    <span class="pb-cat-num">2</span> Photobooth Limited Print
+                </button>
+                <button type="button" class="pb-cat-jump-btn" onclick="scrollToCategory('cat-unlimited_print')">
+                    <span class="pb-cat-num">3</span> Photobooth Unlimited Print
+                </button>
+            </div>
+
+            <!-- Kategori 1: Photobooth QR -->
+            <div class="pb-category-block" id="cat-qr_only">
+                <div class="pb-category-header">
+                    <div class="pb-category-title-wrap">
+                        <div class="pb-category-icon"><i class="fa-solid fa-qrcode"></i></div>
+                        <div>
+                            <h4>1. Photobooth QR</h4>
+                            <p>Softcopy instan langsung diunduh tamu melalui scan QR code.</p>
+                        </div>
+                    </div>
+                    <span class="pb-count-badge" id="count-qr_only">Memuat...</span>
+                </div>
+                <div class="cards-grid" id="grid-qr_only">
+                    <div class="empty-state-box"><i class="fa-solid fa-spinner fa-spin"></i>Memuat paket Photobooth QR...</div>
+                </div>
+            </div>
+
+            <!-- Kategori 2: Photobooth Limited Print -->
+            <div class="pb-category-block" id="cat-limited_print">
+                <div class="pb-category-header">
+                    <div class="pb-category-title-wrap">
+                        <div class="pb-category-icon"><i class="fa-solid fa-image"></i></div>
+                        <div>
+                            <h4>2. Photobooth Limited Print</h4>
+                            <p>Cetak foto instan dengan kuota terbatas sesuai paket durasi.</p>
+                        </div>
+                    </div>
+                    <span class="pb-count-badge" id="count-limited_print">Memuat...</span>
+                </div>
+                <div class="cards-grid" id="grid-limited_print">
+                    <div class="empty-state-box"><i class="fa-solid fa-spinner fa-spin"></i>Memuat paket Photobooth Limited Print...</div>
+                </div>
+            </div>
+
+            <!-- Kategori 3: Photobooth Unlimited Print -->
+            <div class="pb-category-block" id="cat-unlimited_print">
+                <div class="pb-category-header">
+                    <div class="pb-category-title-wrap">
+                        <div class="pb-category-icon"><i class="fa-solid fa-infinity"></i></div>
+                        <div>
+                            <h4>3. Photobooth Unlimited Print</h4>
+                            <p>Cetak foto sepuasnya tanpa batas kuota selama durasi sewa.</p>
+                        </div>
+                    </div>
+                    <span class="pb-count-badge" id="count-unlimited_print">Memuat...</span>
+                </div>
+                <div class="cards-grid" id="grid-unlimited_print">
+                    <div class="empty-state-box"><i class="fa-solid fa-spinner fa-spin"></i>Memuat paket Photobooth Unlimited Print...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN 2: ADDITIONAL PACKAGE -->
+        <div class="pricelist-page" id="page-additional" role="tabpanel">
+            <div class="page-view-header">
+                <div class="page-view-badge"><i class="fa-solid fa-circle-plus"></i> Halaman 2 &bull; Add-On</div>
+                <h3>Additional Package</h3>
+                <p>Lengkapi pengalaman photobooth Anda dengan pilihan tambahan waktu, properti, atau layanan pendukung lainnya.</p>
+            </div>
+
+            <div class="pb-category-block">
+                <div class="pb-category-header">
+                    <div class="pb-category-title-wrap">
+                        <div class="pb-category-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+                        <div>
+                            <h4>Daftar Additional Package</h4>
+                            <p>Item tambahan yang dapat dikombinasikan dengan paket photobooth.</p>
+                        </div>
+                    </div>
+                    <span class="pb-count-badge" id="count-addon">Memuat...</span>
+                </div>
+                <div class="cards-grid" id="grid-addon">
+                    <div class="empty-state-box"><i class="fa-solid fa-spinner fa-spin"></i>Memuat Additional Package...</div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- 7. PORTFOLIO / GALLERY SECTION -->
-    <section class="section-padded reveal-section" id="portfolio">
+    <!-- 6. PORTFOLIO / GALLERY SECTION -->
+    <section class="section-padded alternate-bg reveal-section" id="portfolio">
         <div id="liveGalleryContainer">
             <!-- Dinamis dimuat dari Firebase berdasarkan input Admin -->
         </div>
     </section>
 
-    <!-- 8. CONTACT & MESSAGE SECTION -->
-    <section class="contact-section alternate-bg reveal-section" id="contacts">
+    <!-- 7. CONTACT & MESSAGE SECTION -->
+    <section class="contact-section reveal-section" id="contacts">
         <div class="section-title">
             <p>Mari Berkolaborasi</p>
             <h2>Hubungi Kami</h2>
@@ -1257,9 +1728,10 @@
                 <div class="form-group">
                     <label for="pilihanPaket">Pilihan Paket / Layanan</label>
                     <select id="pilihanPaket" class="form-control" required>
-                        <option value="Dokumentasi">Dokumentasi</option>
-                        <option value="Photobooth">Photobooth</option>
-                        <option value="Undangan Digital">Undangan Digital</option>
+                        <option value="Photobooth QR">Photobooth QR</option>
+                        <option value="Photobooth Limited Print">Photobooth Limited Print</option>
+                        <option value="Photobooth Unlimited Print">Photobooth Unlimited Print</option>
+                        <option value="Additional Package">Additional Package (Add-On)</option>
                         <option value="Other">Other (Saran / Kerjasama)</option>
                     </select>
                 </div>
@@ -1274,7 +1746,7 @@
         </div>
     </section>
 
-    <!-- 9. FOOTER -->
+    <!-- 8. FOOTER -->
     <footer class="reveal-section" id="footer">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -1288,18 +1760,19 @@
                 <ul>
                     <li><a href="#home">Home</a></li>
                     <li><a href="#about">About</a></li>
-                    <li><a href="#products">Products</a></li>
                     <li><a href="#pricelist">Pricelist</a></li>
                     <li><a href="#portfolio">Portfolio</a></li>
+                    <li><a href="#contacts">Contacts</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
                 <h4>Layanan Kami</h4>
                 <ul>
-                    <li><a href="#products" onclick="switchLiveTab('dokumentasi', document.querySelectorAll('.tab-btn')[0])">Dokumentasi</a></li>
-                    <li><a href="#products" onclick="switchLiveTab('photobooth', document.querySelectorAll('.tab-btn')[1])">Photobooth</a></li>
-                    <li><a href="#products" onclick="switchLiveTab('undangan', document.querySelectorAll('.tab-btn')[2])">Undangan Digital</a></li>
+                    <li><a href="#pricelist" onclick="window.switchPricelistPage('photobooth')">Photobooth QR</a></li>
+                    <li><a href="#pricelist" onclick="window.switchPricelistPage('photobooth'); setTimeout(() => scrollToCategory('cat-limited_print'), 80);">Photobooth Limited Print</a></li>
+                    <li><a href="#pricelist" onclick="window.switchPricelistPage('photobooth'); setTimeout(() => scrollToCategory('cat-unlimited_print'), 80);">Photobooth Unlimited Print</a></li>
+                    <li><a href="#pricelist" onclick="window.switchPricelistPage('additional')">Additional Package</a></li>
                 </ul>
             </div>
         </div>
@@ -1316,12 +1789,21 @@
                 <img src="" alt="Thumbnail Paket" class="modal-img" id="modalImg" onclick="openLightbox(this.src)" title="Klik untuk perbesar">
             </div>
             <div class="modal-body">
+                <div class="modal-badge" id="modalBadge">Kategori</div>
                 <div class="modal-title" id="modalTitle">Nama Paket</div>
                 <div class="modal-price" id="modalPrice">Harga Paket</div>
-                <ul class="modal-benefits" id="modalBenefits">
-                    <!-- Benefit & Deskripsi dimuat dinamis -->
-                </ul>
-                <a href="#" id="modalWhatsAppBtn" target="_blank" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 12px;"><i class="fa-brands fa-whatsapp"></i> Pesan Paket Ini</a>
+                <div id="modalBenefitsSection" style="display: none;">
+                    <div class="modal-section-label">Benefit Paket</div>
+                    <ul class="modal-benefits" id="modalBenefits"></ul>
+                </div>
+                <div id="modalNoteSection" style="display: none;">
+                    <div class="modal-section-label">Deskripsi &amp; Ketentuan</div>
+                    <div class="modal-note-box">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div id="modalNoteText"></div>
+                    </div>
+                </div>
+                <a href="#" id="modalWhatsAppBtn" target="_blank" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 18px;"><i class="fa-brands fa-whatsapp"></i> Pesan Paket Ini</a>
             </div>
         </div>
     </div>
@@ -1351,134 +1833,323 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        const FALLBACK_THUMB = 'https://via.placeholder.com/600x400/121d21/e5ac31?text=ARLENS.ID';
+        const FALLBACK_THUMB = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+            '<rect width="600" height="400" fill="#121d21"/>' +
+            '<rect x="1" y="1" width="598" height="398" fill="none" stroke="#e5ac31" stroke-opacity="0.25" stroke-width="2"/>' +
+            '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e5ac31" font-family="sans-serif" font-weight="700" font-size="28" letter-spacing="3">ARLENS.ID</text>' +
+            '</svg>'
+        );
 
-        let livePackages = {};
-        let livePortfolios = {};
-        let currentActiveTab = 'dokumentasi';
+        const BUCKET_META = {
+            qr_only: {
+                label: 'Photobooth QR',
+                emptyText: 'Belum ada paket Photobooth QR. Tambahkan melalui Dashboard Admin.'
+            },
+            limited_print: {
+                label: 'Photobooth Limited Print',
+                emptyText: 'Belum ada paket Photobooth Limited Print. Tambahkan melalui Dashboard Admin.'
+            },
+            unlimited_print: {
+                label: 'Photobooth Unlimited Print',
+                emptyText: 'Belum ada paket Photobooth Unlimited Print. Tambahkan melalui Dashboard Admin.'
+            },
+            addon: {
+                label: 'Additional Package',
+                emptyText: 'Belum ada Additional Package. Tambahkan melalui Dashboard Admin.'
+            }
+        };
+
+        let groupedPackages = {
+            qr_only: [],
+            limited_print: [],
+            unlimited_print: [],
+            addon: []
+        };
+
+        let portfolioByCategory = {};
+        let activePortfolioCat = '';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function resolveBucket(data) {
+            const katRaw = String(data.kategori || '').toLowerCase().trim().replace(/[\s-]+/g, '_');
+            const subRaw = String(data.subkategori || '').toLowerCase().trim().replace(/[\s-]+/g, '_');
+
+            // Abaikan kategori lama (dokumentasi / undangan) jika masih ada di Firestore
+            if (katRaw === 'dokumentasi' || katRaw === 'undangan' || katRaw === 'undangan_digital') {
+                return null;
+            }
+
+            const token = (subRaw && subRaw !== 'umum') ? subRaw : katRaw;
+
+            if (['addon', 'add_on', 'additional', 'additional_package', 'tambahan'].includes(subRaw) ||
+                ['addon', 'add_on', 'additional', 'additional_package', 'tambahan'].includes(katRaw) ||
+                token.includes('addon') || token.includes('add_on') || token.includes('additional')) {
+                return 'addon';
+            }
+            // Cek "unlimited" lebih dulu sebelum "limited"
+            if (subRaw === 'unlimited_print' || katRaw === 'unlimited_print' || token.includes('unlimited')) {
+                return 'unlimited_print';
+            }
+            if (subRaw === 'limited_print' || katRaw === 'limited_print' || token.includes('limited')) {
+                return 'limited_print';
+            }
+            if (subRaw === 'qr_only' || katRaw === 'qr_only' || token.includes('qr')) {
+                return 'qr_only';
+            }
+            return null;
+        }
+
+        function formatPriceDisplay(item) {
+            if (item.price && String(item.price).trim() !== '') {
+                return String(item.price).trim();
+            }
+            const num = Number(item.priceValue || 0);
+            return `Rp ${num.toLocaleString('id-ID')}`;
+        }
+
+        function parseBenefits(item) {
+            if (Array.isArray(item.benefits)) {
+                return item.benefits.map(b => String(b).trim()).filter(Boolean);
+            }
+            if (typeof item.benefits === 'string' && item.benefits.trim() !== '') {
+                return item.benefits.split(/\n|,/).map(b => b.trim()).filter(Boolean);
+            }
+            return [];
+        }
+
+        function getThumbUrl(item) {
+            const url = (item.img || '').trim();
+            return url || FALLBACK_THUMB;
+        }
 
         async function fetchWebData() {
             try {
-                // Ambil Pricelist dari Firestore
+                // 1. Ambil Pricelist dari Firestore
                 const priceSnap = await getDocs(collection(db, "pricelist"));
-                livePackages = { dokumentasi: [], photobooth: [], undangan: [] };
+                groupedPackages = {
+                    qr_only: [],
+                    limited_print: [],
+                    unlimited_print: [],
+                    addon: []
+                };
 
                 priceSnap.forEach(docSnap => {
                     const data = docSnap.data();
-                    const kat = data.kategori || 'dokumentasi';
-                    if(livePackages[kat]) {
-                        livePackages[kat].push(data);
+                    const bucket = resolveBucket(data);
+                    if (bucket && groupedPackages[bucket]) {
+                        groupedPackages[bucket].push({ id: docSnap.id, ...data });
                     }
                 });
 
-                // Urutkan berdasarkan properti order
-                Object.keys(livePackages).forEach(k => {
-                    livePackages[k].sort((a, b) => (a.order || 99) - (b.order || 99));
+                Object.keys(groupedPackages).forEach(key => {
+                    groupedPackages[key].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
                 });
 
-                // Ambil Portofolio dari Firestore
+                renderAllPricelistGrids();
+
+                // 2. Ambil Portofolio dari Firestore
                 const portSnap = await getDocs(collection(db, "portfolio"));
-                let rawPortfolios = [];
+                portfolioByCategory = {};
+
                 portSnap.forEach(docSnap => {
-                    rawPortfolios.push(docSnap.data());
+                    const item = docSnap.data();
+                    const kat = String(item.kategori || 'photobooth').toLowerCase().trim();
+                    const eventName = String(item.eventName || 'Acara Spesial').trim();
+                    if (!item.photoUrl) return;
+                    if (!portfolioByCategory[kat]) portfolioByCategory[kat] = {};
+                    if (!portfolioByCategory[kat][eventName]) portfolioByCategory[kat][eventName] = [];
+                    portfolioByCategory[kat][eventName].push(item.photoUrl);
                 });
 
-                // Kelompokkan portofolio berdasarkan event/album
-                livePortfolios = { dokumentasi: {}, photobooth: {}, undangan: {} };
-                rawPortfolios.forEach(item => {
-                    const kat = item.kategori || 'dokumentasi';
-                    const eventName = item.eventName || 'Acara Spesial';
-                    if(!livePortfolios[kat][eventName]) {
-                        livePortfolios[kat][eventName] = [];
-                    }
-                    livePortfolios[kat][eventName].push(item.photoUrl);
-                });
-
-                renderLiveContent(currentActiveTab);
-            } catch(e) {
+                const portCats = Object.keys(portfolioByCategory);
+                if (portCats.includes('photobooth')) {
+                    activePortfolioCat = 'photobooth';
+                } else if (portCats.length > 0) {
+                    activePortfolioCat = portCats[0];
+                }
+                renderPortfolio();
+            } catch (e) {
                 console.error("Gagal memuat data live web:", e);
+                Object.keys(BUCKET_META).forEach(bucket => {
+                    const grid = document.getElementById(`grid-${bucket}`);
+                    const countEl = document.getElementById(`count-${bucket}`);
+                    if (grid) grid.innerHTML = `<div class="empty-state-box"><i class="fa-solid fa-triangle-exclamation"></i>Gagal memuat data. Pastikan koneksi internet aktif dan aturan Firestore mengizinkan pembacaan.</div>`;
+                    if (countEl) countEl.innerText = 'Error';
+                });
             }
         }
 
-        window.renderLiveContent = function(category) {
-            currentActiveTab = category;
-            const grid = document.getElementById('liveCardsGrid');
-            const galleryContainer = document.getElementById('liveGalleryContainer');
-            
-            grid.innerHTML = '';
-            const items = livePackages[category] || [];
+        function renderAllPricelistGrids() {
+            Object.keys(BUCKET_META).forEach(bucket => {
+                const grid = document.getElementById(`grid-${bucket}`);
+                const countEl = document.getElementById(`count-${bucket}`);
+                const items = groupedPackages[bucket] || [];
 
-            if(items.length === 0) {
-                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 30px;">Belum ada paket tersedia untuk kategori ini. Silakan input melalui Admin Dashboard.</div>`;
-            } else {
+                if (countEl) {
+                    countEl.innerText = `${items.length} Paket`;
+                }
+                if (!grid) return;
+
+                if (items.length === 0) {
+                    grid.innerHTML = `<div class="empty-state-box"><i class="fa-regular fa-folder-open"></i>${escapeHtml(BUCKET_META[bucket].emptyText)}</div>`;
+                    return;
+                }
+
+                grid.innerHTML = '';
                 items.forEach((item, index) => {
                     const card = document.createElement('div');
                     card.className = 'card';
-                    const thumbUrl = (item.img && item.img.trim()) ? item.img.trim() : FALLBACK_THUMB;
+
+                    const thumbUrl = getThumbUrl(item);
+                    const priceText = formatPriceDisplay(item);
+                    const benefits = parseBenefits(item);
+                    const descText = (item.desc || '').trim();
+
+                    let previewHTML = '';
+                    if (benefits.length > 0) {
+                        const shown = benefits.slice(0, 4);
+                        previewHTML = `<ul class="card-benefits-preview">` +
+                            shown.map(b => `<li><i class="fa-solid fa-circle-check"></i><span>${escapeHtml(b)}</span></li>`).join('') +
+                            (benefits.length > 4 ? `<li class="card-more-hint">+${benefits.length - 4} benefit lainnya...</li>` : '') +
+                            `</ul>`;
+                    } else if (descText) {
+                        previewHTML = `<div class="card-desc-preview">${escapeHtml(descText)}</div>`;
+                    }
+
                     card.innerHTML = `
-                        <img src="${thumbUrl}" alt="${item.name}" class="card-img" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
+                        <div class="card-img-wrap" onclick="window.openLiveModal('${bucket}', ${index})">
+                            <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.name)}" class="card-img">
+                        </div>
                         <div class="card-body">
-                            <div class="card-category">${category.toUpperCase()}</div>
-                            <div class="card-title">${item.name}</div>
-                            <div class="card-price">${item.price || 'Rp 0'}</div>
-                            <button class="card-btn" onclick="window.openLiveModal('${category}', ${index})">
-                                Lihat Benefit Detail <i class="fa-solid fa-arrow-right"></i>
-                            </button>
+                            <div class="card-category">${escapeHtml(BUCKET_META[bucket].label)}</div>
+                            <div class="card-title">${escapeHtml(item.name)}</div>
+                            <div class="card-price">${escapeHtml(priceText)}</div>
+                            ${previewHTML}
+                            <div class="card-footer">
+                                <button type="button" class="card-btn" onclick="window.openLiveModal('${bucket}', ${index})">
+                                    Lihat Benefit Detail <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
                         </div>
                     `;
+
+                    const imgEl = card.querySelector('.card-img');
+                    imgEl.onerror = function() {
+                        this.onerror = null;
+                        this.src = FALLBACK_THUMB;
+                    };
+
                     grid.appendChild(card);
                 });
+            });
+        }
+
+        function renderPortfolio() {
+            const container = document.getElementById('liveGalleryContainer');
+            if (!container) return;
+
+            const cats = Object.keys(portfolioByCategory);
+            if (cats.length === 0 || !activePortfolioCat || !portfolioByCategory[activePortfolioCat]) {
+                container.innerHTML = '';
+                return;
             }
 
-            // Render Galeri Portofolio Live
-            galleryContainer.innerHTML = '';
-            const albumsObj = livePortfolios[category] || {};
-            const albumKeys = Object.keys(albumsObj);
+            const titleLabel = activePortfolioCat.charAt(0).toUpperCase() + activePortfolioCat.slice(1);
+            let html = `
+                <div class="section-title" style="margin-bottom: 20px;">
+                    <p>Galeri &amp; Portfolio</p>
+                    <h2>Hasil ${escapeHtml(titleLabel)} Kami</h2>
+                </div>
+            `;
 
-            if(albumKeys.length > 0) {
-                let html = `
-                    <div class="section-title" style="margin-bottom: 20px;">
-                        <p>Galeri & Portfolio</p>
-                        <h2>Hasil ${category.charAt(0).toUpperCase() + category.slice(1)} Kami</h2>
-                    </div>
-                `;
+            // Hanya tampilkan tombol filter jika ada lebih dari 1 kategori di database portfolio
+            if (cats.length > 1) {
+                html += `<div class="tab-navigation">`;
+                cats.forEach(c => {
+                    const label = c.charAt(0).toUpperCase() + c.slice(1);
+                    html += `<button type="button" class="tab-btn ${c === activePortfolioCat ? 'active' : ''}" onclick="window.switchPortfolioCategory('${escapeHtml(c)}')">${escapeHtml(label)}</button>`;
+                });
+                html += `</div>`;
+            }
 
-                albumKeys.forEach(eventName => {
-                    const photos = albumsObj[eventName];
-                    html += `
+            const albumsObj = portfolioByCategory[activePortfolioCat];
+            Object.keys(albumsObj).forEach(eventName => {
+                const photos = albumsObj[eventName];
+                html += `
                     <div class="event-album-container">
                         <div class="event-album-title">
-                            <i class="fa-solid fa-camera-retro"></i> ${eventName}
+                            <i class="fa-solid fa-camera-retro"></i> ${escapeHtml(eventName)}
                         </div>
                         <div class="photo-row">
+                `;
+                photos.forEach(photo => {
+                    const safePhoto = escapeHtml(photo);
+                    html += `
+                        <div class="photo-item" data-src="${safePhoto}">
+                            <img src="${safePhoto}" alt="Portfolio ${escapeHtml(eventName)}" loading="lazy">
+                        </div>
                     `;
-                    
-                    photos.forEach(photo => {
-                        html += `
-                            <div class="photo-item" onclick="openLightbox('${photo}')">
-                                <img src="${photo}" alt="Portfolio ${eventName}" loading="lazy" onerror="this.onerror=null; this.src='https://via.placeholder.com/600x450/121d21/e5ac31?text=ARLENS.ID';">
-                            </div>
-                        `;
-                    });
-
-                    html += `</div></div>`;
                 });
-                galleryContainer.innerHTML = html;
-            }
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+
+            container.querySelectorAll('.photo-item').forEach(el => {
+                el.addEventListener('click', () => openLightbox(el.dataset.src));
+                const img = el.querySelector('img');
+                if (img) {
+                    img.onerror = function() {
+                        this.onerror = null;
+                        this.src = FALLBACK_THUMB;
+                    };
+                }
+            });
         }
 
-        window.switchLiveTab = function(category, btnElement) {
-            if (btnElement) {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                btnElement.classList.add('active');
-            }
-            renderLiveContent(category);
-        }
+        window.switchPortfolioCategory = function(cat) {
+            if (!portfolioByCategory[cat]) return;
+            activePortfolioCat = cat;
+            renderPortfolio();
+        };
 
-        window.openLiveModal = function(category, index) {
-            const data = livePackages[category][index];
-            const packageName = `Paket ${data.name}`;
-            const thumbUrl = (data.img && data.img.trim()) ? data.img.trim() : FALLBACK_THUMB;
+        window.switchPricelistPage = function(pageKey) {
+            const isPhotobooth = pageKey !== 'additional';
+
+            const btnPb = document.getElementById('tabBtnPhotobooth');
+            const btnAdd = document.getElementById('tabBtnAdditional');
+            const pagePb = document.getElementById('page-photobooth');
+            const pageAdd = document.getElementById('page-additional');
+
+            btnPb.classList.toggle('active', isPhotobooth);
+            btnPb.setAttribute('aria-selected', String(isPhotobooth));
+            btnAdd.classList.toggle('active', !isPhotobooth);
+            btnAdd.setAttribute('aria-selected', String(!isPhotobooth));
+
+            pagePb.classList.toggle('active', isPhotobooth);
+            pageAdd.classList.toggle('active', !isPhotobooth);
+        };
+
+        window.openLiveModal = function(bucket, index) {
+            const items = groupedPackages[bucket];
+            if (!items || !items[index]) return;
+
+            const data = items[index];
+            const catLabel = BUCKET_META[bucket].label;
+            const packageName = String(data.name || 'Paket').trim();
+            const priceText = formatPriceDisplay(data);
+            const thumbUrl = getThumbUrl(data);
+            const benefits = parseBenefits(data);
+            const descText = (data.desc || '').trim();
 
             const modalImgEl = document.getElementById('modalImg');
             modalImgEl.onerror = function() {
@@ -1487,42 +2158,52 @@
             };
             modalImgEl.src = thumbUrl;
             modalImgEl.alt = packageName;
-            
+
+            document.getElementById('modalBadge').innerText = catLabel;
             document.getElementById('modalTitle').innerText = packageName;
-            document.getElementById('modalPrice').innerText = `Harga: ${data.price}`;
+            document.getElementById('modalPrice').innerText = `Harga: ${priceText}`;
+
+            const benefitsSection = document.getElementById('modalBenefitsSection');
             const benefitsListEl = document.getElementById('modalBenefits');
             benefitsListEl.innerHTML = '';
-            
-            // Render Benefit jika ada
-            if(data.benefits && data.benefits.length > 0) {
-                data.benefits.forEach(benefit => {
+
+            if (benefits.length > 0) {
+                benefits.forEach(benefit => {
                     const li = document.createElement('li');
-                    li.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${benefit}`;
+                    li.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${escapeHtml(benefit)}</span>`;
                     benefitsListEl.appendChild(li);
                 });
+                benefitsSection.style.display = 'block';
+            } else {
+                benefitsSection.style.display = 'none';
             }
 
-            // Render Deskripsi / Catatan Admin dengan format baris baru yang rapi
-            if(data.desc && data.desc.trim() !== '') {
-                const descFormatted = data.desc.replace(/\n/g, '<br>');
-                const liNote = document.createElement('li');
-                liNote.className = 'note-item';
-                liNote.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <div>${descFormatted}</div>`;
-                benefitsListEl.appendChild(liNote);
+            const noteSection = document.getElementById('modalNoteSection');
+            const noteTextEl = document.getElementById('modalNoteText');
+            if (descText !== '') {
+                noteTextEl.innerHTML = escapeHtml(descText).replace(/\n/g, '<br>');
+                noteSection.style.display = 'block';
+            } else {
+                noteSection.style.display = 'none';
             }
 
             const whatsappNumber = '6285604613503';
-            const message = `Halo ARLENS.ID 👋🏻%0A%0ASaya ingin bertanya mengenai ketersediaan dan detail untuk layanan *${encodeURIComponent(packageName)}* pada acara saya.%0A%0AMohon infonya, terima kasih😇❣️`;
-            document.getElementById('modalWhatsAppBtn').href = `https://wa.me/${whatsappNumber}?text=${message}`;
+            const rawMessage = `Halo ARLENS.ID 👋🏻\n\nSaya ingin bertanya mengenai ketersediaan dan detail untuk layanan *${catLabel} - ${packageName}* (${priceText}) pada acara saya.\n\nMohon infonya, terima kasih 😇❣️`;
+            document.getElementById('modalWhatsAppBtn').href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(rawMessage)}`;
 
             document.getElementById('packageModal').classList.add('active');
-        }
+        };
 
         fetchWebData();
     </script>
 
     <!-- UI INTERACTION SCRIPT -->
     <script>
+        function scrollToCategory(elementId) {
+            const el = document.getElementById(elementId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         // --- SNOWFALL EFFECT ---
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
@@ -1577,17 +2258,17 @@
         }
         setTimeout(closeIntro, 4500);
 
-        // --- SCROLL REVEAL ---
+        // --- SCROLL REVEAL (threshold rendah agar section pricelist yang tinggi selalu tampil di mobile) ---
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
-        }, { threshold: 0.15 });
+        }, { threshold: 0.04, rootMargin: '0px 0px -20px 0px' });
         document.querySelectorAll('.reveal-section').forEach(section => observer.observe(section));
 
         // --- SCROLL SPY & INDICATOR ---
         const navLinks = document.querySelectorAll('.nav-link');
         const navIndicator = document.getElementById('navIndicator');
         function updateIndicator(activeLink) {
-            if (!navIndicator || window.innerWidth <= 992) return;
+            if (!navIndicator || !activeLink || window.innerWidth <= 992) return;
             const parentList = activeLink.parentElement.parentElement;
             const linkRect = activeLink.getBoundingClientRect();
             const parentRect = parentList.getBoundingClientRect();
@@ -1595,12 +2276,11 @@
             navIndicator.style.width = `${linkRect.width}px`;
         }
         window.addEventListener('load', () => updateIndicator(document.querySelector('.nav-link.active') || navLinks[0]));
-        window.addEventListener('resize', () => { const active = document.querySelector('.nav-link.active'); if(active) updateIndicator(active); });
+        window.addEventListener('resize', () => { const active = document.querySelector('.nav-link.active'); if (active) updateIndicator(active); });
 
         const sectionMap = [
             { id: 'home', link: document.querySelector('a[href="#home"]') },
             { id: 'about', link: document.querySelector('a[href="#about"]') },
-            { id: 'products', link: document.querySelector('a[href="#products"]') },
             { id: 'pricelist', link: document.querySelector('a[href="#pricelist"]') },
             { id: 'portfolio', link: document.querySelector('a[href="#portfolio"]') },
             { id: 'contacts', link: document.querySelector('a[href="#contacts"]') }
@@ -1655,6 +2335,12 @@
         function closeModal() { document.getElementById('packageModal').classList.remove('active'); }
         function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxModal').classList.add('active'); }
         function closeLightbox() { document.getElementById('lightboxModal').classList.remove('active'); }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeModal();
+            }
+        });
 
         // --- WHATSAPP FORM ---
         function sendToWhatsApp(e) {

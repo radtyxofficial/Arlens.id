@@ -64,17 +64,6 @@
             position: relative;
         }
 
-        /* --- SNOWFALL EFFECT STYLING --- */
-        #snow-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 9999;
-        }
-
         /* --- SCROLL REVEAL ANIMATION CLASSES --- */
         .reveal-section {
             opacity: 0;
@@ -1249,41 +1238,6 @@
             color: var(--accent-gold);
         }
 
-        /* --- MUSIC BUBBLE BUTTON --- */
-        .music-bubble {
-            position: fixed;
-            bottom: 30px;
-            left: 30px;
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
-            color: #121d21;
-            border: 2px solid var(--border-color);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            box-shadow: 0 4px 15px var(--glow-color);
-            z-index: 99990;
-            transition: all 0.3s ease;
-        }
-
-        .music-bubble:hover {
-            transform: scale(1.1);
-        }
-
-        .music-bubble.playing i {
-            animation: pulseMusic 2s infinite ease-in-out;
-        }
-
-        @keyframes pulseMusic {
-            0% { transform: scale(0.9); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(0.9); }
-        }
-
         /* --- RESPONSIVE MOBILE TWEAKS --- */
         @media (max-width: 992px) {
             .mobile-menu-btn { display: flex; }
@@ -1334,7 +1288,6 @@
             .photo-row { grid-template-columns: 1fr; }
             .contact-section { padding: 45px 5%; }
             footer { padding: 35px 5% 20px 5%; }
-            .music-bubble { bottom: 25px; left: 20px; width: 45px; height: 45px; font-size: 1.05rem; }
         }
 
         /* --- MODAL DETAIL PAKET --- */
@@ -1444,16 +1397,6 @@
 </head>
 <body>
 
-    <!-- CANVAS UNTUK EFEK SALJU TURUN -->
-    <canvas id="snow-canvas"></canvas>
-
-    <!-- AUDIO PLAYER & FLOATING BUBBLE BUTTON -->
-    <audio id="bgMusic" src="https://github.com/radtyxofficial/Arlens.id/raw/main/Janam%20Janam%20Instrumen.mp3" loop preload="auto"></audio>
-    
-    <button id="musicToggle" class="music-bubble" title="Play/Pause Music">
-        <i class="fa-solid fa-volume-xmark"></i>
-    </button>
-
     <!-- 1. OPENING / INTRO OVERLAY -->
     <div id="intro-overlay">
         <div class="intro-welcome">WELCOME TO</div>
@@ -1542,7 +1485,7 @@
     <!-- 5. PRICE LIST SECTION (2 TAB SEPERTI BEDA HALAMAN) -->
     <section class="section-padded reveal-section" id="pricelist">
         <div class="section-title">
-            <p>Daftar Harga & Paket</p>
+            <p>Daftar Harga &amp; Paket</p>
             <h2>Price List</h2>
         </div>
 
@@ -2203,51 +2146,6 @@
             const el = document.getElementById(elementId);
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-
-        // --- SNOWFALL EFFECT ---
-        const canvas = document.getElementById('snow-canvas');
-        const ctx = canvas.getContext('2d');
-        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.addEventListener('resize', resizeCanvas); resizeCanvas();
-
-        const snowflakes = [];
-        for (let i = 0; i < 45; i++) {
-            snowflakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 2.2 + 0.8, density: Math.random() * 45, speedY: Math.random() * 0.7 + 0.4, speedX: Math.random() * 0.4 - 0.2 });
-        }
-        function drawSnow() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-            ctx.beginPath();
-            for (let i = 0; i < snowflakes.length; i++) {
-                let sf = snowflakes[i];
-                ctx.moveTo(sf.x, sf.y); ctx.arc(sf.x, sf.y, sf.radius, 0, Math.PI * 2, true);
-            }
-            ctx.fill(); updateSnow();
-        }
-        let angle = 0;
-        function updateSnow() {
-            angle += 0.01;
-            for (let i = 0; i < snowflakes.length; i++) {
-                let sf = snowflakes[i];
-                sf.y += sf.speedY; sf.x += Math.sin(angle + sf.density) * 0.4 + sf.speedX;
-                if (sf.y > canvas.height + 10) { sf.y = -10; sf.x = Math.random() * canvas.width; }
-                if (sf.x > canvas.width + 10) sf.x = -10; else if (sf.x < -10) sf.x = canvas.width + 10;
-            }
-        }
-        requestAnimationFrame(function loop() { drawSnow(); requestAnimationFrame(loop); });
-
-        // --- MUSIC PLAYER ---
-        const bgMusic = document.getElementById('bgMusic');
-        const musicToggle = document.getElementById('musicToggle');
-        let isMusicPlaying = false;
-        musicToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (isMusicPlaying) { bgMusic.pause(); musicToggle.querySelector('i').className = 'fa-solid fa-volume-xmark'; musicToggle.classList.remove('playing'); isMusicPlaying = false; }
-            else { bgMusic.play().then(() => { musicToggle.querySelector('i').className = 'fa-solid fa-music'; musicToggle.classList.add('playing'); isMusicPlaying = true; }).catch(e => {}); }
-        });
-        window.addEventListener('click', () => {
-            if (!isMusicPlaying) { bgMusic.play().then(() => { musicToggle.querySelector('i').className = 'fa-solid fa-music'; musicToggle.classList.add('playing'); isMusicPlaying = true; }).catch(e => {}); }
-        }, { once: true });
 
         // --- INTRO SCREEN ---
         document.body.style.overflow = 'hidden';

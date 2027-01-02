@@ -3582,5 +3582,476 @@
             else { preview.style.display = 'none'; preview.removeAttribute('src'); }
         }
     </script>
+
+    <!-- PATCH OTOMATIS: KOMPRESI & UPLOAD CEPAT PORTOFOLIO -->
+    <script type="module">
+        import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+        import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-storage.js";
+
+        (function initFastPortfolioPatch() {
+            const oldBtn = document.getElementById('btnSimpanPort');
+            const kategoriEl = document.getElementById('portKategori');
+            const eventNameEl = document.getElementById('portEventName');
+            const urlField = document.getElementById('portPhotoUrl');
+            const statusEl = document.getElementById('statusPort');
+            const oldInputs = [1, 2, 3].map(n => document.getElementById(`portPhoto${n}`));
+
+            if (!oldBtn || !kategoriEl || !eventNameEl || !urlField || !statusEl || oldInputs.some(el => !el)) {
+                console.warn('Patch portofolio dilewati: elemen form tidak lengkap.');
+                return;
+            }
+            if (!getApps().length) {
+                console.warn('Patch portofolio dilewati: versi Firebase SDK berbeda atau belum siap.');
+                return;
+            }
+
+            const app = getApp();
+            const db = getFirestore(app);
+            const storage = getStorage(app);
+            storage.maxUploadRetryTime = 30000;
+            storage.maxOperationRetryTime = 30000;
+
+            // Suntikkan tampilan progress bar otomatis
+            if (!document.getElementById('portFastPatchStyle')) {
+                const style = document.createElement('style');
+                style.id = 'portFastPatchStyle';
+                style.textContent = `
+                    .port-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; line-height: 1.35; }
+                    .port-meta.ok { color: #58d68d; }
+                    .port-progress-wrap {
+                        display: none; margin-top: 12px; padding: 12px 14px;
+                        background: rgba(0, 0, 0, 0.24); border: 1px solid var(--border-color); border-radius: 8px;
+                    }
+                    .port-progress-track {
+                        width: 100%; height: 10px; background: var(--bg-input);
+                        border-radius: 999px; overflow: hidden; margin-bottom: 8px;
+                    }
+                    .port-progress-bar {
+                        width: 0%; height: 100%;
+                        background: linear-gradient(90deg, var(--accent-copper), var(--accent-gold));
+                        transition: width 0.2s ease;
+                    }
+                    .port-progress-row {
+                        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+                        font-size: 0.82rem; color: var(--text-cream);
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Ganti elemen tombol & input agar memakai proses upload cepat (kode lama tidak perlu dihapus)
+            const button = oldBtn.cloneNode(true);
+            oldBtn.replaceWith(button);
+
+            const portfolioPhotoInputs = oldInputs.map((oldInput) => {
+                const freshInput = oldInput.cloneNode(true);
+                oldInput.replaceWith(freshInput);
+                return freshInput;
+            });
+
+            // Tambahkan tombol Batal Upload & kotak Progress Bar
+            const btnCancelPortUpload = document.createElement('button');
+            btnCancelPortUpload.type = 'button';
+            btnCancelPortUpload.className = 'btn btn-danger btn-sm';
+            btnCancelPortUpload.id = 'btnCancelPortUpload';
+            btnCancelPortUpload.style.display = 'none';
+            btnCancelPortUpload.style.marginLeft = '8px';
+            btnCancelPortUpload.style.marginTop = '6px';
+            btnCancelPortUpload.innerHTML = '<i class="fa-solid fa-stop"></i> Batal Upload';
+            button.insertAdjacentElement('afterend', btnCancelPortUpload);
+
+            const portProgressWrap = document.createElement('div');
+            portProgressWrap.className = 'port-progress-wrap';
+            portProgressWrap.id = 'portUploadProgressWrap';
+            portProgressWrap.innerHTML = `
+                <div class="port-progress-track">
+                    <div class="port-progress-bar" id="portUploadProgressBar"></div>
+                </div>
+                <div class="port-progress-row">
+                    <span id="portUploadProgressText">Menyiapkan foto...</span>
+                    <strong id="portUploadProgressPct" style="color:var(--accent-gold);">0%</strong>
+                </div>
+            `;
+            btnCancelPortUpload.insertAdjacentElement('afterend', portProgressWrap);
+
+            const portProgressBar = portProgressWrap.querySelector('#portUploadProgressBar');
+            const portProgressText = portProgressWrap.querySelector('#portUploadProgressText');
+            const portProgressPct = portProgressWrap.querySelector('#portUploadProgressPct');
+
+            // Tambahkan info ukuran foto & tombol Hapus di tiap slot
+            const slotMetas = [];
+            const slotClears = [];
+            portfolioPhotoInputs.forEach((input, index) => {
+                const meta = document.createElement('div');
+                meta.className = 'port-meta';
+                meta.id = `portMeta${index + 1}`;
+                input.insertAdjacentElement('afterend', meta);
+                slotMetas.push(meta);
+
+                const clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'btn btn-danger btn-sm';
+                clearBtn.style.display = 'none';
+                clearBtn.style.marginTop = '6px';
+                clearBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Hapus';
+                (document.getElementById(`portPreview${index + 1}`) || meta).insertAdjacentElement('afterend', clearBtn);
+                slotClears.push(clearBtn);
+            });
+
+            let activePortUploadTasks = [];
+            let portUploadCancelledByUser = false;
+
+            function canPortUseWebP() {
+                try {
+                    const c = document.createElement('canvas');
+                    return c.toDataURL('image/webp').startsWith('data:image/webp');
+                } catch (_) { return false; }
+            }
+
+            function formatFileSize(bytes) {
+                if (!bytes) return '0 B';
+                if (bytes < 1024) return `${bytes} B`;
+                if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function getSafeExtension(file) {
+                const m = String(file.name || '').match(/\.([a-zA-Z0-9]+)$/);
+                if (m) return m[1].toLowerCase();
+                if (file.type === 'image/png') return 'png';
+                if (file.type === 'image/webp') return 'webp';
+                return 'jpg';
+            }
+
+            function clearPortfolioSlot(index) {
+                const input = portfolioPhotoInputs[index];
+                const preview = document.getElementById(`portPreview${index + 1}`);
+                const meta = slotMetas[index];
+                const clearBtn = slotClears[index];
+                input.value = '';
+                if (preview) {
+                    if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+                    delete preview.dataset.objectUrl;
+                    preview.removeAttribute('src');
+                    preview.style.display = 'none';
+                }
+                if (meta) { meta.textContent = ''; meta.className = 'port-meta'; }
+                if (clearBtn) clearBtn.style.display = 'none';
+            }
+
+            function setPortfolioStatus(message, type = 'info') {
+                statusEl.textContent = message;
+                statusEl.style.color = type === 'error' ? '#ec7063' : (type === 'success' ? '#58d68d' : 'var(--accent-gold)');
+            }
+
+            function setPortfolioProgress(pct, text) {
+                const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+                portProgressWrap.style.display = 'block';
+                portProgressBar.style.width = `${clamped}%`;
+                portProgressPct.textContent = `${clamped}%`;
+                if (text) portProgressText.textContent = text;
+            }
+
+            function hidePortfolioProgress() {
+                portProgressWrap.style.display = 'none';
+                portProgressBar.style.width = '0%';
+                portProgressPct.textContent = '0%';
+                portProgressText.textContent = '';
+            }
+
+            function cancelActivePortfolioUploads() {
+                activePortUploadTasks.forEach(task => {
+                    try { task.cancel(); } catch (_) {}
+                });
+            }
+
+            portfolioPhotoInputs.forEach((input, index) => {
+                slotClears[index].addEventListener('click', () => {
+                    clearPortfolioSlot(index);
+                    setPortfolioStatus('');
+                });
+
+                input.addEventListener('change', () => {
+                    const preview = document.getElementById(`portPreview${index + 1}`);
+                    if (preview && preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+
+                    const file = input.files && input.files[0];
+                    if (!file) { clearPortfolioSlot(index); return; }
+                    if (!file.type.startsWith('image/')) {
+                        clearPortfolioSlot(index);
+                        setPortfolioStatus('File harus berupa gambar.', 'error');
+                        return;
+                    }
+                    if (file.size > 12 * 1024 * 1024) {
+                        clearPortfolioSlot(index);
+                        setPortfolioStatus('Ukuran setiap foto maksimal 12 MB.', 'error');
+                        return;
+                    }
+
+                    if (preview) {
+                        const objectUrl = URL.createObjectURL(file);
+                        preview.src = objectUrl;
+                        preview.dataset.objectUrl = objectUrl;
+                        preview.style.display = 'block';
+                    }
+                    slotClears[index].style.display = 'inline-flex';
+                    slotMetas[index].className = 'port-meta';
+                    slotMetas[index].textContent = `Ukuran asli: ${formatFileSize(file.size)} — otomatis dikompres saat disimpan.`;
+                    setPortfolioStatus('');
+                });
+            });
+
+            function compressPortfolioImage(file, maxDim = 1600, quality = 0.82) {
+                return new Promise((resolve, reject) => {
+                    if (!file || !file.type.startsWith('image/')) {
+                        reject(new Error('File yang dipilih bukan gambar.'));
+                        return;
+                    }
+                    const objectUrl = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onerror = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        reject(new Error(`Gagal memproses "${file.name}". Gunakan format JPG, PNG, atau WebP.`));
+                    };
+                    img.onload = () => {
+                        URL.revokeObjectURL(objectUrl);
+                        const largestSide = Math.max(img.width, img.height);
+                        if (file.size <= 350 * 1024 && largestSide <= maxDim) {
+                            resolve({ blob: file, ext: getSafeExtension(file), width: img.width, height: img.height });
+                            return;
+                        }
+                        const scale = Math.min(1, maxDim / largestSide);
+                        const width = Math.max(1, Math.round(img.width * scale));
+                        const height = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+
+                        const targetMime = (file.type === 'image/png' && canPortUseWebP()) ? 'image/webp' : 'image/jpeg';
+                        if (targetMime === 'image/jpeg') {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, width, height);
+                        }
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        canvas.toBlob((blob) => {
+                            if (!blob) {
+                                reject(new Error(`Gagal mengompres "${file.name}".`));
+                                return;
+                            }
+                            if (blob.size >= file.size) {
+                                resolve({ blob: file, ext: getSafeExtension(file), width: img.width, height: img.height });
+                                return;
+                            }
+                            const ext = blob.type === 'image/webp' ? 'webp' : (blob.type === 'image/png' ? 'png' : 'jpg');
+                            resolve({ blob, ext, width, height });
+                        }, targetMime, quality);
+                    };
+                    img.src = objectUrl;
+                });
+            }
+
+            function uploadPortfolioFile(blob, path, onProgress) {
+                return new Promise((resolve, reject) => {
+                    const imageRef = storageRef(storage, path);
+                    const task = uploadBytesResumable(imageRef, blob, {
+                        contentType: blob.type || 'image/jpeg',
+                        cacheControl: 'public, max-age=31536000'
+                    });
+
+                    activePortUploadTasks.push(task);
+                    let settled = false;
+                    let lastBytes = -1;
+                    let stallTimer = null;
+
+                    const clearStallTimer = () => {
+                        if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+                    };
+                    const resetStallTimer = () => {
+                        clearStallTimer();
+                        stallTimer = setTimeout(() => {
+                            if (settled) return;
+                            settled = true;
+                            task.cancel();
+                            const err = new Error('Tidak ada progres upload selama 25 detik. Periksa koneksi internet, status aktif Firebase Storage, nama storageBucket, CORS, atau Storage Rules.');
+                            err.code = 'app/upload-stalled';
+                            reject(err);
+                        }, 25000);
+                    };
+
+                    resetStallTimer();
+
+                    task.on('state_changed',
+                        (snapshot) => {
+                            if (snapshot.bytesTransferred > lastBytes) {
+                                lastBytes = snapshot.bytesTransferred;
+                                resetStallTimer();
+                            }
+                            onProgress(snapshot.bytesTransferred, snapshot.totalBytes || blob.size);
+                        },
+                        (error) => {
+                            clearStallTimer();
+                            if (settled) return;
+                            settled = true;
+                            reject(error);
+                        },
+                        async () => {
+                            clearStallTimer();
+                            if (settled) return;
+                            try {
+                                const url = await getDownloadURL(task.snapshot.ref);
+                                settled = true;
+                                resolve(url);
+                            } catch (err) {
+                                settled = true;
+                                reject(err);
+                            }
+                        }
+                    );
+                });
+            }
+
+            btnCancelPortUpload.addEventListener('click', () => {
+                portUploadCancelledByUser = true;
+                cancelActivePortfolioUploads();
+            });
+
+            button.addEventListener('click', async () => {
+                const kategori = kategoriEl.value;
+                const eventName = eventNameEl.value.trim();
+                const urlPhoto = (urlField.value || '').trim();
+
+                const selectedEntries = portfolioPhotoInputs
+                    .map((input, idx) => ({ file: input.files && input.files[0], slotIndex: idx }))
+                    .filter(item => Boolean(item.file));
+
+                if (!eventName) {
+                    setPortfolioStatus('Isi Nama Album / Event terlebih dahulu.', 'error');
+                    eventNameEl.focus();
+                    return;
+                }
+                if (urlPhoto && !/^https?:\/\//i.test(urlPhoto)) {
+                    setPortfolioStatus('URL foto harus diawali http:// atau https://.', 'error');
+                    return;
+                }
+                const totalCount = selectedEntries.length + (urlPhoto ? 1 : 0);
+                if (totalCount === 0) {
+                    setPortfolioStatus('Pilih minimal 1 foto dari galeri atau masukkan URL foto.', 'error');
+                    return;
+                }
+                if (totalCount > 3) {
+                    setPortfolioStatus('Maksimal 3 foto per event (gabungan upload file + URL).', 'error');
+                    return;
+                }
+
+                button.disabled = true;
+                const originalButtonHtml = button.innerHTML;
+                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+                btnCancelPortUpload.style.display = 'inline-flex';
+                portUploadCancelledByUser = false;
+                activePortUploadTasks = [];
+
+                try {
+                    const createdAt = new Date().toISOString();
+                    const albumId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+                    const prepared = [];
+                    for (let i = 0; i < selectedEntries.length; i++) {
+                        if (portUploadCancelledByUser) {
+                            const cancelErr = new Error('Upload dibatalkan.');
+                            cancelErr.code = 'storage/canceled';
+                            throw cancelErr;
+                        }
+                        const { file, slotIndex } = selectedEntries[i];
+                        setPortfolioProgress(5 + (i / Math.max(1, selectedEntries.length)) * 10, `Mengompres foto ${i + 1} dari ${selectedEntries.length}...`);
+                        const compressed = await compressPortfolioImage(file, 1600, 0.82);
+                        slotMetas[slotIndex].className = 'port-meta ok';
+                        slotMetas[slotIndex].textContent = `${formatFileSize(file.size)} → ${formatFileSize(compressed.blob.size)} (${compressed.width}×${compressed.height} px)`;
+                        const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'foto';
+                        prepared.push({
+                            blob: compressed.blob,
+                            path: `portfolio/${albumId}/sample-${i + 1}_${baseName}.${compressed.ext}`
+                        });
+                    }
+
+                    if (portUploadCancelledByUser) {
+                        const cancelErr = new Error('Upload dibatalkan.');
+                        cancelErr.code = 'storage/canceled';
+                        throw cancelErr;
+                    }
+
+                    let uploadedUrls = [];
+                    if (prepared.length > 0) {
+                        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah...';
+                        const totalBytes = prepared.reduce((sum, item) => sum + item.blob.size, 0);
+                        const transferredPerFile = new Array(prepared.length).fill(0);
+
+                        uploadedUrls = await Promise.all(
+                            prepared.map((item, idx) =>
+                                uploadPortfolioFile(item.blob, item.path, (transferred) => {
+                                    transferredPerFile[idx] = transferred;
+                                    const sumTransferred = transferredPerFile.reduce((a, b) => a + b, 0);
+                                    const uploadPct = totalBytes > 0 ? (sumTransferred / totalBytes) * 75 : 75;
+                                    setPortfolioProgress(
+                                        15 + uploadPct,
+                                        `Mengunggah ${prepared.length} foto (${formatFileSize(sumTransferred)} / ${formatFileSize(totalBytes)})...`
+                                    );
+                                })
+                            )
+                        );
+                    }
+
+                    const photoUrls = [...uploadedUrls];
+                    if (urlPhoto) photoUrls.push(urlPhoto);
+
+                    setPortfolioProgress(92, 'Menyimpan data album ke database...');
+                    await Promise.all(
+                        photoUrls.map((photoUrl, i) =>
+                            addDoc(collection(db, 'portfolio'), {
+                                kategori, eventName, photoUrl, photoUrls, sampleIndex: i + 1,
+                                albumId, createdAt
+                            })
+                        )
+                    );
+
+                    setPortfolioProgress(100, 'Selesai!');
+                    eventNameEl.value = '';
+                    urlField.value = '';
+                    [0, 1, 2].forEach(clearPortfolioSlot);
+                    const urlPreview = document.getElementById('portPreview');
+                    if (urlPreview) urlPreview.style.display = 'none';
+                    setPortfolioStatus(`Berhasil! Album “${eventName}” tersimpan dengan ${photoUrls.length} foto.`, 'success');
+                    setTimeout(hidePortfolioProgress, 2000);
+                } catch (error) {
+                    cancelActivePortfolioUploads();
+                    hidePortfolioProgress();
+                    if (portUploadCancelledByUser && error && error.code === 'storage/canceled') {
+                        setPortfolioStatus('Upload dibatalkan.', 'info');
+                    } else {
+                        console.error('Gagal menyimpan portofolio:', error);
+                        const code = error && error.code;
+                        let detail = (error && error.message) ? error.message : 'Periksa koneksi internet dan konfigurasi Firebase.';
+                        if (code === 'storage/unauthorized') {
+                            detail = 'Akses upload ditolak oleh Firebase Storage Rules. Periksa izin write untuk akun admin.';
+                        } else if (code === 'storage/retry-limit-exceeded') {
+                            detail = 'Batas waktu upload habis. Cek koneksi internet, status Firebase Storage, dan pengaturan CORS.';
+                        } else if (code === 'storage/bucket-not-found') {
+                            detail = 'Bucket Firebase Storage tidak ditemukan. Periksa storageBucket pada firebaseConfig.';
+                        }
+                        setPortfolioStatus(`Gagal menyimpan foto: ${detail}`, 'error');
+                    }
+                } finally {
+                    activePortUploadTasks = [];
+                    portUploadCancelledByUser = false;
+                    btnCancelPortUpload.style.display = 'none';
+                    button.disabled = false;
+                    button.innerHTML = originalButtonHtml;
+                }
+            });
+        })();
+    </script>
+    
 </body>
 </html>

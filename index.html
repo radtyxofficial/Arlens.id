@@ -452,6 +452,7 @@
 
         .price-card {
             position: relative;
+            min-width: 0;
             background:
                 radial-gradient(circle at 50% 0%, rgba(229, 172, 49, 0.11), transparent 58%),
                 linear-gradient(170deg, #1d2f36 0%, #142227 56%, #101b1f 100%);
@@ -468,7 +469,6 @@
             animation: cardReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        /* Garis kilau emas halus di sisi atas kartu */
         .price-card::before {
             content: '';
             position: absolute;
@@ -551,7 +551,6 @@
             transform: scale(1.02);
         }
 
-        /* Vignette gradasi lembut agar foto menyatu dengan body kartu */
         .card-media::after {
             content: '';
             position: absolute;
@@ -566,7 +565,6 @@
             opacity: 0.85;
         }
 
-        /* Sudut kamera viewfinder khas ARLENS.ID */
         .vf-corner {
             position: absolute;
             z-index: 3;
@@ -647,11 +645,13 @@
         .card-eyebrow {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             font-size: 0.68rem;
             font-weight: 800;
             letter-spacing: 0.14em;
             text-transform: uppercase;
+            text-align: center;
             color: var(--accent-gold);
             opacity: 0.9;
         }
@@ -660,6 +660,7 @@
             content: '';
             width: 12px;
             height: 1px;
+            flex-shrink: 0;
             background: linear-gradient(90deg, transparent, var(--accent-gold));
         }
         .card-eyebrow::after {
@@ -671,6 +672,7 @@
             line-height: 1.32;
             letter-spacing: -0.01em;
             text-align: center;
+            overflow-wrap: break-word;
             color: var(--text-cream);
             transition: color 0.25s ease;
         }
@@ -1513,25 +1515,239 @@
                 gap: 10px;
             }
         }
+
+        /* --- MOBILE COMPACT THUMBNAILS (PRICELIST & PORTOFOLIO) --- */
         @media (max-width: 640px) {
+            .container {
+                padding: 0 14px;
+            }
+            section {
+                padding: 44px 0;
+            }
+            .section-header {
+                margin-bottom: 22px;
+            }
+            .section-header h2 {
+                font-size: 1.45rem;
+            }
+            .section-header p {
+                font-size: 0.86rem;
+            }
+
+            .main-tabs {
+                gap: 8px;
+                margin-bottom: 16px;
+            }
+            .main-tab-btn {
+                padding: 9px 14px;
+                font-size: 0.82rem;
+                border-radius: 10px;
+            }
+            .sub-tabs {
+                gap: 7px;
+                margin-bottom: 18px;
+            }
+            .sub-tab-btn {
+                padding: 7px 12px;
+                font-size: 0.75rem;
+                gap: 6px;
+            }
+            .tab-count {
+                font-size: 0.65rem;
+                padding: 1px 6px;
+            }
+            .subdesc-card {
+                padding: 14px 16px;
+                margin-bottom: 20px;
+                border-radius: 12px;
+            }
+            .subdesc-title {
+                font-size: 0.86rem;
+                margin-bottom: 8px;
+            }
+            .subdesc-content {
+                font-size: 0.82rem;
+                line-height: 1.55;
+            }
+
+            /* Pricelist: 2 kolom ringkas agar thumbnail tidak terlalu besar */
             .cards-grid {
-                grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-                gap: 18px;
-            }
-            .event-block { padding: 16px; border-radius: 16px; }
-            .event-photos-grid.cols-1 {
-                grid-template-columns: minmax(0, 1fr);
-            }
-            .event-photos-grid.cols-2,
-            .event-photos-grid.cols-3,
-            .event-photos-grid.cols-4 {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 10px;
             }
-            .pkg-modal-info { padding: 18px 18px 20px; }
-            .pkg-modal-media { padding: 14px; }
-            .pkg-modal-media img { max-height: 40vh; }
-            .pkg-modal-actions { padding: 12px 16px; }
+            .price-card {
+                border-radius: 14px;
+            }
+            .card-media {
+                min-height: 0;
+                aspect-ratio: 1 / 1;
+            }
+            .card-media.fit-ambient img.photo-main {
+                padding: 6px;
+            }
+            .vf-corner {
+                width: 11px;
+                height: 11px;
+            }
+            .vf-corner.tl { top: 7px; left: 7px; border-width: 1.5px 0 0 1.5px; }
+            .vf-corner.tr { top: 7px; right: 7px; border-width: 1.5px 1.5px 0 0; }
+            .vf-corner.bl { bottom: 7px; left: 7px; border-width: 0 0 1.5px 1.5px; }
+            .vf-corner.br { bottom: 7px; right: 7px; border-width: 0 1.5px 1.5px 0; }
+            .card-selected-pill {
+                top: 7px;
+                right: 7px;
+                padding: 3px 7px;
+                font-size: 0.6rem;
+                gap: 3px;
+            }
+            .media-placeholder {
+                min-height: 0;
+                padding: 10px;
+                font-size: 0.68rem;
+                gap: 5px;
+            }
+            .media-placeholder i {
+                font-size: 1.35rem;
+            }
+            .card-body {
+                padding: 11px 9px 12px;
+                gap: 6px;
+            }
+            .card-eyebrow {
+                font-size: 0.56rem;
+                letter-spacing: 0.08em;
+                gap: 4px;
+            }
+            .card-eyebrow::before,
+            .card-eyebrow::after {
+                width: 7px;
+            }
+            .card-title {
+                font-size: 0.86rem;
+                line-height: 1.26;
+            }
+            .card-divider {
+                width: 42px;
+                margin: 1px 0 3px;
+            }
+            .card-divider::before {
+                width: 4px;
+                height: 4px;
+            }
+            .btn-detail {
+                padding: 7px 10px;
+                border-radius: 9px;
+                font-size: 0.72rem;
+                gap: 5px;
+            }
+            .btn-detail i {
+                font-size: 0.66rem;
+            }
+
+            /* Portofolio: thumbnail ringkas 3 kolom untuk >=3 foto, dibatasi untuk 1-2 foto */
+            .events-feed {
+                gap: 16px;
+            }
+            .event-block {
+                padding: 14px 12px;
+                border-radius: 14px;
+            }
+            .event-header {
+                padding-bottom: 10px;
+                margin-bottom: 12px;
+                gap: 8px;
+            }
+            .event-title-wrap {
+                gap: 9px;
+            }
+            .event-icon {
+                width: 34px;
+                height: 34px;
+                border-radius: 9px;
+                font-size: 0.85rem;
+            }
+            .event-title {
+                font-size: 0.96rem;
+            }
+            .event-date {
+                font-size: 0.72rem;
+            }
+            .event-count-badge {
+                font-size: 0.66rem;
+                padding: 4px 9px;
+                gap: 4px;
+            }
+            .event-photos-grid {
+                gap: 7px;
+            }
+            .event-photos-grid.cols-1 {
+                grid-template-columns: minmax(0, 180px);
+                justify-content: center;
+            }
+            .event-photos-grid.cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 145px));
+                justify-content: center;
+                gap: 8px;
+            }
+            .event-photos-grid.cols-3,
+            .event-photos-grid.cols-4 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 7px;
+            }
+            .event-photos-grid.ratio-portrait .event-photo-item {
+                aspect-ratio: 4 / 5;
+            }
+            .event-photo-item {
+                border-radius: 9px;
+                box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+            }
+            .event-photo-item.fit-ambient img.photo-main {
+                padding: 4px;
+            }
+            .event-photo-zoom {
+                right: 5px;
+                bottom: 5px;
+                width: 22px;
+                height: 22px;
+                font-size: 0.6rem;
+            }
+
+            /* Modal detail produk di mobile lebih ringkas */
+            .pkg-modal {
+                padding: 12px;
+            }
+            .pkg-modal-media {
+                min-height: 170px;
+                padding: 12px;
+            }
+            .pkg-modal-media img {
+                max-height: 36vh;
+            }
+            .pkg-modal-info {
+                padding: 16px 16px 18px;
+                gap: 10px;
+            }
+            .pkg-modal-title {
+                font-size: 1.18rem;
+            }
+            .pkg-modal-price {
+                font-size: 1.28rem;
+            }
+            .pkg-modal-desc {
+                font-size: 0.87rem;
+                line-height: 1.58;
+            }
+            .pkg-modal-actions {
+                padding: 12px 14px;
+            }
+        }
+        @media (max-width: 350px) {
+            .container { padding: 0 10px; }
+            .cards-grid { gap: 8px; }
+            .card-eyebrow::before,
+            .card-eyebrow::after { display: none; }
+            .event-photos-grid.cols-3,
+            .event-photos-grid.cols-4 { gap: 5px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .price-card { animation: none; }
@@ -2765,13 +2981,13 @@
             let boxRatio = 1;
             if (portrait > landscape && portrait >= square) {
                 gridEl.classList.add('ratio-portrait');
-                boxRatio = 0.75; // 3:4
+                boxRatio = window.matchMedia('(max-width: 640px)').matches ? 0.8 : 0.75;
             } else if (landscape > portrait && landscape >= square) {
                 gridEl.classList.add('ratio-landscape');
-                boxRatio = 4 / 3; // 4:3
+                boxRatio = 4 / 3;
             } else {
                 gridEl.classList.add('ratio-square');
-                boxRatio = 1; // 1:1
+                boxRatio = 1;
             }
 
             entries.forEach(entry => {

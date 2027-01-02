@@ -3583,473 +3583,686 @@
         }
     </script>
 
-    <!-- PATCH OTOMATIS: KOMPRESI & UPLOAD CEPAT PORTOFOLIO -->
+    <!-- PATCH OTOMATIS: PORTOFOLIO GOOGLE DRIVE (3 LINK FOTO / 1 FOLDER) -->
     <script type="module">
         import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
-        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
-        import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-storage.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
-        (function initFastPortfolioPatch() {
-            const oldBtn = document.getElementById('btnSimpanPort');
-            const kategoriEl = document.getElementById('portKategori');
-            const eventNameEl = document.getElementById('portEventName');
-            const urlField = document.getElementById('portPhotoUrl');
-            const statusEl = document.getElementById('statusPort');
-            const oldInputs = [1, 2, 3].map(n => document.getElementById(`portPhoto${n}`));
+        // OPSIONAL: Tempel URL Web App Google Apps Script di sini agar otomatis terisi di semua HP/laptop
+        const DEFAULT_DRIVE_SCRIPT_URL = "";
 
-            if (!oldBtn || !kategoriEl || !eventNameEl || !urlField || !statusEl || oldInputs.some(el => !el)) {
-                console.warn('Patch portofolio dilewati: elemen form tidak lengkap.');
+        (function initGDrivePortfolioPatch() {
+            const panel = document.getElementById('kelola-portofolio');
+            if (!panel) {
+                console.warn('Patch Drive dilewati: panel #kelola-portofolio tidak ditemukan.');
                 return;
             }
             if (!getApps().length) {
-                console.warn('Patch portofolio dilewati: versi Firebase SDK berbeda atau belum siap.');
+                console.warn('Patch Drive dilewati: Firebase belum siap atau versi SDK berbeda dari 10.4.0.');
                 return;
             }
 
             const app = getApp();
             const db = getFirestore(app);
-            const storage = getStorage(app);
-            storage.maxUploadRetryTime = 30000;
-            storage.maxOperationRetryTime = 30000;
+            const SCRIPT_STORAGE_KEY = 'arlens_gdrive_script_url';
 
-            // Suntikkan tampilan progress bar otomatis
-            if (!document.getElementById('portFastPatchStyle')) {
+            // Simpan opsi kategori yang sudah ada di file GitHub kamu agar tidak ada yang hilang
+            const oldKategori = document.getElementById('portKategori');
+            const categoryOptions = oldKategori && oldKategori.options.length
+                ? Array.from(oldKategori.options).map(o => ({ value: o.value, label: o.textContent.trim() }))
+                : [
+                    { value: 'photobooth', label: 'Photobooth' },
+                    { value: 'dokumentasi', label: 'Dokumentasi' },
+                    { value: 'undangan', label: 'Undangan Digital' }
+                ];
+
+            // Inject CSS khusus panel Google Drive
+            if (!document.getElementById('gdPortfolioStyle')) {
                 const style = document.createElement('style');
-                style.id = 'portFastPatchStyle';
+                style.id = 'gdPortfolioStyle';
                 style.textContent = `
-                    .port-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 6px; line-height: 1.35; }
-                    .port-meta.ok { color: #58d68d; }
-                    .port-progress-wrap {
-                        display: none; margin-top: 12px; padding: 12px 14px;
-                        background: rgba(0, 0, 0, 0.24); border: 1px solid var(--border-color); border-radius: 8px;
+                    .gd-notice {
+                        padding: 11px 14px; border-radius: 8px; margin-bottom: 16px;
+                        background: rgba(229, 172, 49, 0.12); border: 1px solid rgba(229, 172, 49, 0.35);
+                        color: var(--text-cream, #f5efe6); font-size: 0.84rem; line-height: 1.45;
                     }
-                    .port-progress-track {
-                        width: 100%; height: 10px; background: var(--bg-input);
-                        border-radius: 999px; overflow: hidden; margin-bottom: 8px;
+                    .gd-mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 16px; }
+                    .gd-tab-btn {
+                        padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.86rem;
+                        background: var(--bg-input, #2a3338); color: var(--text-cream, #f5efe6);
+                        border: 1px solid var(--border-color, rgba(255,255,255,0.14)); transition: 0.2s ease;
                     }
-                    .port-progress-bar {
-                        width: 0%; height: 100%;
-                        background: linear-gradient(90deg, var(--accent-copper), var(--accent-gold));
-                        transition: width 0.2s ease;
+                    .gd-tab-btn.active {
+                        background: var(--accent-gold, #e5ac31); color: #121d21; border-color: var(--accent-gold, #e5ac31);
                     }
-                    .port-progress-row {
-                        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-                        font-size: 0.82rem; color: var(--text-cream);
+                    .gd-slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+                    .gd-slot-card {
+                        background: rgba(0,0,0,0.2); border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+                        border-radius: 10px; padding: 12px;
                     }
+                    .gd-hint { font-size: 0.76rem; color: var(--text-muted, #9fb0b5); margin-top: 6px; line-height: 1.35; }
+                    .gd-hint.ok { color: #58d68d; }
+                    .gd-hint.err { color: #ec7063; }
+                    .gd-preview-img {
+                        display: none; width: 100%; height: 150px; object-fit: cover; border-radius: 8px;
+                        margin-top: 10px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+                    }
+                    .gd-folder-toolbar {
+                        display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0;
+                    }
+                    .gd-folder-grid {
+                        display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; margin-top: 10px;
+                    }
+                    .gd-folder-item {
+                        position: relative; border-radius: 8px; overflow: hidden; cursor: pointer;
+                        background: rgba(0,0,0,0.25); border: 2px solid transparent; padding: 6px;
+                    }
+                    .gd-folder-item.selected { border-color: var(--accent-gold, #e5ac31); }
+                    .gd-folder-item img {
+                        width: 100%; height: 105px; object-fit: cover; border-radius: 6px; display: block;
+                    }
+                    .gd-folder-item label {
+                        display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.74rem;
+                        color: var(--text-cream, #f5efe6); cursor: pointer; word-break: break-word;
+                    }
+                    .gd-divider {
+                        border: 0; border-top: 1px solid var(--border-color, rgba(255,255,255,0.12)); margin: 24px 0 18px;
+                    }
+                    .gd-album-list {
+                        display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px;
+                    }
+                    .gd-album-card {
+                        background: rgba(0,0,0,0.22); border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+                        border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+                    }
+                    .gd-album-cover { width: 100%; height: 140px; object-fit: cover; background: rgba(0,0,0,0.3); }
+                    .gd-album-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+                    .gd-album-title { font-weight: 700; color: var(--text-cream, #f5efe6); font-size: 0.92rem; }
+                    .gd-album-meta { font-size: 0.76rem; color: var(--text-muted, #9fb0b5); }
                 `;
                 document.head.appendChild(style);
             }
 
-            // Ganti elemen tombol & input agar memakai proses upload cepat (kode lama tidak perlu dihapus)
-            const button = oldBtn.cloneNode(true);
-            oldBtn.replaceWith(button);
-
-            const portfolioPhotoInputs = oldInputs.map((oldInput) => {
-                const freshInput = oldInput.cloneNode(true);
-                oldInput.replaceWith(freshInput);
-                return freshInput;
-            });
-
-            // Tambahkan tombol Batal Upload & kotak Progress Bar
-            const btnCancelPortUpload = document.createElement('button');
-            btnCancelPortUpload.type = 'button';
-            btnCancelPortUpload.className = 'btn btn-danger btn-sm';
-            btnCancelPortUpload.id = 'btnCancelPortUpload';
-            btnCancelPortUpload.style.display = 'none';
-            btnCancelPortUpload.style.marginLeft = '8px';
-            btnCancelPortUpload.style.marginTop = '6px';
-            btnCancelPortUpload.innerHTML = '<i class="fa-solid fa-stop"></i> Batal Upload';
-            button.insertAdjacentElement('afterend', btnCancelPortUpload);
-
-            const portProgressWrap = document.createElement('div');
-            portProgressWrap.className = 'port-progress-wrap';
-            portProgressWrap.id = 'portUploadProgressWrap';
-            portProgressWrap.innerHTML = `
-                <div class="port-progress-track">
-                    <div class="port-progress-bar" id="portUploadProgressBar"></div>
+            // Bangun ulang isi panel Kelola Portofolio
+            panel.innerHTML = `
+                <h2 class="page-title">Kelola Portofolio &amp; Galeri (Google Drive)</h2>
+                <div class="gd-notice">
+                    <strong>Wajib sebelum simpan:</strong> Ubah akses file atau folder di Google Drive menjadi
+                    <strong>“Siapa saja yang memiliki link” → “Pelihat”</strong> agar foto bisa dilihat customer.
+                    Gunakan format <strong>JPG, PNG, atau WebP</strong> (hindari HEIC).
                 </div>
-                <div class="port-progress-row">
-                    <span id="portUploadProgressText">Menyiapkan foto...</span>
-                    <strong id="portUploadProgressPct" style="color:var(--accent-gold);">0%</strong>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="gdKategori">Pilih Kategori Galeri</label>
+                        <select class="form-control" id="gdKategori"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gdEventName">Nama Album / Event</label>
+                        <input type="text" class="form-control" id="gdEventName" placeholder="Contoh: Wedding Rina &amp; Dimas">
+                    </div>
                 </div>
+
+                <div class="gd-mode-tabs">
+                    <button type="button" class="gd-tab-btn active" id="gdTabLinks"><i class="fa-solid fa-link"></i> 3 Link Foto Google Drive</button>
+                    <button type="button" class="gd-tab-btn" id="gdTabFolder"><i class="fa-solid fa-folder-open"></i> 1 Link Folder Google Drive</button>
+                </div>
+
+                <!-- MODE 1: 3 LINK FOTO -->
+                <div id="gdModeLinks">
+                    <p class="gd-hint" style="margin-bottom:12px;">Tempel 1–3 link foto dari Google Drive (klik kanan foto → Bagikan → Salin link). Preview akan muncul otomatis.</p>
+                    <div class="gd-slot-grid">
+                        ${[1, 2, 3].map(n => `
+                            <div class="gd-slot-card">
+                                <label for="gdLink${n}">Link Foto Google Drive ${n}</label>
+                                <input type="url" class="form-control" id="gdLink${n}" placeholder="https://drive.google.com/file/d/..." style="margin-top:6px;">
+                                <div class="gd-hint" id="gdLinkHint${n}"></div>
+                                <img id="gdLinkPrev${n}" class="gd-preview-img" alt="Preview foto ${n}" referrerpolicy="no-referrer">
+                                <button type="button" class="btn btn-danger btn-sm" id="gdLinkClear${n}" style="display:none;margin-top:8px;"><i class="fa-solid fa-trash"></i> Hapus</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- MODE 2: 1 LINK FOLDER -->
+                <div id="gdModeFolder" style="display:none;">
+                    <div class="form-group">
+                        <label for="gdFolderUrl">Link Folder Google Drive</label>
+                        <input type="url" class="form-control" id="gdFolderUrl" placeholder="https://drive.google.com/drive/folders/...">
+                        <div class="gd-hint" id="gdFolderHint"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="gdScriptUrl">URL Web App Google Apps Script (pasang 1× saja)</label>
+                        <input type="url" class="form-control" id="gdScriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
+                        <div class="gd-hint">Wajib diisi agar website bisa membaca daftar foto di dalam folder Drive. Otomatis tersimpan di browser ini.</div>
+                    </div>
+                    <div class="gd-folder-toolbar">
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnReadFolder" style="padding:9px 14px;border-radius:8px;cursor:pointer;">
+                            <i class="fa-solid fa-rotate"></i> Baca Isi Folder
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPick3" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Pilih 3 Pertama</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPickAll" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Pilih Semua</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPickNone" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Kosongkan</button>
+                    </div>
+                    <div class="gd-hint" id="gdFolderSummary"></div>
+                    <div class="gd-folder-grid" id="gdFolderGrid"></div>
+                </div>
+
+                <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="gdBtnSave"><i class="fa-solid fa-floppy-disk"></i> Simpan Album Portofolio</button>
+                </div>
+                <p id="statusPort" class="status-msg" role="status" aria-live="polite"></p>
+
+                <hr class="gd-divider">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <h3 style="margin:0;color:var(--text-cream,#f5efe6);font-size:1.05rem;">Daftar Album Tersimpan</h3>
+                    <button type="button" class="btn btn-secondary btn-sm" id="gdBtnRefreshList" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang
+                    </button>
+                </div>
+                <div class="gd-hint" id="gdListStatus"></div>
+                <div class="gd-album-list" id="gdAlbumList"></div>
             `;
-            btnCancelPortUpload.insertAdjacentElement('afterend', portProgressWrap);
 
-            const portProgressBar = portProgressWrap.querySelector('#portUploadProgressBar');
-            const portProgressText = portProgressWrap.querySelector('#portUploadProgressText');
-            const portProgressPct = portProgressWrap.querySelector('#portUploadProgressPct');
-
-            // Tambahkan info ukuran foto & tombol Hapus di tiap slot
-            const slotMetas = [];
-            const slotClears = [];
-            portfolioPhotoInputs.forEach((input, index) => {
-                const meta = document.createElement('div');
-                meta.className = 'port-meta';
-                meta.id = `portMeta${index + 1}`;
-                input.insertAdjacentElement('afterend', meta);
-                slotMetas.push(meta);
-
-                const clearBtn = document.createElement('button');
-                clearBtn.type = 'button';
-                clearBtn.className = 'btn btn-danger btn-sm';
-                clearBtn.style.display = 'none';
-                clearBtn.style.marginTop = '6px';
-                clearBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Hapus';
-                (document.getElementById(`portPreview${index + 1}`) || meta).insertAdjacentElement('afterend', clearBtn);
-                slotClears.push(clearBtn);
+            // Isi opsi kategori
+            const kategoriEl = document.getElementById('gdKategori');
+            categoryOptions.forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt.value;
+                o.textContent = opt.label;
+                kategoriEl.appendChild(o);
             });
 
-            let activePortUploadTasks = [];
-            let portUploadCancelledByUser = false;
+            const eventNameEl = document.getElementById('gdEventName');
+            const tabLinks = document.getElementById('gdTabLinks');
+            const tabFolder = document.getElementById('gdTabFolder');
+            const modeLinksEl = document.getElementById('gdModeLinks');
+            const modeFolderEl = document.getElementById('gdModeFolder');
+            const folderUrlEl = document.getElementById('gdFolderUrl');
+            const folderHintEl = document.getElementById('gdFolderHint');
+            const scriptUrlEl = document.getElementById('gdScriptUrl');
+            const btnReadFolder = document.getElementById('gdBtnReadFolder');
+            const btnPick3 = document.getElementById('gdBtnPick3');
+            const btnPickAll = document.getElementById('gdBtnPickAll');
+            const btnPickNone = document.getElementById('gdBtnPickNone');
+            const folderSummaryEl = document.getElementById('gdFolderSummary');
+            const folderGridEl = document.getElementById('gdFolderGrid');
+            const btnSave = document.getElementById('gdBtnSave');
+            const statusEl = document.getElementById('statusPort');
+            const btnRefreshList = document.getElementById('gdBtnRefreshList');
+            const listStatusEl = document.getElementById('gdListStatus');
+            const albumListEl = document.getElementById('gdAlbumList');
 
-            function canPortUseWebP() {
-                try {
-                    const c = document.createElement('canvas');
-                    return c.toDataURL('image/webp').startsWith('data:image/webp');
-                } catch (_) { return false; }
+            let activeMode = 'links';
+            let folderFiles = []; // [{ id, name, url, selected }]
+
+            // Muat URL Apps Script yang tersimpan
+            try {
+                const savedScript = localStorage.getItem(SCRIPT_STORAGE_KEY) || '';
+                scriptUrlEl.value = savedScript || DEFAULT_DRIVE_SCRIPT_URL;
+            } catch (_) {
+                scriptUrlEl.value = DEFAULT_DRIVE_SCRIPT_URL;
             }
 
-            function formatFileSize(bytes) {
-                if (!bytes) return '0 B';
-                if (bytes < 1024) return `${bytes} B`;
-                if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-            }
-
-            function getSafeExtension(file) {
-                const m = String(file.name || '').match(/\.([a-zA-Z0-9]+)$/);
-                if (m) return m[1].toLowerCase();
-                if (file.type === 'image/png') return 'png';
-                if (file.type === 'image/webp') return 'webp';
-                return 'jpg';
-            }
-
-            function clearPortfolioSlot(index) {
-                const input = portfolioPhotoInputs[index];
-                const preview = document.getElementById(`portPreview${index + 1}`);
-                const meta = slotMetas[index];
-                const clearBtn = slotClears[index];
-                input.value = '';
-                if (preview) {
-                    if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
-                    delete preview.dataset.objectUrl;
-                    preview.removeAttribute('src');
-                    preview.style.display = 'none';
+            // Helper konversi Google Drive ID & URL
+            function extractDriveFileId(raw) {
+                const s = String(raw || '').trim();
+                if (!s || /\/folders\//i.test(s)) return '';
+                const patterns = [
+                    /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+                    /\/d\/([a-zA-Z0-9_-]{10,})/,
+                    /[?&]id=([a-zA-Z0-9_-]{10,})/,
+                    /^([a-zA-Z0-9_-]{20,})$/
+                ];
+                for (const re of patterns) {
+                    const m = s.match(re);
+                    if (m && m[1]) return m[1];
                 }
-                if (meta) { meta.textContent = ''; meta.className = 'port-meta'; }
-                if (clearBtn) clearBtn.style.display = 'none';
+                return '';
             }
 
-            function setPortfolioStatus(message, type = 'info') {
+            function extractDriveFolderId(raw) {
+                const s = String(raw || '').trim();
+                if (!s || /\/file\/d\//i.test(s)) return '';
+                const patterns = [
+                    /\/folders\/([a-zA-Z0-9_-]{10,})/,
+                    /[?&]id=([a-zA-Z0-9_-]{10,})/,
+                    /^([a-zA-Z0-9_-]{20,})$/
+                ];
+                for (const re of patterns) {
+                    const m = s.match(re);
+                    if (m && m[1]) return m[1];
+                }
+                return '';
+            }
+
+            function toDriveImageUrl(fileId, width = 1600) {
+                return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${width}`;
+            }
+
+            function toDriveFallbackUrl(fileId, width = 1200) {
+                return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${width}`;
+            }
+
+            function attachDriveFallback(img, fileId, onFail) {
+                img.dataset.step = '0';
+                img.onerror = () => {
+                    const step = Number(img.dataset.step || '0');
+                    if (step === 0 && fileId) {
+                        img.dataset.step = '1';
+                        img.src = toDriveFallbackUrl(fileId, 1200);
+                    } else {
+                        img.onerror = null;
+                        if (onFail) onFail();
+                    }
+                };
+            }
+
+            function setStatus(message, type = 'info') {
                 statusEl.textContent = message;
-                statusEl.style.color = type === 'error' ? '#ec7063' : (type === 'success' ? '#58d68d' : 'var(--accent-gold)');
+                statusEl.style.color = type === 'error' ? '#ec7063' : (type === 'success' ? '#58d68d' : 'var(--accent-gold, #e5ac31)');
             }
 
-            function setPortfolioProgress(pct, text) {
-                const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-                portProgressWrap.style.display = 'block';
-                portProgressBar.style.width = `${clamped}%`;
-                portProgressPct.textContent = `${clamped}%`;
-                if (text) portProgressText.textContent = text;
+            function setMode(mode) {
+                activeMode = mode;
+                tabLinks.classList.toggle('active', mode === 'links');
+                tabFolder.classList.toggle('active', mode === 'folder');
+                modeLinksEl.style.display = mode === 'links' ? 'block' : 'none';
+                modeFolderEl.style.display = mode === 'folder' ? 'block' : 'none';
+                setStatus('');
             }
 
-            function hidePortfolioProgress() {
-                portProgressWrap.style.display = 'none';
-                portProgressBar.style.width = '0%';
-                portProgressPct.textContent = '0%';
-                portProgressText.textContent = '';
-            }
+            tabLinks.addEventListener('click', () => setMode('links'));
+            tabFolder.addEventListener('click', () => setMode('folder'));
 
-            function cancelActivePortfolioUploads() {
-                activePortUploadTasks.forEach(task => {
-                    try { task.cancel(); } catch (_) {}
+            // Live preview untuk 3 slot link foto
+            const linkSlots = [1, 2, 3].map(n => ({
+                input: document.getElementById(`gdLink${n}`),
+                hint: document.getElementById(`gdLinkHint${n}`),
+                prev: document.getElementById(`gdLinkPrev${n}`),
+                clear: document.getElementById(`gdLinkClear${n}`)
+            }));
+
+            function updateLinkSlot(slot) {
+                const val = slot.input.value.trim();
+                slot.prev.onerror = null;
+                if (!val) {
+                    slot.hint.textContent = '';
+                    slot.hint.className = 'gd-hint';
+                    slot.prev.style.display = 'none';
+                    slot.prev.removeAttribute('src');
+                    slot.clear.style.display = 'none';
+                    return;
+                }
+                slot.clear.style.display = 'inline-flex';
+                if (/\/folders\//i.test(val)) {
+                    slot.hint.textContent = 'Ini link folder. Pindah ke tab “1 Link Folder Google Drive”.';
+                    slot.hint.className = 'gd-hint err';
+                    slot.prev.style.display = 'none';
+                    return;
+                }
+                const fileId = extractDriveFileId(val);
+                if (!fileId) {
+                    slot.hint.textContent = 'Link Google Drive belum valid. Pastikan link dari tombol Bagikan / Salin link.';
+                    slot.hint.className = 'gd-hint err';
+                    slot.prev.style.display = 'none';
+                    return;
+                }
+                slot.hint.textContent = 'Link valid — memuat preview...';
+                slot.hint.className = 'gd-hint ok';
+                slot.prev.style.display = 'block';
+                slot.prev.onload = () => {
+                    slot.hint.textContent = 'Foto siap ditampilkan untuk customer.';
+                    slot.hint.className = 'gd-hint ok';
+                };
+                attachDriveFallback(slot.prev, fileId, () => {
+                    slot.hint.textContent = 'Preview gagal dimuat. Pastikan akses Drive: Siapa saja yang memiliki link → Pelihat.';
+                    slot.hint.className = 'gd-hint err';
                 });
+                slot.prev.src = toDriveImageUrl(fileId, 800);
             }
 
-            portfolioPhotoInputs.forEach((input, index) => {
-                slotClears[index].addEventListener('click', () => {
-                    clearPortfolioSlot(index);
-                    setPortfolioStatus('');
-                });
-
-                input.addEventListener('change', () => {
-                    const preview = document.getElementById(`portPreview${index + 1}`);
-                    if (preview && preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
-
-                    const file = input.files && input.files[0];
-                    if (!file) { clearPortfolioSlot(index); return; }
-                    if (!file.type.startsWith('image/')) {
-                        clearPortfolioSlot(index);
-                        setPortfolioStatus('File harus berupa gambar.', 'error');
-                        return;
-                    }
-                    if (file.size > 12 * 1024 * 1024) {
-                        clearPortfolioSlot(index);
-                        setPortfolioStatus('Ukuran setiap foto maksimal 12 MB.', 'error');
-                        return;
-                    }
-
-                    if (preview) {
-                        const objectUrl = URL.createObjectURL(file);
-                        preview.src = objectUrl;
-                        preview.dataset.objectUrl = objectUrl;
-                        preview.style.display = 'block';
-                    }
-                    slotClears[index].style.display = 'inline-flex';
-                    slotMetas[index].className = 'port-meta';
-                    slotMetas[index].textContent = `Ukuran asli: ${formatFileSize(file.size)} — otomatis dikompres saat disimpan.`;
-                    setPortfolioStatus('');
+            linkSlots.forEach(slot => {
+                slot.input.addEventListener('input', () => updateLinkSlot(slot));
+                slot.input.addEventListener('paste', () => setTimeout(() => updateLinkSlot(slot), 0));
+                slot.clear.addEventListener('click', () => {
+                    slot.input.value = '';
+                    updateLinkSlot(slot);
                 });
             });
 
-            function compressPortfolioImage(file, maxDim = 1600, quality = 0.82) {
-                return new Promise((resolve, reject) => {
-                    if (!file || !file.type.startsWith('image/')) {
-                        reject(new Error('File yang dipilih bukan gambar.'));
-                        return;
-                    }
-                    const objectUrl = URL.createObjectURL(file);
-                    const img = new Image();
-                    img.onerror = () => {
-                        URL.revokeObjectURL(objectUrl);
-                        reject(new Error(`Gagal memproses "${file.name}". Gunakan format JPG, PNG, atau WebP.`));
-                    };
-                    img.onload = () => {
-                        URL.revokeObjectURL(objectUrl);
-                        const largestSide = Math.max(img.width, img.height);
-                        if (file.size <= 350 * 1024 && largestSide <= maxDim) {
-                            resolve({ blob: file, ext: getSafeExtension(file), width: img.width, height: img.height });
-                            return;
-                        }
-                        const scale = Math.min(1, maxDim / largestSide);
-                        const width = Math.max(1, Math.round(img.width * scale));
-                        const height = Math.max(1, Math.round(img.height * scale));
-                        const canvas = document.createElement('canvas');
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
+            // Validasi ringan input folder URL
+            folderUrlEl.addEventListener('input', () => {
+                const val = folderUrlEl.value.trim();
+                if (!val) { folderHintEl.textContent = ''; folderHintEl.className = 'gd-hint'; return; }
+                if (/\/file\/d\//i.test(val)) {
+                    folderHintEl.textContent = 'Ini link file satuan, bukan folder. Pindah ke tab “3 Link Foto Google Drive”.';
+                    folderHintEl.className = 'gd-hint err';
+                    return;
+                }
+                const folderId = extractDriveFolderId(val);
+                if (!folderId) {
+                    folderHintEl.textContent = 'Link folder Google Drive belum valid.';
+                    folderHintEl.className = 'gd-hint err';
+                } else {
+                    folderHintEl.textContent = `Folder ID terdeteksi: ${folderId}`;
+                    folderHintEl.className = 'gd-hint ok';
+                }
+            });
 
-                        const targetMime = (file.type === 'image/png' && canPortUseWebP()) ? 'image/webp' : 'image/jpeg';
-                        if (targetMime === 'image/jpeg') {
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, 0, width, height);
-                        }
-                        ctx.drawImage(img, 0, 0, width, height);
-
-                        canvas.toBlob((blob) => {
-                            if (!blob) {
-                                reject(new Error(`Gagal mengompres "${file.name}".`));
-                                return;
-                            }
-                            if (blob.size >= file.size) {
-                                resolve({ blob: file, ext: getSafeExtension(file), width: img.width, height: img.height });
-                                return;
-                            }
-                            const ext = blob.type === 'image/webp' ? 'webp' : (blob.type === 'image/png' ? 'png' : 'jpg');
-                            resolve({ blob, ext, width, height });
-                        }, targetMime, quality);
-                    };
-                    img.src = objectUrl;
-                });
+            function updateFolderSummary() {
+                const selectedCount = folderFiles.filter(f => f.selected).length;
+                if (!folderFiles.length) {
+                    folderSummaryEl.textContent = '';
+                    return;
+                }
+                folderSummaryEl.className = selectedCount > 0 ? 'gd-hint ok' : 'gd-hint err';
+                folderSummaryEl.textContent = `${selectedCount} dari ${folderFiles.length} foto dipilih untuk disimpan.`;
             }
 
-            function uploadPortfolioFile(blob, path, onProgress) {
-                return new Promise((resolve, reject) => {
-                    const imageRef = storageRef(storage, path);
-                    const task = uploadBytesResumable(imageRef, blob, {
-                        contentType: blob.type || 'image/jpeg',
-                        cacheControl: 'public, max-age=31536000'
+            function renderFolderGrid() {
+                folderGridEl.innerHTML = '';
+                const hasFiles = folderFiles.length > 0;
+                btnPick3.style.display = hasFiles ? 'inline-flex' : 'none';
+                btnPickAll.style.display = hasFiles ? 'inline-flex' : 'none';
+                btnPickNone.style.display = hasFiles ? 'inline-flex' : 'none';
+
+                folderFiles.forEach((file, idx) => {
+                    const card = document.createElement('div');
+                    card.className = `gd-folder-item${file.selected ? ' selected' : ''}`;
+
+                    const img = document.createElement('img');
+                    img.referrerPolicy = 'no-referrer';
+                    img.alt = file.name || `Foto ${idx + 1}`;
+                    attachDriveFallback(img, file.id);
+                    img.src = toDriveImageUrl(file.id, 600);
+
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = file.selected;
+
+                    const span = document.createElement('span');
+                    span.textContent = file.name || `Foto ${idx + 1}`;
+
+                    const toggle = (checked) => {
+                        file.selected = checked;
+                        checkbox.checked = checked;
+                        card.classList.toggle('selected', checked);
+                        updateFolderSummary();
+                    };
+
+                    checkbox.addEventListener('change', (e) => {
+                        e.stopPropagation();
+                        toggle(checkbox.checked);
+                    });
+                    card.addEventListener('click', (e) => {
+                        if (e.target === checkbox) return;
+                        toggle(!file.selected);
                     });
 
-                    activePortUploadTasks.push(task);
-                    let settled = false;
-                    let lastBytes = -1;
-                    let stallTimer = null;
-
-                    const clearStallTimer = () => {
-                        if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
-                    };
-                    const resetStallTimer = () => {
-                        clearStallTimer();
-                        stallTimer = setTimeout(() => {
-                            if (settled) return;
-                            settled = true;
-                            task.cancel();
-                            const err = new Error('Tidak ada progres upload selama 25 detik. Periksa koneksi internet, status aktif Firebase Storage, nama storageBucket, CORS, atau Storage Rules.');
-                            err.code = 'app/upload-stalled';
-                            reject(err);
-                        }, 25000);
-                    };
-
-                    resetStallTimer();
-
-                    task.on('state_changed',
-                        (snapshot) => {
-                            if (snapshot.bytesTransferred > lastBytes) {
-                                lastBytes = snapshot.bytesTransferred;
-                                resetStallTimer();
-                            }
-                            onProgress(snapshot.bytesTransferred, snapshot.totalBytes || blob.size);
-                        },
-                        (error) => {
-                            clearStallTimer();
-                            if (settled) return;
-                            settled = true;
-                            reject(error);
-                        },
-                        async () => {
-                            clearStallTimer();
-                            if (settled) return;
-                            try {
-                                const url = await getDownloadURL(task.snapshot.ref);
-                                settled = true;
-                                resolve(url);
-                            } catch (err) {
-                                settled = true;
-                                reject(err);
-                            }
-                        }
-                    );
+                    label.appendChild(checkbox);
+                    label.appendChild(span);
+                    card.appendChild(img);
+                    card.appendChild(label);
+                    folderGridEl.appendChild(card);
                 });
+                updateFolderSummary();
             }
 
-            btnCancelPortUpload.addEventListener('click', () => {
-                portUploadCancelledByUser = true;
-                cancelActivePortfolioUploads();
+            btnPick3.addEventListener('click', () => {
+                folderFiles.forEach((f, i) => { f.selected = i < 3; });
+                renderFolderGrid();
+            });
+            btnPickAll.addEventListener('click', () => {
+                folderFiles.forEach(f => { f.selected = true; });
+                renderFolderGrid();
+            });
+            btnPickNone.addEventListener('click', () => {
+                folderFiles.forEach(f => { f.selected = false; });
+                renderFolderGrid();
             });
 
-            button.addEventListener('click', async () => {
+            btnReadFolder.addEventListener('click', async () => {
+                const folderId = extractDriveFolderId(folderUrlEl.value);
+                const scriptUrl = scriptUrlEl.value.trim();
+
+                if (!folderId) {
+                    setStatus('Masukkan link folder Google Drive yang valid terlebih dahulu.', 'error');
+                    return;
+                }
+                if (!scriptUrl || !/^https:\/\/script\.google\.com\//i.test(scriptUrl)) {
+                    setStatus('Isi URL Web App Google Apps Script (berawalan https://script.google.com/...). Lihat Langkah 2 di tutorial.', 'error');
+                    scriptUrlEl.focus();
+                    return;
+                }
+
+                try { localStorage.setItem(SCRIPT_STORAGE_KEY, scriptUrl); } catch (_) {}
+
+                const origHtml = btnReadFolder.innerHTML;
+                btnReadFolder.disabled = true;
+                btnReadFolder.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Membaca...';
+                folderFiles = [];
+                renderFolderGrid();
+                setStatus('Membaca daftar foto di folder Google Drive...', 'info');
+
+                try {
+                    const sep = scriptUrl.includes('?') ? '&' : '?';
+                    const resp = await fetch(`${scriptUrl}${sep}folderId=${encodeURIComponent(folderId)}`);
+                    const text = await resp.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (_) {
+                        throw new Error('Respons bukan JSON. Pastikan Google Apps Script di-deploy sebagai Web App dengan akses “Siapa saja (Anyone)”.');
+                    }
+                    if (!data.ok) {
+                        throw new Error(data.error || 'Gagal membaca folder.');
+                    }
+                    const items = Array.isArray(data.files) ? data.files : [];
+                    if (!items.length) {
+                        setStatus(`Folder “${data.folderName || ''}” tidak berisi file gambar.`, 'error');
+                        return;
+                    }
+                    folderFiles = items.map((item, idx) => ({
+                        id: item.id,
+                        name: item.name || `Foto ${idx + 1}`,
+                        url: toDriveImageUrl(item.id, 1600),
+                        selected: idx < 3 // default centang 3 foto pertama; bisa klik Pilih Semua
+                    }));
+                    renderFolderGrid();
+                    setStatus(`Berhasil membaca ${folderFiles.length} foto dari folder “${data.folderName || 'Google Drive'}”. Pilih foto yang ingin ditampilkan lalu klik Simpan.`, 'success');
+                } catch (err) {
+                    console.error('Gagal membaca folder Drive:', err);
+                    setStatus(`Gagal membaca folder: ${err.message || err}`, 'error');
+                } finally {
+                    btnReadFolder.disabled = false;
+                    btnReadFolder.innerHTML = origHtml;
+                }
+            });
+
+            // Simpan album ke Firestore (format sama persis agar index.html langsung tampil)
+            btnSave.addEventListener('click', async () => {
                 const kategori = kategoriEl.value;
                 const eventName = eventNameEl.value.trim();
-                const urlPhoto = (urlField.value || '').trim();
-
-                const selectedEntries = portfolioPhotoInputs
-                    .map((input, idx) => ({ file: input.files && input.files[0], slotIndex: idx }))
-                    .filter(item => Boolean(item.file));
 
                 if (!eventName) {
-                    setPortfolioStatus('Isi Nama Album / Event terlebih dahulu.', 'error');
+                    setStatus('Isi Nama Album / Event terlebih dahulu.', 'error');
                     eventNameEl.focus();
                     return;
                 }
-                if (urlPhoto && !/^https?:\/\//i.test(urlPhoto)) {
-                    setPortfolioStatus('URL foto harus diawali http:// atau https://.', 'error');
-                    return;
-                }
-                const totalCount = selectedEntries.length + (urlPhoto ? 1 : 0);
-                if (totalCount === 0) {
-                    setPortfolioStatus('Pilih minimal 1 foto dari galeri atau masukkan URL foto.', 'error');
-                    return;
-                }
-                if (totalCount > 3) {
-                    setPortfolioStatus('Maksimal 3 foto per event (gabungan upload file + URL).', 'error');
-                    return;
+
+                let selectedItems = [];
+                let driveFolderId = '';
+
+                if (activeMode === 'links') {
+                    for (let i = 0; i < linkSlots.length; i++) {
+                        const raw = linkSlots[i].input.value.trim();
+                        if (!raw) continue;
+                        const fileId = extractDriveFileId(raw);
+                        if (!fileId) {
+                            setStatus(`Link Foto ${i + 1} tidak valid. Gunakan link file Google Drive satuan.`, 'error');
+                            linkSlots[i].input.focus();
+                            return;
+                        }
+                        selectedItems.push({ id: fileId, url: toDriveImageUrl(fileId, 1600) });
+                    }
+                    if (!selectedItems.length) {
+                        setStatus('Masukkan minimal 1 link foto Google Drive.', 'error');
+                        return;
+                    }
+                } else {
+                    driveFolderId = extractDriveFolderId(folderUrlEl.value);
+                    if (!driveFolderId) {
+                        setStatus('Masukkan link folder Google Drive yang valid.', 'error');
+                        return;
+                    }
+                    selectedItems = folderFiles.filter(f => f.selected).map(f => ({ id: f.id, url: f.url }));
+                    if (!selectedItems.length) {
+                        setStatus('Klik “Baca Isi Folder” dan centang minimal 1 foto terlebih dahulu.', 'error');
+                        return;
+                    }
                 }
 
-                button.disabled = true;
-                const originalButtonHtml = button.innerHTML;
-                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
-                btnCancelPortUpload.style.display = 'inline-flex';
-                portUploadCancelledByUser = false;
-                activePortUploadTasks = [];
+                const origHtml = btnSave.innerHTML;
+                btnSave.disabled = true;
+                btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
 
                 try {
                     const createdAt = new Date().toISOString();
                     const albumId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                    const photoUrls = selectedItems.map(item => item.url);
 
-                    const prepared = [];
-                    for (let i = 0; i < selectedEntries.length; i++) {
-                        if (portUploadCancelledByUser) {
-                            const cancelErr = new Error('Upload dibatalkan.');
-                            cancelErr.code = 'storage/canceled';
-                            throw cancelErr;
-                        }
-                        const { file, slotIndex } = selectedEntries[i];
-                        setPortfolioProgress(5 + (i / Math.max(1, selectedEntries.length)) * 10, `Mengompres foto ${i + 1} dari ${selectedEntries.length}...`);
-                        const compressed = await compressPortfolioImage(file, 1600, 0.82);
-                        slotMetas[slotIndex].className = 'port-meta ok';
-                        slotMetas[slotIndex].textContent = `${formatFileSize(file.size)} → ${formatFileSize(compressed.blob.size)} (${compressed.width}×${compressed.height} px)`;
-                        const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'foto';
-                        prepared.push({
-                            blob: compressed.blob,
-                            path: `portfolio/${albumId}/sample-${i + 1}_${baseName}.${compressed.ext}`
-                        });
-                    }
-
-                    if (portUploadCancelledByUser) {
-                        const cancelErr = new Error('Upload dibatalkan.');
-                        cancelErr.code = 'storage/canceled';
-                        throw cancelErr;
-                    }
-
-                    let uploadedUrls = [];
-                    if (prepared.length > 0) {
-                        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah...';
-                        const totalBytes = prepared.reduce((sum, item) => sum + item.blob.size, 0);
-                        const transferredPerFile = new Array(prepared.length).fill(0);
-
-                        uploadedUrls = await Promise.all(
-                            prepared.map((item, idx) =>
-                                uploadPortfolioFile(item.blob, item.path, (transferred) => {
-                                    transferredPerFile[idx] = transferred;
-                                    const sumTransferred = transferredPerFile.reduce((a, b) => a + b, 0);
-                                    const uploadPct = totalBytes > 0 ? (sumTransferred / totalBytes) * 75 : 75;
-                                    setPortfolioProgress(
-                                        15 + uploadPct,
-                                        `Mengunggah ${prepared.length} foto (${formatFileSize(sumTransferred)} / ${formatFileSize(totalBytes)})...`
-                                    );
-                                })
-                            )
-                        );
-                    }
-
-                    const photoUrls = [...uploadedUrls];
-                    if (urlPhoto) photoUrls.push(urlPhoto);
-
-                    setPortfolioProgress(92, 'Menyimpan data album ke database...');
                     await Promise.all(
-                        photoUrls.map((photoUrl, i) =>
+                        selectedItems.map((item, idx) =>
                             addDoc(collection(db, 'portfolio'), {
-                                kategori, eventName, photoUrl, photoUrls, sampleIndex: i + 1,
-                                albumId, createdAt
+                                kategori,
+                                eventName,
+                                photoUrl: item.url,
+                                photoUrls,
+                                sampleIndex: idx + 1,
+                                albumId,
+                                createdAt,
+                                source: 'gdrive',
+                                driveFileId: item.id,
+                                driveFolderId
                             })
                         )
                     );
 
-                    setPortfolioProgress(100, 'Selesai!');
                     eventNameEl.value = '';
-                    urlField.value = '';
-                    [0, 1, 2].forEach(clearPortfolioSlot);
-                    const urlPreview = document.getElementById('portPreview');
-                    if (urlPreview) urlPreview.style.display = 'none';
-                    setPortfolioStatus(`Berhasil! Album “${eventName}” tersimpan dengan ${photoUrls.length} foto.`, 'success');
-                    setTimeout(hidePortfolioProgress, 2000);
-                } catch (error) {
-                    cancelActivePortfolioUploads();
-                    hidePortfolioProgress();
-                    if (portUploadCancelledByUser && error && error.code === 'storage/canceled') {
-                        setPortfolioStatus('Upload dibatalkan.', 'info');
+                    if (activeMode === 'links') {
+                        linkSlots.forEach(s => { s.input.value = ''; updateLinkSlot(s); });
                     } else {
-                        console.error('Gagal menyimpan portofolio:', error);
-                        const code = error && error.code;
-                        let detail = (error && error.message) ? error.message : 'Periksa koneksi internet dan konfigurasi Firebase.';
-                        if (code === 'storage/unauthorized') {
-                            detail = 'Akses upload ditolak oleh Firebase Storage Rules. Periksa izin write untuk akun admin.';
-                        } else if (code === 'storage/retry-limit-exceeded') {
-                            detail = 'Batas waktu upload habis. Cek koneksi internet, status Firebase Storage, dan pengaturan CORS.';
-                        } else if (code === 'storage/bucket-not-found') {
-                            detail = 'Bucket Firebase Storage tidak ditemukan. Periksa storageBucket pada firebaseConfig.';
-                        }
-                        setPortfolioStatus(`Gagal menyimpan foto: ${detail}`, 'error');
+                        folderUrlEl.value = '';
+                        folderHintEl.textContent = '';
+                        folderFiles = [];
+                        renderFolderGrid();
                     }
+
+                    setStatus(`Berhasil! Album “${eventName}” tersimpan dengan ${selectedItems.length} foto Google Drive.`, 'success');
+                    await loadAlbumList();
+                } catch (err) {
+                    console.error('Gagal simpan portofolio Drive:', err);
+                    setStatus(`Gagal menyimpan album: ${err.message || 'Periksa izin Firestore dan login admin.'}`, 'error');
                 } finally {
-                    activePortUploadTasks = [];
-                    portUploadCancelledByUser = false;
-                    btnCancelPortUpload.style.display = 'none';
-                    button.disabled = false;
-                    button.innerHTML = originalButtonHtml;
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = origHtml;
                 }
             });
+
+            // Daftar & Hapus Album dari Firestore
+            async function loadAlbumList() {
+                listStatusEl.textContent = 'Memuat daftar album...';
+                listStatusEl.className = 'gd-hint';
+                albumListEl.innerHTML = '';
+
+                try {
+                    const snap = await getDocs(collection(db, 'portfolio'));
+                    const groups = new Map();
+
+                    snap.forEach(docSnap => {
+                        const data = docSnap.data() || {};
+                        const key = data.albumId || `${data.eventName || 'album'}_${docSnap.id}`;
+                        if (!groups.has(key)) {
+                            groups.set(key, {
+                                key,
+                                eventName: data.eventName || '(Tanpa Nama)',
+                                kategori: data.kategori || '-',
+                                coverUrl: data.photoUrl || (Array.isArray(data.photoUrls) ? data.photoUrls[0] : '') || '',
+                                fileId: data.driveFileId || extractDriveFileId(data.photoUrl || ''),
+                                source: data.source === 'gdrive' ? 'Google Drive' : 'Upload Lama',
+                                createdAt: data.createdAt || '',
+                                docIds: []
+                            });
+                        }
+                        const g = groups.get(key);
+                        g.docIds.push(docSnap.id);
+                        if (!g.coverUrl && data.photoUrl) g.coverUrl = data.photoUrl;
+                    });
+
+                    const albums = Array.from(groups.values()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+                    if (!albums.length) {
+                        listStatusEl.textContent = 'Belum ada album portofolio tersimpan.';
+                        return;
+                    }
+                    listStatusEl.textContent = `Total ${albums.length} album tersimpan.`;
+
+                    albums.forEach(album => {
+                        const card = document.createElement('div');
+                        card.className = 'gd-album-card';
+
+                        const img = document.createElement('img');
+                        img.className = 'gd-album-cover';
+                        img.referrerPolicy = 'no-referrer';
+                        img.alt = album.eventName;
+                        if (album.fileId) attachDriveFallback(img, album.fileId);
+                        img.src = album.coverUrl || '';
+
+                        const body = document.createElement('div');
+                        body.className = 'gd-album-body';
+
+                        const title = document.createElement('div');
+                        title.className = 'gd-album-title';
+                        title.textContent = album.eventName;
+
+                        const meta = document.createElement('div');
+                        meta.className = 'gd-album-meta';
+                        meta.textContent = `Kategori: ${album.kategori} • ${album.docIds.length} foto • ${album.source}`;
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'btn btn-danger btn-sm';
+                        delBtn.style.marginTop = 'auto';
+                        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Hapus Album';
+                        delBtn.addEventListener('click', async () => {
+                            if (!confirm(`Hapus album “${album.eventName}” dari website? (File asli di Google Drive tidak ikut terhapus.)`)) return;
+                            delBtn.disabled = true;
+                            try {
+                                await Promise.all(album.docIds.map(id => deleteDoc(doc(db, 'portfolio', id))));
+                                setStatus(`Album “${album.eventName}” dihapus dari website.`, 'success');
+                                await loadAlbumList();
+                            } catch (err) {
+                                delBtn.disabled = false;
+                                setStatus(`Gagal menghapus album: ${err.message || err}`, 'error');
+                            }
+                        });
+
+                        body.appendChild(title);
+                        body.appendChild(meta);
+                        body.appendChild(delBtn);
+                        card.appendChild(img);
+                        card.appendChild(body);
+                        albumListEl.appendChild(card);
+                    });
+                } catch (err) {
+                    listStatusEl.className = 'gd-hint err';
+                    listStatusEl.textContent = 'Daftar belum bisa dimuat (login admin dulu lalu klik Muat Ulang).';
+                }
+            }
+
+            btnRefreshList.addEventListener('click', loadAlbumList);
+            loadAlbumList();
         })();
     </script>
     

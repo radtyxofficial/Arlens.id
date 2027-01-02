@@ -435,6 +435,7 @@
         .card-media {
             position: relative;
             width: 100%;
+            min-height: 210px;
             aspect-ratio: 4 / 3;
             background: linear-gradient(135deg, #1b2c32, #0f181c);
             overflow: hidden;
@@ -443,7 +444,11 @@
         .card-media img {
             width: 100%;
             height: 100%;
+            display: block;
             object-fit: cover;
+            object-position: center;
+            position: relative;
+            z-index: 1;
             transition: transform 0.35s ease;
         }
         .price-card:hover .card-media img,
@@ -453,6 +458,7 @@
         .media-placeholder {
             width: 100%;
             height: 100%;
+            min-height: 210px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -471,6 +477,7 @@
             position: absolute;
             top: 12px;
             left: 12px;
+            z-index: 2;
             background: rgba(18, 29, 33, 0.88);
             border: 1px solid var(--border-gold);
             color: var(--accent-gold);
@@ -571,6 +578,7 @@
         .album-cover {
             position: relative;
             width: 100%;
+            min-height: 210px;
             aspect-ratio: 4 / 3;
             background: linear-gradient(135deg, #1b2c32, #0f181c);
             overflow: hidden;
@@ -578,13 +586,16 @@
         .album-cover img {
             width: 100%;
             height: 100%;
+            display: block;
             object-fit: cover;
+            object-position: center;
             transition: transform 0.35s ease;
         }
         .album-photo-count {
             position: absolute;
             right: 12px;
             bottom: 12px;
+            z-index: 2;
             background: rgba(18, 29, 33, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: var(--text-cream);
@@ -909,9 +920,12 @@
         .footer-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
         }
-        .footer-brand img { height: 34px; width: auto; }
+        .footer-brand img {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+        }
         .footer-note {
             color: var(--text-muted);
             font-size: 0.84rem;
@@ -1212,8 +1226,7 @@
     <footer>
         <div class="container footer-inner">
             <div class="footer-brand">
-                <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="ARLENS.ID">
-                <span class="footer-note">Photobooth &bull; Dokumentasi &bull; Undangan Digital</span>
+                <img src="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw" alt="Logo ARLENS.ID">
             </div>
             <div class="footer-note">
                 &copy; <span id="footerYear"></span> ARLENS.ID &mdash; Jombang, Jawa Timur
@@ -1285,36 +1298,146 @@
             return parseInt(numStr, 10) || 0;
         }
 
+        function isDataImageUrl(url) {
+            return /^data:image\/(jpeg|jpg|png|webp|gif|avif|bmp|svg\+xml)(;[^,]*)?;base64,/i.test(String(url || '').trim());
+        }
+
+        function normalizeImageSource(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+
+            if (isDataImageUrl(s)) {
+                const commaIdx = s.indexOf(',');
+                if (commaIdx === -1) return '';
+                const header = s.slice(0, commaIdx + 1).replace(/\s+/g, '');
+                const payload = s.slice(commaIdx + 1).replace(/\s+/g, '');
+                return payload ? header + payload : '';
+            }
+
+            // Dukungan jika string base64 tersimpan tanpa prefix data:image/...
+            if (/^\/9j\/[A-Za-z0-9+/=\s]{50,}$/.test(s)) {
+                return 'data:image/jpeg;base64,' + s.replace(/\s+/g, '');
+            }
+            if (/^iVBORw0KGgo[A-Za-z0-9+/=\s]{50,}$/.test(s)) {
+                return 'data:image/png;base64,' + s.replace(/\s+/g, '');
+            }
+            if (/^UklGR[A-Za-z0-9+/=\s]{50,}$/.test(s)) {
+                return 'data:image/webp;base64,' + s.replace(/\s+/g, '');
+            }
+
+            return s;
+        }
+
         function isSafeImageUrl(url) {
-            const s = String(url || '').trim();
+            const s = normalizeImageSource(url);
             if (!s) return false;
-            if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return true;
+            if (isDataImageUrl(s)) return true;
             if (/^https?:\/\//i.test(s)) return true;
+            if (s.startsWith('//')) return false;
+            if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return true; // relative path aman
             return false;
         }
 
         function extractDriveFileId(raw) {
             const s = String(raw || '').trim();
-            if (!s || /\/folders\//i.test(s)) return '';
-            const patterns = [
-                /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
-                /\/d\/([a-zA-Z0-9_-]{10,})/,
-                /[?&]id=([a-zA-Z0-9_-]{10,})/,
-                /^([a-zA-Z0-9_-]{20,})$/
-            ];
-            for (const re of patterns) {
-                const m = s.match(re);
-                if (m && m[1]) return m[1];
+            if (!s || /^data:/i.test(s) || /^blob:/i.test(s)) return '';
+
+            // Bare Google Drive file ID (tanpa URL/slash/spasi)
+            if (/^[a-zA-Z0-9_-]{20,64}$/.test(s)) {
+                return s;
             }
+
+            if (!/^https?:\/\//i.test(s)) return '';
+
+            let parsed;
+            try {
+                parsed = new URL(s);
+            } catch {
+                return '';
+            }
+
+            const host = parsed.hostname.toLowerCase();
+            const isDriveHost =
+                host === 'drive.google.com' ||
+                host === 'docs.google.com' ||
+                host === 'drive.usercontent.google.com';
+            const isGoogleUserContent =
+                host === 'googleusercontent.com' ||
+                host.endsWith('.googleusercontent.com');
+
+            if (!isDriveHost && !isGoogleUserContent) return '';
+            if (/\/folders\//i.test(parsed.pathname)) return '';
+
+            const pathMatch = parsed.pathname.match(/\/(?:file\/)?d\/([a-zA-Z0-9_-]{10,})/);
+            if (pathMatch && pathMatch[1]) return pathMatch[1];
+
+            if (isDriveHost) {
+                const idParam = parsed.searchParams.get('id');
+                if (idParam && /^[a-zA-Z0-9_-]{10,}$/.test(idParam)) return idParam;
+            }
+
             return '';
         }
 
         function toDriveImageUrl(fileId, width = 1200) {
-            return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${width}`;
+            return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${width}`;
         }
 
-        function toDriveFallbackUrl(fileId, width = 1200) {
-            return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${width}`;
+        function buildImageCandidates(rawUrl, driveFileId = '', width = 1200) {
+            const normalized = normalizeImageSource(rawUrl);
+            if (isDataImageUrl(normalized)) {
+                return { list: [normalized], isData: true };
+            }
+
+            const candidates = [];
+            const pushUnique = (u) => {
+                if (u && isSafeImageUrl(u) && !candidates.includes(u)) {
+                    candidates.push(u);
+                }
+            };
+
+            const fid = String(driveFileId || '').trim() || extractDriveFileId(normalized);
+            if (fid) {
+                pushUnique(`https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}=w${width}`);
+                pushUnique(`https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}`);
+                pushUnique(`https://drive.google.com/thumbnail?id=${encodeURIComponent(fid)}&sz=w${width}`);
+                pushUnique(`https://drive.google.com/uc?export=view&id=${encodeURIComponent(fid)}`);
+                pushUnique(normalized);
+            } else {
+                pushUnique(normalized);
+            }
+
+            return { list: candidates, isData: false };
+        }
+
+        function unwrapImageField(val) {
+            if (!val) return '';
+            if (typeof val === 'string') return val.trim();
+            if (Array.isArray(val)) {
+                for (const item of val) {
+                    const found = unwrapImageField(item);
+                    if (found) return found;
+                }
+                return '';
+            }
+            if (typeof val === 'object') {
+                return unwrapImageField(val.url || val.downloadURL || val.src || val.base64 || val.data || '');
+            }
+            return '';
+        }
+
+        function extractPackageImage(data) {
+            const keys = ['img', 'image', 'imageUrl', 'imageURL', 'thumbnail', 'thumb', 'foto', 'photoUrl', 'photo', 'gambar', 'cover', 'images', 'photoUrls'];
+            for (const key of keys) {
+                const val = unwrapImageField(data[key]);
+                if (val) {
+                    return { url: val, driveFileId: '' };
+                }
+            }
+            if (data.driveFileId && typeof data.driveFileId === 'string') {
+                return { url: '', driveFileId: data.driveFileId.trim() };
+            }
+            return { url: '', driveFileId: '' };
         }
 
         function createMediaPlaceholder(iconClass = 'fa-camera', label = 'ARLENS.ID') {
@@ -1329,25 +1452,26 @@
             return wrap;
         }
 
-        function createSafeImg(url, alt, { driveFileId = '', width = 1200, placeholderIcon = 'fa-image', placeholderText = 'ARLENS.ID' } = {}) {
-            const detectedId = driveFileId || extractDriveFileId(url);
-            const primaryUrl = detectedId ? toDriveImageUrl(detectedId, width) : url;
+        function createSafeImg(url, alt, { driveFileId = '', width = 1200, eager = false, placeholderIcon = 'fa-image', placeholderText = 'ARLENS.ID' } = {}) {
+            const { list, isData } = buildImageCandidates(url, driveFileId, width);
 
-            if (!isSafeImageUrl(primaryUrl)) {
+            if (!list.length) {
                 return createMediaPlaceholder(placeholderIcon, placeholderText);
             }
 
             const img = document.createElement('img');
             img.alt = alt || 'ARLENS.ID';
-            img.loading = 'lazy';
-            img.referrerPolicy = 'no-referrer';
-            img.dataset.step = '0';
+            img.loading = eager ? 'eager' : 'lazy';
+            img.decoding = 'async';
+            if (!isData) {
+                img.referrerPolicy = 'no-referrer';
+            }
 
+            let step = 0;
             img.addEventListener('error', () => {
-                const step = Number(img.dataset.step || '0');
-                if (step === 0 && detectedId) {
-                    img.dataset.step = '1';
-                    img.src = toDriveFallbackUrl(detectedId, width);
+                step += 1;
+                if (step < list.length) {
+                    img.src = list[step];
                 } else {
                     const parent = img.parentElement;
                     if (parent) {
@@ -1356,7 +1480,7 @@
                 }
             });
 
-            img.src = primaryUrl;
+            img.src = list[0];
             return img;
         }
 
@@ -1478,6 +1602,66 @@
             return { total, count };
         }
 
+        function populateCardActions(actionsEl, pkg) {
+            actionsEl.innerHTML = '';
+            const entry = state.cart.get(pkg.id);
+
+            if (entry) {
+                const qtyCtrl = document.createElement('div');
+                qtyCtrl.className = 'qty-control';
+                const minusBtn = document.createElement('button');
+                minusBtn.type = 'button';
+                minusBtn.className = 'qty-btn';
+                minusBtn.setAttribute('aria-label', 'Kurangi jumlah');
+                minusBtn.textContent = '−';
+                minusBtn.addEventListener('click', () => updateCartQty(pkg.id, -1));
+
+                const qtyVal = document.createElement('span');
+                qtyVal.className = 'qty-val';
+                qtyVal.textContent = `${entry.qty}`;
+
+                const plusBtn = document.createElement('button');
+                plusBtn.type = 'button';
+                plusBtn.className = 'qty-btn';
+                plusBtn.setAttribute('aria-label', 'Tambah jumlah');
+                plusBtn.textContent = '+';
+                plusBtn.addEventListener('click', () => updateCartQty(pkg.id, 1));
+
+                qtyCtrl.appendChild(minusBtn);
+                qtyCtrl.appendChild(qtyVal);
+                qtyCtrl.appendChild(plusBtn);
+                actionsEl.appendChild(qtyCtrl);
+            } else {
+                const pickBtn = document.createElement('button');
+                pickBtn.type = 'button';
+                pickBtn.className = 'btn btn-primary btn-sm btn-pick';
+                pickBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Pilih Paket';
+                pickBtn.addEventListener('click', () => addToCart(pkg));
+                actionsEl.appendChild(pickBtn);
+            }
+
+            const waBtn = document.createElement('a');
+            const waText = `Halo ARLENS.ID, saya tertarik dengan ${pkg.displayLabel} (${formatRp(pkg.priceValue)}${pkg.kategori === 'additional' && pkg.satuan ? ` / ${pkg.satuan}` : ''}). Apakah masih tersedia?`;
+            waBtn.href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(waText)}`;
+            waBtn.target = '_blank';
+            waBtn.rel = 'noopener noreferrer';
+            waBtn.className = 'btn btn-success btn-sm';
+            waBtn.title = 'Tanya langsung via WhatsApp';
+            waBtn.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
+            actionsEl.appendChild(waBtn);
+        }
+
+        function syncCardSelectionStates() {
+            document.querySelectorAll('.price-card[data-pkg-id]').forEach(card => {
+                const pkgId = card.dataset.pkgId;
+                const pkg = state.packages.find(p => p.id === pkgId);
+                if (!pkg) return;
+                card.classList.toggle('selected', state.cart.has(pkgId));
+                const actionsEl = card.querySelector('.card-actions');
+                if (actionsEl) populateCardActions(actionsEl, pkg);
+            });
+        }
+
         function renderCartAndSyncUI() {
             const listEl = document.getElementById('bookingItemsList');
             const emptyEl = document.getElementById('bookingEmptyNote');
@@ -1541,9 +1725,7 @@
                 });
             }
 
-            // Sinkronkan tombol kartu pada grid yang sedang tampil
-            renderActivePbGrid();
-            renderAdditionalGrid();
+            syncCardSelectionStates();
         }
 
         document.getElementById('btnSendBookingWA').addEventListener('click', () => {
@@ -1594,13 +1776,16 @@
 
         // --- PRICELIST RENDERING ---
         function buildPackageCard(pkg) {
-            const entry = state.cart.get(pkg.id);
             const card = document.createElement('article');
-            card.className = `price-card${entry ? ' selected' : ''}`;
+            card.className = `price-card${state.cart.has(pkg.id) ? ' selected' : ''}`;
+            card.dataset.pkgId = pkg.id;
 
             const media = document.createElement('div');
             media.className = 'card-media';
             media.appendChild(createSafeImg(pkg.img, pkg.name, {
+                driveFileId: pkg.driveFileId,
+                width: 900,
+                eager: true,
                 placeholderIcon: pkg.kategori === 'additional' ? 'fa-puzzle-piece' : 'fa-camera-retro',
                 placeholderText: pkg.kategori === 'additional' ? 'Additional Package' : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth')
             }));
@@ -1635,50 +1820,7 @@
 
             const actions = document.createElement('div');
             actions.className = 'card-actions';
-
-            if (entry) {
-                const qtyCtrl = document.createElement('div');
-                qtyCtrl.className = 'qty-control';
-                const minusBtn = document.createElement('button');
-                minusBtn.type = 'button';
-                minusBtn.className = 'qty-btn';
-                minusBtn.setAttribute('aria-label', 'Kurangi jumlah');
-                minusBtn.textContent = '−';
-                minusBtn.addEventListener('click', () => updateCartQty(pkg.id, -1));
-
-                const qtyVal = document.createElement('span');
-                qtyVal.className = 'qty-val';
-                qtyVal.textContent = `${entry.qty}`;
-
-                const plusBtn = document.createElement('button');
-                plusBtn.type = 'button';
-                plusBtn.className = 'qty-btn';
-                plusBtn.setAttribute('aria-label', 'Tambah jumlah');
-                plusBtn.textContent = '+';
-                plusBtn.addEventListener('click', () => updateCartQty(pkg.id, 1));
-
-                qtyCtrl.appendChild(minusBtn);
-                qtyCtrl.appendChild(qtyVal);
-                qtyCtrl.appendChild(plusBtn);
-                actions.appendChild(qtyCtrl);
-            } else {
-                const pickBtn = document.createElement('button');
-                pickBtn.type = 'button';
-                pickBtn.className = 'btn btn-primary btn-sm btn-pick';
-                pickBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Pilih Paket';
-                pickBtn.addEventListener('click', () => addToCart(pkg));
-                actions.appendChild(pickBtn);
-            }
-
-            const waBtn = document.createElement('a');
-            const waText = `Halo ARLENS.ID, saya tertarik dengan ${pkg.displayLabel} (${formatRp(pkg.priceValue)}${pkg.kategori === 'additional' && pkg.satuan ? ` / ${pkg.satuan}` : ''}). Apakah masih tersedia?`;
-            waBtn.href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(waText)}`;
-            waBtn.target = '_blank';
-            waBtn.rel = 'noopener noreferrer';
-            waBtn.className = 'btn btn-success btn-sm';
-            waBtn.title = 'Tanya langsung via WhatsApp';
-            waBtn.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
-            actions.appendChild(waBtn);
+            populateCardActions(actions, pkg);
 
             body.appendChild(title);
             body.appendChild(price);
@@ -1799,6 +1941,7 @@
                     const displayLabel = isPbValid
                         ? `${PB_SUB_META[subkategori].label} — ${data.name || 'Paket'}`
                         : (data.name || 'Produk');
+                    const mediaInfo = extractPackageImage(data);
 
                     loaded.push({
                         id: docSnap.id,
@@ -1809,7 +1952,8 @@
                         displayLabel,
                         desc: data.desc || '',
                         benefits: Array.isArray(data.benefits) ? data.benefits : [],
-                        img: data.img || '',
+                        img: mediaInfo.url,
+                        driveFileId: mediaInfo.driveFileId,
                         satuan: data.satuan || 'pcs',
                         priceValue: parsePriceValue(data)
                     });
@@ -1821,7 +1965,6 @@
                 statusEl.innerHTML = '';
                 updatePbCounts();
 
-                // Otomatis arahkan ke sub-kategori pertama yang berisi paket bila default kosong
                 const hasInCurrent = state.packages.some(p => p.kategori === 'photobooth' && p.subkategori === state.activePbSub);
                 if (!hasInCurrent) {
                     const firstPopulated = PB_SUB_KEYS.find(k => state.packages.some(p => p.kategori === 'photobooth' && p.subkategori === k));
@@ -1960,12 +2103,13 @@
                     }
 
                     const addPhoto = (rawUrl, fileId = '', order = 99) => {
-                        const fid = fileId || extractDriveFileId(rawUrl);
-                        const dedupeKey = fid || String(rawUrl || '').trim();
+                        const normalized = normalizeImageSource(rawUrl);
+                        const fid = String(fileId || '').trim() || extractDriveFileId(normalized);
+                        const dedupeKey = fid || normalized;
                         if (!dedupeKey || album.seen.has(dedupeKey)) return;
                         album.seen.add(dedupeKey);
                         album.photos.push({
-                            url: fid ? toDriveImageUrl(fid, 1600) : String(rawUrl || '').trim(),
+                            url: fid ? toDriveImageUrl(fid, 1600) : normalized,
                             fileId: fid,
                             order: Number(order) || 99
                         });
@@ -2023,17 +2167,20 @@
             lbPrev.style.display = total > 1 ? 'flex' : 'none';
             lbNext.style.display = total > 1 ? 'flex' : 'none';
 
-            lbImage.referrerPolicy = 'no-referrer';
-            lbImage.dataset.step = '0';
+            const { list, isData } = buildImageCandidates(photo.url, photo.fileId, 1600);
+            let step = 0;
+            if (!isData) lbImage.referrerPolicy = 'no-referrer';
+            else lbImage.removeAttribute('referrerpolicy');
+
             lbImage.onerror = () => {
-                if (lbImage.dataset.step === '0' && photo.fileId) {
-                    lbImage.dataset.step = '1';
-                    lbImage.src = toDriveFallbackUrl(photo.fileId, 1600);
+                step += 1;
+                if (step < list.length) {
+                    lbImage.src = list[step];
                 } else {
                     lbImage.onerror = null;
                 }
             };
-            lbImage.src = photo.fileId ? toDriveImageUrl(photo.fileId, 1600) : photo.url;
+            lbImage.src = list[0] || '';
             lbImage.alt = `${album.eventName} - Foto ${index + 1}`;
 
             lbThumbs.innerHTML = '';

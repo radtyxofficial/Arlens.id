@@ -17,8 +17,10 @@
         :root {
             --bg-main: #121d21;
             --bg-card: #172429;
+            --bg-card-elevated: #1c2c32;
             --bg-input: #2a3338;
             --accent-gold: #e5ac31;
+            --accent-champagne: #f5d68a;
             --accent-copper: #b7785c;
             --accent-green: #2ecc71;
             --accent-red: #e74c3c;
@@ -27,7 +29,7 @@
             --border-color: rgba(183, 120, 92, 0.25);
             --border-gold: rgba(229, 172, 49, 0.35);
             --shadow-lg: 0 18px 45px rgba(0, 0, 0, 0.38);
-            --radius: 14px;
+            --radius: 16px;
             --container: 1180px;
         }
 
@@ -49,9 +51,11 @@
             line-height: 1.6;
             min-height: 100vh;
             background-image:
+                radial-gradient(circle at 18% 0%, rgba(229, 172, 49, 0.06), transparent 42%),
+                radial-gradient(circle at 85% 32%, rgba(183, 120, 92, 0.05), transparent 40%),
                 linear-gradient(rgba(229, 172, 49, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(229, 172, 49, 0.03) 1px, transparent 1px);
-            background-size: 32px 32px;
+            background-size: auto, auto, 32px 32px, 32px 32px;
             overflow-x: hidden;
         }
 
@@ -215,11 +219,11 @@
             flex-wrap: wrap;
         }
         .hero-card {
-            background: var(--bg-card);
+            background: linear-gradient(160deg, rgba(28, 44, 50, 0.94), rgba(18, 29, 33, 0.96));
             border: 1px solid var(--border-gold);
             border-radius: 18px;
             padding: 28px;
-            box-shadow: var(--shadow-lg);
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(245, 214, 138, 0.14);
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -261,7 +265,7 @@
             padding: 68px 0;
         }
         .section-alt {
-            background: rgba(23, 36, 41, 0.48);
+            background: rgba(20, 32, 37, 0.56);
             border-top: 1px solid var(--border-color);
             border-bottom: 1px solid var(--border-color);
         }
@@ -273,9 +277,9 @@
         .section-kicker {
             display: inline-block;
             color: var(--accent-gold);
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
             margin-bottom: 8px;
         }
@@ -298,9 +302,9 @@
             margin-bottom: 24px;
         }
         .main-tab-btn {
-            padding: 12px 24px;
-            border-radius: 10px;
-            background: var(--bg-card);
+            padding: 12px 26px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(28, 44, 50, 0.8), rgba(19, 30, 35, 0.92));
             border: 1px solid var(--border-color);
             color: var(--text-muted);
             font-weight: 700;
@@ -309,13 +313,19 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.25s ease;
         }
-        .main-tab-btn:hover { border-color: var(--accent-gold); color: var(--text-cream); }
+        .main-tab-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-cream);
+            transform: translateY(-1px);
+        }
         .main-tab-btn.active {
             background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
             color: #121d21;
             border-color: var(--accent-gold);
+            box-shadow: 0 10px 26px rgba(229, 172, 49, 0.26);
         }
 
         .sub-tabs {
@@ -323,30 +333,35 @@
             justify-content: center;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 24px;
+            margin-bottom: 26px;
         }
         .sub-tab-btn {
             padding: 9px 18px;
             border-radius: 999px;
-            background: rgba(0, 0, 0, 0.25);
+            background: rgba(12, 20, 23, 0.55);
             border: 1px solid var(--border-color);
             color: var(--text-cream);
             font-weight: 700;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s ease;
+            backdrop-filter: blur(6px);
+            transition: all 0.22s ease;
         }
-        .sub-tab-btn:hover { border-color: var(--accent-gold); }
+        .sub-tab-btn:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-1px);
+        }
         .sub-tab-btn.active {
             background: rgba(229, 172, 49, 0.16);
             border-color: var(--accent-gold);
-            color: var(--accent-gold);
+            color: var(--accent-champagne);
+            box-shadow: 0 6px 18px rgba(229, 172, 49, 0.14);
         }
         .tab-count {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.11);
             color: var(--text-cream);
             font-size: 0.72rem;
             font-weight: 800;
@@ -363,28 +378,30 @@
 
         /* --- SUBCATEGORY DESCRIPTION BOX --- */
         .subdesc-card {
-            background: rgba(229, 172, 49, 0.07);
-            border: 1px solid var(--border-gold);
-            border-radius: var(--radius);
-            padding: 20px 22px;
-            margin: 0 auto 28px;
+            background: linear-gradient(145deg, rgba(229, 172, 49, 0.08), rgba(18, 29, 33, 0.72));
+            border: 1px solid rgba(229, 172, 49, 0.3);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin: 0 auto 30px;
             max-width: 920px;
             display: none;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(245, 214, 138, 0.1);
         }
         .subdesc-card.visible { display: block; }
         .subdesc-title {
             display: flex;
             align-items: center;
-            gap: 8px;
-            color: var(--accent-gold);
-            font-size: 0.98rem;
+            gap: 9px;
+            color: var(--accent-champagne);
+            font-size: 0.96rem;
             font-weight: 800;
             margin-bottom: 10px;
         }
         .subdesc-content {
             color: var(--text-cream);
             font-size: 0.9rem;
-            line-height: 1.65;
+            line-height: 1.68;
         }
         .subdesc-content p + p,
         .subdesc-content ul { margin-top: 8px; }
@@ -392,68 +409,210 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
         }
         .desc-list li {
             display: flex;
             align-items: flex-start;
-            gap: 9px;
+            gap: 10px;
             color: var(--text-cream);
         }
-        .desc-list li i {
-            color: var(--accent-gold);
-            margin-top: 5px;
-            font-size: 0.78rem;
+        .desc-list li .check-badge {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(229, 172, 49, 0.16);
+            border: 1px solid rgba(229, 172, 49, 0.42);
+            color: var(--accent-champagne);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            margin-top: 3px;
             flex-shrink: 0;
         }
 
-        /* --- PRICELIST CARDS (RINGKAS: THUMBNAIL + JUDUL + VIEW DETAIL) --- */
+        /* --- PRICELIST CARDS (ESTETIK LUXURY STUDIO) --- */
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 22px;
+            grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+            gap: 26px;
         }
+
         .price-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
+            position: relative;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(229, 172, 49, 0.11), transparent 58%),
+                linear-gradient(170deg, #1d2f36 0%, #142227 56%, #101b1f 100%);
+            border: 1px solid rgba(229, 172, 49, 0.22);
+            border-radius: 20px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             cursor: pointer;
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            box-shadow:
+                0 16px 34px rgba(0, 0, 0, 0.36),
+                inset 0 1px 0 rgba(245, 214, 138, 0.18);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+            animation: cardReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+
+        /* Garis kilau emas halus di sisi atas kartu */
+        .price-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 16%;
+            right: 16%;
+            height: 2px;
+            z-index: 5;
+            background: linear-gradient(90deg, transparent, rgba(245, 214, 138, 0.85), rgba(183, 120, 92, 0.75), transparent);
+            opacity: 0.55;
+            transition: left 0.38s ease, right 0.38s ease, opacity 0.35s ease;
+            pointer-events: none;
+        }
+
         .price-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--border-gold);
-            box-shadow: var(--shadow-lg);
+            transform: translateY(-7px);
+            border-color: rgba(229, 172, 49, 0.62);
+            box-shadow:
+                0 24px 48px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(229, 172, 49, 0.2),
+                0 0 32px rgba(229, 172, 49, 0.14),
+                inset 0 1px 0 rgba(245, 214, 138, 0.3);
+        }
+        .price-card:hover::before {
+            left: 4%;
+            right: 4%;
+            opacity: 1;
         }
         .price-card.selected {
             border-color: var(--accent-gold);
-            box-shadow: 0 0 0 1px rgba(229, 172, 49, 0.35), var(--shadow-lg);
+            box-shadow:
+                0 22px 44px rgba(0, 0, 0, 0.48),
+                0 0 0 1px rgba(229, 172, 49, 0.52),
+                0 0 28px rgba(229, 172, 49, 0.2);
         }
+        .price-card.selected::before {
+            left: 0;
+            right: 0;
+            opacity: 1;
+        }
+
         .card-media {
             position: relative;
             width: 100%;
-            min-height: 210px;
-            aspect-ratio: 4 / 3;
-            background: linear-gradient(135deg, #1b2c32, #0f181c);
+            min-height: 240px;
+            aspect-ratio: 1 / 1;
+            background: radial-gradient(circle at 50% 45%, #20333a, #0e171a);
             overflow: hidden;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid rgba(229, 172, 49, 0.14);
         }
-        .card-media img {
+        .card-media img.photo-ambient {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(20px) saturate(1.12) brightness(0.42);
+            transform: scale(1.2);
+            pointer-events: none;
+        }
+        .card-media img.photo-main {
+            position: relative;
+            z-index: 1;
             width: 100%;
             height: 100%;
             display: block;
             object-fit: cover;
             object-position: center;
-            position: relative;
-            z-index: 1;
-            transition: transform 0.35s ease;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .price-card:hover .card-media img {
-            transform: scale(1.04);
+        .card-media.fit-ambient img.photo-main {
+            object-fit: contain;
+            padding: 12px;
         }
+        .price-card:hover .card-media img.photo-main {
+            transform: scale(1.06);
+        }
+        .price-card:hover .card-media.fit-ambient img.photo-main {
+            transform: scale(1.02);
+        }
+
+        /* Vignette gradasi lembut agar foto menyatu dengan body kartu */
+        .card-media::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background:
+                linear-gradient(180deg, rgba(16, 27, 31, 0.12) 0%, transparent 24%, transparent 66%, rgba(16, 27, 31, 0.68) 100%);
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .price-card:hover .card-media::after {
+            opacity: 0.85;
+        }
+
+        /* Sudut kamera viewfinder khas ARLENS.ID */
+        .vf-corner {
+            position: absolute;
+            z-index: 3;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(245, 214, 138, 0.52);
+            border-style: solid;
+            pointer-events: none;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, opacity 0.32s ease;
+            opacity: 0.72;
+        }
+        .vf-corner.tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-top-left-radius: 5px; }
+        .vf-corner.tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-top-right-radius: 5px; }
+        .vf-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-bottom-left-radius: 5px; }
+        .vf-corner.br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 5px; }
+
+        .price-card:hover .vf-corner {
+            border-color: var(--accent-champagne);
+            opacity: 1;
+        }
+        .price-card:hover .vf-corner.tl { transform: translate(-2px, -2px); }
+        .price-card:hover .vf-corner.tr { transform: translate(2px, -2px); }
+        .price-card:hover .vf-corner.bl { transform: translate(-2px, 2px); }
+        .price-card:hover .vf-corner.br { transform: translate(2px, 2px); }
+
+        .card-selected-pill {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 4;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
+            color: #121d21;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+        }
+        .price-card.selected .card-selected-pill {
+            display: inline-flex;
+        }
+
         .media-placeholder {
             width: 100%;
             height: 100%;
@@ -467,186 +626,332 @@
             font-size: 0.82rem;
             padding: 16px;
             text-align: center;
+            position: relative;
+            z-index: 1;
         }
         .media-placeholder i {
-            font-size: 2rem;
-            color: rgba(229, 172, 49, 0.45);
+            font-size: 2.1rem;
+            color: rgba(229, 172, 49, 0.48);
         }
+
+        .card-body {
+            padding: 18px 20px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        .card-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            opacity: 0.9;
+        }
+        .card-eyebrow::before,
+        .card-eyebrow::after {
+            content: '';
+            width: 12px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-gold));
+        }
+        .card-eyebrow::after {
+            background: linear-gradient(90deg, var(--accent-gold), transparent);
+        }
+        .card-title {
+            font-size: 1.14rem;
+            font-weight: 800;
+            line-height: 1.32;
+            letter-spacing: -0.01em;
+            text-align: center;
+            color: var(--text-cream);
+            transition: color 0.25s ease;
+        }
+        .price-card:hover .card-title {
+            color: var(--accent-champagne);
+        }
+        .card-divider {
+            width: 68px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(229, 172, 49, 0.65), transparent);
+            position: relative;
+            margin: 2px 0 6px;
+        }
+        .card-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: var(--accent-gold);
+            transform: translate(-50%, -50%) rotate(45deg);
+            box-shadow: 0 0 8px rgba(229, 172, 49, 0.65);
+        }
+
+        .btn-detail {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(229, 172, 49, 0.42);
+            background: linear-gradient(135deg, rgba(229, 172, 49, 0.1), rgba(183, 120, 92, 0.12));
+            color: var(--accent-champagne);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-detail::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -110%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.55s ease;
+        }
+        .btn-detail i {
+            font-size: 0.78rem;
+            transition: transform 0.25s ease;
+        }
+        .price-card:hover .btn-detail,
+        .btn-detail:hover {
+            background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
+            border-color: var(--accent-champagne);
+            color: #121d21;
+            box-shadow: 0 10px 22px rgba(229, 172, 49, 0.28);
+        }
+        .price-card:hover .btn-detail::after {
+            left: 140%;
+        }
+        .price-card:hover .btn-detail i {
+            transform: translateX(3px);
+        }
+        .price-card.selected .btn-detail {
+            background: linear-gradient(135deg, rgba(229, 172, 49, 0.24), rgba(183, 120, 92, 0.24));
+            border-color: var(--accent-gold);
+            color: var(--accent-champagne);
+        }
+        .price-card.selected:hover .btn-detail {
+            background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
+            color: #121d21;
+        }
+
         .card-badge {
             display: inline-flex;
             align-items: center;
             width: fit-content;
+            gap: 6px;
             background: rgba(229, 172, 49, 0.14);
             border: 1px solid var(--border-gold);
-            color: var(--accent-gold);
+            color: var(--accent-champagne);
             font-size: 0.72rem;
-            font-weight: 700;
-            padding: 4px 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 11px;
             border-radius: 999px;
         }
-        .card-body {
-            padding: 16px 18px 18px;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            gap: 12px;
-        }
-        .card-title {
-            font-size: 1.08rem;
-            font-weight: 800;
-            line-height: 1.35;
-            text-align: center;
-        }
-        .btn-detail {
-            width: 100%;
-            margin-top: auto;
-        }
-        .price-card.selected .btn-detail {
-            background: rgba(229, 172, 49, 0.18);
-            border-color: var(--accent-gold);
-            color: var(--accent-gold);
-        }
 
-        /* --- PACKAGE DETAIL MODAL --- */
+        /* --- PACKAGE DETAIL MODAL (GAMBAR DI ATAS KETERANGAN) --- */
         .pkg-modal {
             position: fixed;
             inset: 0;
             z-index: 1150;
-            background: rgba(7, 12, 15, 0.9);
-            backdrop-filter: blur(8px);
+            background: rgba(6, 11, 14, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 18px;
         }
         .pkg-modal.open { display: flex; }
+
         .pkg-modal-dialog {
             position: relative;
             width: 100%;
-            max-width: 820px;
-            max-height: 90vh;
-            background: var(--bg-card);
-            border: 1px solid var(--border-gold);
-            border-radius: 18px;
+            max-width: 600px;
+            max-height: 92vh;
+            background: linear-gradient(180deg, #1b2d33 0%, #132025 100%);
+            border: 1px solid rgba(229, 172, 49, 0.42);
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-            display: grid;
-            grid-template-columns: 1fr 1.08fr;
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(245, 214, 138, 0.18);
+            display: flex;
+            flex-direction: column;
+        }
+        .pkg-modal-dialog::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            z-index: 9;
+            background: linear-gradient(90deg, transparent, var(--accent-champagne), var(--accent-copper), transparent);
+            pointer-events: none;
         }
         .pkg-modal-close {
             position: absolute;
-            top: 12px;
-            right: 12px;
-            z-index: 3;
-            width: 38px;
-            height: 38px;
+            top: 14px;
+            right: 14px;
+            z-index: 12;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: rgba(18, 29, 33, 0.9);
-            border: 1px solid var(--border-color);
+            background: rgba(14, 23, 27, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(229, 172, 49, 0.4);
             color: var(--text-cream);
             font-size: 1rem;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: border-color 0.2s, color 0.2s;
+            transition: all 0.2s ease;
         }
         .pkg-modal-close:hover {
-            border-color: var(--accent-gold);
+            border-color: var(--accent-champagne);
             color: var(--accent-gold);
+            transform: rotate(90deg);
+        }
+
+        .pkg-modal-scroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
         }
         .pkg-modal-media {
-            background: #0d161a;
+            width: 100%;
+            min-height: 230px;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(229, 172, 49, 0.11), transparent 65%),
+                #0c1417;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 280px;
-            max-height: 90vh;
-            border-right: 1px solid var(--border-color);
-            overflow: hidden;
+            padding: 18px 18px 14px;
+            border-bottom: 1px solid rgba(229, 172, 49, 0.2);
+            flex-shrink: 0;
         }
         .pkg-modal-media img {
-            width: 100%;
-            height: 100%;
-            max-height: 90vh;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            max-height: 46vh;
             object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
         }
+        .pkg-modal-media .media-placeholder {
+            min-height: 200px;
+        }
+
         .pkg-modal-info {
-            padding: 26px 24px;
+            padding: 22px 24px 24px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            overflow-y: auto;
-            max-height: 90vh;
+            gap: 12px;
         }
         .pkg-modal-title {
-            font-size: 1.4rem;
+            font-size: clamp(1.28rem, 3vw, 1.55rem);
             font-weight: 800;
             line-height: 1.25;
-            padding-right: 36px;
+            color: var(--text-cream);
         }
         .pkg-modal-price {
-            font-size: 1.45rem;
+            font-size: 1.48rem;
             font-weight: 800;
-            color: var(--accent-gold);
-            display: flex;
+            background: linear-gradient(135deg, var(--accent-champagne), var(--accent-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
             align-items: baseline;
-            gap: 6px;
+            gap: 7px;
             flex-wrap: wrap;
         }
         .card-unit {
-            font-size: 0.86rem;
+            font-size: 0.88rem;
             font-weight: 600;
             color: var(--text-muted);
+            -webkit-text-fill-color: var(--text-muted);
         }
         .pkg-modal-section-label {
-            font-size: 0.78rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.74rem;
             font-weight: 800;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: var(--text-muted);
-            padding-top: 8px;
+            color: var(--accent-gold);
+            margin-top: 4px;
+            padding-top: 14px;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
         .pkg-modal-desc {
             color: var(--text-cream);
-            font-size: 0.92rem;
-            line-height: 1.65;
-            flex: 1;
+            font-size: 0.93rem;
+            line-height: 1.68;
         }
         .pkg-modal-desc p + p,
-        .pkg-modal-desc ul { margin-top: 8px; }
+        .pkg-modal-desc ul { margin-top: 10px; }
         .pkg-modal-empty {
             color: var(--text-muted);
             font-size: 0.9rem;
             font-style: italic;
         }
+
         .pkg-modal-actions {
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-top: auto;
-            padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 20px;
+            background: rgba(14, 23, 27, 0.94);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(229, 172, 49, 0.24);
         }
         .pkg-modal-actions .btn-pick { flex: 1; }
+
         .qty-control {
             display: inline-flex;
             align-items: center;
             background: var(--bg-input);
             border: 1px solid var(--border-gold);
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
             flex: 1;
             justify-content: space-between;
         }
         .qty-btn {
-            width: 38px;
+            width: 40px;
             height: 38px;
             border: none;
             background: transparent;
             color: var(--accent-gold);
-            font-size: 1rem;
+            font-size: 1.05rem;
             font-weight: 800;
             cursor: pointer;
             transition: background 0.15s ease;
@@ -660,34 +965,67 @@
             text-align: center;
         }
 
-        /* --- PORTFOLIO (DIRECT EVENT GALLERIES, TERBARU DI ATAS) --- */
+        /* --- PORTFOLIO (RAPI, PROPORSIONAL & PAS DENGAN KOTAK) --- */
         .events-feed {
             display: flex;
             flex-direction: column;
-            gap: 28px;
+            gap: 30px;
         }
         .event-block {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 22px;
-            transition: border-color 0.22s ease;
+            position: relative;
+            background: linear-gradient(175deg, rgba(28, 44, 50, 0.9), rgba(17, 28, 32, 0.95));
+            border: 1px solid rgba(229, 172, 49, 0.22);
+            border-radius: 20px;
+            padding: 24px;
+            overflow: hidden;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(245, 214, 138, 0.12);
+            transition: border-color 0.28s ease;
+        }
+        .event-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245, 214, 138, 0.55), transparent);
+            pointer-events: none;
         }
         .event-block:hover {
-            border-color: var(--border-gold);
+            border-color: rgba(229, 172, 49, 0.45);
         }
+
         .event-header {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 14px;
             flex-wrap: wrap;
-            padding-bottom: 14px;
-            margin-bottom: 16px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
+        .event-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .event-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(229, 172, 49, 0.13);
+            border: 1px solid rgba(229, 172, 49, 0.34);
+            color: var(--accent-champagne);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
         .event-title {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 800;
             color: var(--text-cream);
             line-height: 1.3;
@@ -697,7 +1035,7 @@
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
-            margin-top: 6px;
+            margin-top: 3px;
         }
         .event-date {
             font-size: 0.82rem;
@@ -712,60 +1050,134 @@
             gap: 6px;
             background: rgba(229, 172, 49, 0.12);
             border: 1px solid var(--border-gold);
-            color: var(--accent-gold);
+            color: var(--accent-champagne);
             font-size: 0.76rem;
             font-weight: 700;
-            padding: 5px 12px;
+            padding: 6px 13px;
             border-radius: 999px;
             flex-shrink: 0;
         }
+
         .event-photos-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 14px;
+            align-items: stretch;
         }
+        .event-photos-grid.cols-1 {
+            grid-template-columns: minmax(0, 460px);
+            justify-content: center;
+        }
+        .event-photos-grid.cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .event-photos-grid.cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .event-photos-grid.cols-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
         .event-photo-item {
             position: relative;
             aspect-ratio: 1 / 1;
-            border-radius: 10px;
+            width: 100%;
+            display: block;
+            border-radius: 13px;
             overflow: hidden;
-            background: #0d161a;
-            border: 1px solid var(--border-color);
+            background: linear-gradient(145deg, #162429, #0c1417);
+            border: 1px solid rgba(229, 172, 49, 0.2);
             padding: 0;
             cursor: pointer;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
         }
-        .event-photo-item:hover {
-            transform: translateY(-3px);
+        .event-photos-grid.ratio-portrait .event-photo-item {
+            aspect-ratio: 3 / 4;
+        }
+        .event-photos-grid.ratio-landscape .event-photo-item {
+            aspect-ratio: 4 / 3;
+        }
+        .event-photos-grid.ratio-square .event-photo-item {
+            aspect-ratio: 1 / 1;
+        }
+
+        .event-photo-item:hover,
+        .event-photo-item:focus-visible {
+            transform: translateY(-4px);
             border-color: var(--accent-gold);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.44), 0 0 18px rgba(229, 172, 49, 0.16);
+            outline: none;
         }
-        .event-photo-item img {
+        .event-photo-item img.photo-ambient {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
             width: 100%;
             height: 100%;
+            object-fit: cover;
+            filter: blur(18px) saturate(1.15) brightness(0.42);
+            transform: scale(1.2);
+            pointer-events: none;
+        }
+        .event-photo-item img.photo-main {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .event-photo-item.fit-ambient img.photo-main {
             object-fit: contain;
-            background: #0d161a;
+            padding: 8px;
+        }
+        .event-photo-item:hover img.photo-main {
+            transform: scale(1.05);
+        }
+        .event-photo-item.fit-ambient:hover img.photo-main {
+            transform: scale(1.02);
+        }
+
+        .event-photo-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: linear-gradient(180deg, transparent 58%, rgba(12, 20, 23, 0.56) 100%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+        .event-photo-item:hover::after,
+        .event-photo-item:focus-visible::after {
+            opacity: 1;
         }
         .event-photo-zoom {
             position: absolute;
-            right: 8px;
-            bottom: 8px;
-            width: 30px;
-            height: 30px;
+            right: 10px;
+            bottom: 10px;
+            z-index: 3;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            background: rgba(18, 29, 33, 0.85);
-            border: 1px solid rgba(229, 172, 49, 0.5);
-            color: var(--accent-gold);
-            font-size: 0.75rem;
+            background: rgba(18, 29, 33, 0.9);
+            border: 1px solid rgba(245, 214, 138, 0.58);
+            color: var(--accent-champagne);
+            font-size: 0.78rem;
             display: flex;
             align-items: center;
             justify-content: center;
             opacity: 0;
-            transition: opacity 0.2s ease;
+            transform: scale(0.9);
+            transition: opacity 0.24s ease, transform 0.24s ease;
         }
         .event-photo-item:hover .event-photo-zoom,
         .event-photo-item:focus-visible .event-photo-zoom {
             opacity: 1;
+            transform: scale(1);
         }
 
         /* --- STATUS BOX --- */
@@ -794,10 +1206,11 @@
         }
         .contact-card,
         .booking-card {
-            background: var(--bg-card);
+            background: linear-gradient(170deg, rgba(28, 44, 50, 0.88), rgba(19, 30, 35, 0.95));
             border: 1px solid var(--border-color);
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 28px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
         .contact-card h3,
         .booking-card h3 {
@@ -1034,7 +1447,7 @@
         .lb-thumb img {
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
         }
 
         /* --- FOOTER --- */
@@ -1072,23 +1485,9 @@
             }
             .hero { padding: 56px 0 46px; }
         }
-        @media (max-width: 760px) {
-            .pkg-modal-dialog {
-                grid-template-columns: 1fr;
-                max-height: 92vh;
-                overflow-y: auto;
-            }
-            .pkg-modal-media {
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-                min-height: 220px;
-                max-height: 38vh;
-            }
-            .pkg-modal-media img { max-height: 38vh; }
-            .pkg-modal-info {
-                max-height: none;
-                overflow-y: visible;
-                padding: 20px;
+        @media (max-width: 820px) {
+            .event-photos-grid.cols-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
         @media (max-width: 720px) {
@@ -1115,11 +1514,28 @@
             }
         }
         @media (max-width: 640px) {
-            .event-block { padding: 16px; }
-            .event-photos-grid {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+                gap: 18px;
+            }
+            .event-block { padding: 16px; border-radius: 16px; }
+            .event-photos-grid.cols-1 {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .event-photos-grid.cols-2,
+            .event-photos-grid.cols-3,
+            .event-photos-grid.cols-4 {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 10px;
             }
+            .pkg-modal-info { padding: 18px 18px 20px; }
+            .pkg-modal-media { padding: 14px; }
+            .pkg-modal-media img { max-height: 40vh; }
+            .pkg-modal-actions { padding: 12px 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .price-card { animation: none; }
+            *, *::before, *::after { transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
@@ -1201,7 +1617,7 @@
                 <div class="section-header">
                     <span class="section-kicker">Daftar Harga</span>
                     <h2>Pricelist Layanan Photobooth</h2>
-                    <p>Klik <strong>View Detail</strong> pada paket pilihan Anda untuk melihat harga, deskripsi, dan benefit lengkap yang didapat.</p>
+                    <p>Pilih paket dan klik <strong>View Detail</strong> untuk melihat gambar penuh, harga, serta benefit lengkap yang didapat.</p>
                 </div>
 
                 <div class="main-tabs" role="tablist" aria-label="Kategori Pricelist">
@@ -1345,21 +1761,25 @@
         </a>
     </div>
 
-    <!-- PACKAGE DETAIL MODAL -->
+    <!-- PACKAGE DETAIL MODAL (GAMBAR DI ATAS, DETAIL DI BAWAH) -->
     <div class="pkg-modal" id="pkgDetailModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pkgModalTitle">
         <div class="pkg-modal-dialog">
             <button type="button" class="pkg-modal-close" id="pkgModalClose" aria-label="Tutup detail paket">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div class="pkg-modal-media" id="pkgModalMedia"></div>
-            <div class="pkg-modal-info">
-                <span class="card-badge" id="pkgModalBadge">Photobooth</span>
-                <h3 class="pkg-modal-title" id="pkgModalTitle">-</h3>
-                <div class="pkg-modal-price" id="pkgModalPrice">Rp 0</div>
-                <div class="pkg-modal-section-label">Detail &amp; Benefit yang Didapat</div>
-                <div class="pkg-modal-desc" id="pkgModalDesc"></div>
-                <div class="pkg-modal-actions" id="pkgModalActions"></div>
+            <div class="pkg-modal-scroll" id="pkgModalScroll">
+                <div class="pkg-modal-media" id="pkgModalMedia"></div>
+                <div class="pkg-modal-info">
+                    <span class="card-badge" id="pkgModalBadge">Photobooth</span>
+                    <h3 class="pkg-modal-title" id="pkgModalTitle">-</h3>
+                    <div class="pkg-modal-price" id="pkgModalPrice">Rp 0</div>
+                    <div class="pkg-modal-section-label">
+                        <i class="fa-solid fa-sparkles"></i> Detail &amp; Benefit yang Didapat
+                    </div>
+                    <div class="pkg-modal-desc" id="pkgModalDesc"></div>
+                </div>
             </div>
+            <div class="pkg-modal-actions" id="pkgModalActions"></div>
         </div>
     </div>
 
@@ -1416,9 +1836,9 @@
         const ADMIN_WA = '6285604613503';
         const PB_SUB_KEYS = ['qr_only', 'limited_print', 'unlimited_print'];
         const PB_SUB_META = {
-            qr_only: { label: 'Photobooth QR', icon: 'fa-qrcode' },
-            limited_print: { label: 'Photobooth Limited Print', icon: 'fa-print' },
-            unlimited_print: { label: 'Photobooth Unlimited Print', icon: 'fa-infinity' }
+            qr_only: { label: 'Photobooth QR', shortLabel: 'QR Softcopy', icon: 'fa-qrcode' },
+            limited_print: { label: 'Photobooth Limited Print', shortLabel: 'Limited Print', icon: 'fa-print' },
+            unlimited_print: { label: 'Photobooth Unlimited Print', shortLabel: 'Unlimited Print', icon: 'fa-infinity' }
         };
 
         const state = {
@@ -1651,7 +2071,32 @@
             return wrap;
         }
 
-        function createSafeImg(url, alt, { driveFileId = '', width = 1200, eager = false, placeholderIcon = 'fa-image', placeholderText = 'ARLENS.ID' } = {}) {
+        function applyAmbientFallback(containerEl, imgEl, isData) {
+            if (!containerEl || !imgEl) return;
+            containerEl.classList.add('fit-ambient');
+            let bg = containerEl.querySelector('img.photo-ambient');
+            if (!bg) {
+                bg = document.createElement('img');
+                bg.className = 'photo-ambient';
+                bg.alt = '';
+                bg.setAttribute('aria-hidden', 'true');
+                if (!isData) bg.referrerPolicy = 'no-referrer';
+                containerEl.insertBefore(bg, imgEl);
+            }
+            const src = imgEl.currentSrc || imgEl.src;
+            if (src && bg.src !== src) {
+                bg.src = src;
+            }
+        }
+
+        function removeAmbientFallback(containerEl) {
+            if (!containerEl) return;
+            containerEl.classList.remove('fit-ambient');
+            const bg = containerEl.querySelector('img.photo-ambient');
+            if (bg) bg.remove();
+        }
+
+        function createSafeImg(url, alt, { driveFileId = '', width = 1200, eager = false, className = '', placeholderIcon = 'fa-image', placeholderText = 'ARLENS.ID', onLoad = null } = {}) {
             const { list, isData } = buildImageCandidates(url, driveFileId, width);
 
             if (!list.length) {
@@ -1659,11 +2104,16 @@
             }
 
             const img = document.createElement('img');
+            if (className) img.className = className;
             img.alt = alt || 'ARLENS.ID';
             img.loading = eager ? 'eager' : 'lazy';
             img.decoding = 'async';
             if (!isData) {
                 img.referrerPolicy = 'no-referrer';
+            }
+
+            if (typeof onLoad === 'function') {
+                img.addEventListener('load', () => onLoad(img, isData));
             }
 
             let step = 0;
@@ -1674,6 +2124,7 @@
                 } else {
                     const parent = img.parentElement;
                     if (parent) {
+                        removeAmbientFallback(parent);
                         parent.replaceChild(createMediaPlaceholder(placeholderIcon, 'Gambar belum tersedia'), img);
                     }
                 }
@@ -1712,11 +2163,12 @@
                     currentList.className = 'desc-list';
                 }
                 const li = document.createElement('li');
-                const icon = document.createElement('i');
-                icon.className = 'fa-solid fa-check';
+                const badge = document.createElement('span');
+                badge.className = 'check-badge';
+                badge.innerHTML = '<i class="fa-solid fa-check"></i>';
                 const span = document.createElement('span');
                 span.textContent = content;
-                li.appendChild(icon);
+                li.appendChild(badge);
                 li.appendChild(span);
                 currentList.appendChild(li);
             };
@@ -1862,12 +2314,18 @@
                 const pkgId = card.dataset.pkgId;
                 const entry = state.cart.get(pkgId);
                 card.classList.toggle('selected', Boolean(entry));
+
+                const pill = card.querySelector('.card-selected-pill');
+                if (pill && entry) {
+                    pill.innerHTML = `<i class="fa-solid fa-check"></i> ${entry.qty}x Dipilih`;
+                }
+
                 const detailBtn = card.querySelector('.btn-detail');
                 if (detailBtn) {
                     if (entry) {
-                        detailBtn.innerHTML = `<i class="fa-solid fa-check"></i> View Detail (${entry.qty}x)`;
+                        detailBtn.innerHTML = `<span>View Detail (${entry.qty}x)</span><i class="fa-solid fa-check"></i>`;
                     } else {
-                        detailBtn.innerHTML = '<i class="fa-regular fa-eye"></i> View Detail';
+                        detailBtn.innerHTML = '<span>View Detail</span><i class="fa-solid fa-arrow-right"></i>';
                     }
                 }
             });
@@ -1995,6 +2453,7 @@
 
         // --- PACKAGE DETAIL MODAL ---
         const pkgDetailModal = document.getElementById('pkgDetailModal');
+        const pkgModalScroll = document.getElementById('pkgModalScroll');
 
         function openPackageDetail(pkg) {
             state.activeDetailPkgId = pkg.id;
@@ -2037,6 +2496,7 @@
 
             pkgDetailModal.classList.add('open');
             pkgDetailModal.setAttribute('aria-hidden', 'false');
+            pkgModalScroll.scrollTop = 0;
             syncBodyScrollLock();
         }
 
@@ -2052,12 +2512,13 @@
             if (e.target === pkgDetailModal) closePackageDetail();
         });
 
-        // --- PRICELIST RENDERING (THUMBNAIL + JUDUL + VIEW DETAIL) ---
-        function buildPackageCard(pkg) {
+        // --- PRICELIST RENDERING (KARTU ESTETIK: THUMBNAIL + JUDUL + VIEW DETAIL) ---
+        function buildPackageCard(pkg, idx = 0) {
             const entry = state.cart.get(pkg.id);
             const card = document.createElement('article');
             card.className = `price-card${entry ? ' selected' : ''}`;
             card.dataset.pkgId = pkg.id;
+            card.style.animationDelay = `${Math.min(idx, 8) * 55}ms`;
 
             const media = document.createElement('div');
             media.className = 'card-media';
@@ -2065,29 +2526,61 @@
                 driveFileId: pkg.driveFileId,
                 width: 900,
                 eager: true,
+                className: 'photo-main',
                 placeholderIcon: pkg.kategori === 'additional' ? 'fa-puzzle-piece' : 'fa-camera-retro',
-                placeholderText: pkg.kategori === 'additional' ? 'Additional Package' : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth')
+                placeholderText: pkg.kategori === 'additional' ? 'Additional Package' : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth'),
+                onLoad: (imgEl, isData) => {
+                    if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+                    const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+                    if (ratio > 1.72 || ratio < 0.58) {
+                        applyAmbientFallback(media, imgEl, isData);
+                    }
+                }
             }));
+
+            ['tl', 'tr', 'bl', 'br'].forEach(pos => {
+                const corner = document.createElement('span');
+                corner.className = `vf-corner ${pos}`;
+                corner.setAttribute('aria-hidden', 'true');
+                media.appendChild(corner);
+            });
+
+            const selectedPill = document.createElement('span');
+            selectedPill.className = 'card-selected-pill';
+            selectedPill.innerHTML = entry ? `<i class="fa-solid fa-check"></i> ${entry.qty}x Dipilih` : '';
+            media.appendChild(selectedPill);
 
             const body = document.createElement('div');
             body.className = 'card-body';
+
+            const eyebrow = document.createElement('span');
+            eyebrow.className = 'card-eyebrow';
+            eyebrow.textContent = pkg.kategori === 'additional'
+                ? 'Additional'
+                : (PB_SUB_META[pkg.subkategori]?.shortLabel || 'Photobooth');
 
             const title = document.createElement('h3');
             title.className = 'card-title';
             title.textContent = pkg.name;
 
+            const divider = document.createElement('div');
+            divider.className = 'card-divider';
+            divider.setAttribute('aria-hidden', 'true');
+
             const detailBtn = document.createElement('button');
             detailBtn.type = 'button';
-            detailBtn.className = 'btn btn-outline btn-sm btn-detail';
+            detailBtn.className = 'btn-detail';
             detailBtn.innerHTML = entry
-                ? `<i class="fa-solid fa-check"></i> View Detail (${entry.qty}x)`
-                : '<i class="fa-regular fa-eye"></i> View Detail';
+                ? `<span>View Detail (${entry.qty}x)</span><i class="fa-solid fa-check"></i>`
+                : '<span>View Detail</span><i class="fa-solid fa-arrow-right"></i>';
             detailBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 openPackageDetail(pkg);
             });
 
+            body.appendChild(eyebrow);
             body.appendChild(title);
+            body.appendChild(divider);
             body.appendChild(detailBtn);
 
             card.appendChild(media);
@@ -2126,7 +2619,7 @@
                 grid.appendChild(wrap);
                 return;
             }
-            items.forEach(pkg => grid.appendChild(buildPackageCard(pkg)));
+            items.forEach((pkg, idx) => grid.appendChild(buildPackageCard(pkg, idx)));
         }
 
         function renderAdditionalGrid() {
@@ -2140,7 +2633,7 @@
                 grid.appendChild(wrap);
                 return;
             }
-            items.forEach(pkg => grid.appendChild(buildPackageCard(pkg)));
+            items.forEach((pkg, idx) => grid.appendChild(buildPackageCard(pkg, idx)));
         }
 
         function switchPriceTab(tabName) {
@@ -2248,7 +2741,50 @@
             }
         }
 
-        // --- PORTFOLIO: LANGSUNG TAMPILKAN HASIL PHOTOBOOTH PER EVENT (TERBARU DI ATAS) ---
+        // --- PORTFOLIO: GRID RAPI, KOLOM SEIMBANG & PAS DENGAN KOTAK ---
+        function getGridColsClass(count) {
+            if (count <= 1) return 'cols-1';
+            if (count === 2) return 'cols-2';
+            if (count === 3 || count === 5 || count === 6) return 'cols-3';
+            return 'cols-4';
+        }
+
+        function evaluateEventFit(gridEl, entries) {
+            let portrait = 0;
+            let landscape = 0;
+            let square = 0;
+
+            entries.forEach(entry => {
+                if (!entry.ratio) return;
+                if (entry.ratio < 0.85) portrait += 1;
+                else if (entry.ratio > 1.22) landscape += 1;
+                else square += 1;
+            });
+
+            gridEl.classList.remove('ratio-portrait', 'ratio-landscape', 'ratio-square');
+            let boxRatio = 1;
+            if (portrait > landscape && portrait >= square) {
+                gridEl.classList.add('ratio-portrait');
+                boxRatio = 0.75; // 3:4
+            } else if (landscape > portrait && landscape >= square) {
+                gridEl.classList.add('ratio-landscape');
+                boxRatio = 4 / 3; // 4:3
+            } else {
+                gridEl.classList.add('ratio-square');
+                boxRatio = 1; // 1:1
+            }
+
+            entries.forEach(entry => {
+                if (!entry.ratio || !entry.img) return;
+                const cropFactor = Math.max(entry.ratio / boxRatio, boxRatio / entry.ratio);
+                if (cropFactor > 1.62) {
+                    applyAmbientFallback(entry.btn, entry.img, entry.isData);
+                } else {
+                    removeAmbientFallback(entry.btn);
+                }
+            });
+        }
+
         function renderPortfolio() {
             const feed = document.getElementById('portfolioFeed');
             feed.innerHTML = '';
@@ -2265,6 +2801,13 @@
                 const header = document.createElement('div');
                 header.className = 'event-header';
 
+                const titleWrap = document.createElement('div');
+                titleWrap.className = 'event-title-wrap';
+
+                const eventIcon = document.createElement('div');
+                eventIcon.className = 'event-icon';
+                eventIcon.innerHTML = '<i class="fa-solid fa-camera-retro"></i>';
+
                 const titleGroup = document.createElement('div');
                 const title = document.createElement('h3');
                 title.className = 'event-title';
@@ -2278,21 +2821,25 @@
                     const dateEl = document.createElement('span');
                     dateEl.className = 'event-date';
                     dateEl.innerHTML = '<i class="fa-regular fa-calendar"></i> ';
-                    const dateText = document.createTextNode(dateLabel);
-                    dateEl.appendChild(dateText);
+                    dateEl.appendChild(document.createTextNode(dateLabel));
                     meta.appendChild(dateEl);
                     titleGroup.appendChild(meta);
                 }
+
+                titleWrap.appendChild(eventIcon);
+                titleWrap.appendChild(titleGroup);
 
                 const countBadge = document.createElement('span');
                 countBadge.className = 'event-count-badge';
                 countBadge.innerHTML = `<i class="fa-regular fa-images"></i> ${album.photos.length} Foto`;
 
-                header.appendChild(titleGroup);
+                header.appendChild(titleWrap);
                 header.appendChild(countBadge);
 
                 const photosGrid = document.createElement('div');
-                photosGrid.className = 'event-photos-grid';
+                photosGrid.className = `event-photos-grid ${getGridColsClass(album.photos.length)} ratio-square`;
+
+                const fitEntries = [];
 
                 album.photos.forEach((photo, photoIdx) => {
                     const btn = document.createElement('button');
@@ -2300,13 +2847,25 @@
                     btn.className = 'event-photo-item';
                     btn.setAttribute('aria-label', `Perbesar foto ${photoIdx + 1} dari ${album.eventName}`);
 
-                    btn.appendChild(createSafeImg(photo.url, `${album.eventName} - Foto ${photoIdx + 1}`, {
+                    const entry = { btn, img: null, isData: false, ratio: 0 };
+                    fitEntries.push(entry);
+
+                    const imgEl = createSafeImg(photo.url, `${album.eventName} - Foto ${photoIdx + 1}`, {
                         driveFileId: photo.fileId,
                         width: 900,
                         eager: albumIdx < 2,
+                        className: 'photo-main',
                         placeholderIcon: 'fa-image',
-                        placeholderText: 'Foto belum tersedia'
-                    }));
+                        placeholderText: 'Foto belum tersedia',
+                        onLoad: (loadedImg, isData) => {
+                            if (!loadedImg.naturalWidth || !loadedImg.naturalHeight) return;
+                            entry.img = loadedImg;
+                            entry.isData = isData;
+                            entry.ratio = loadedImg.naturalWidth / loadedImg.naturalHeight;
+                            evaluateEventFit(photosGrid, fitEntries);
+                        }
+                    });
+                    btn.appendChild(imgEl);
 
                     const zoomIcon = document.createElement('span');
                     zoomIcon.className = 'event-photo-zoom';

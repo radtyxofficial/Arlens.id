@@ -3583,10 +3583,11 @@
         }
     </script>
 
-    <!-- PATCH OTOMATIS: PORTOFOLIO GOOGLE DRIVE (3 LINK FOTO / 1 FOLDER) -->
+    <!-- PATCH OTOMATIS: PORTOFOLIO GOOGLE DRIVE + EDIT PORTOFOLIO + KALENDER EVENT -->
     <script type="module">
         import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, deleteDoc, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
         // OPSIONAL: Tempel URL Web App Google Apps Script di sini agar otomatis terisi di semua HP/laptop
         const DEFAULT_DRIVE_SCRIPT_URL = "";
@@ -3594,19 +3595,26 @@
         (function initGDrivePortfolioPatch() {
             const panel = document.getElementById('kelola-portofolio');
             if (!panel) {
-                console.warn('Patch Drive dilewati: panel #kelola-portofolio tidak ditemukan.');
+                console.warn('Patch Portofolio dilewati: panel #kelola-portofolio tidak ditemukan.');
                 return;
             }
             if (!getApps().length) {
-                console.warn('Patch Drive dilewati: Firebase belum siap atau versi SDK berbeda dari 10.4.0.');
+                console.warn('Patch Portofolio dilewati: Firebase belum siap atau versi SDK berbeda dari 10.4.0.');
                 return;
             }
 
             const app = getApp();
             const db = getFirestore(app);
+            const auth = getAuth(app);
             const SCRIPT_STORAGE_KEY = 'arlens_gdrive_script_url';
 
-            // Simpan opsi kategori yang sudah ada di file GitHub kamu agar tidak ada yang hilang
+            const HARI_INDO_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            const HARI_INDO_LONG = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const BULAN_INDO = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const BULAN_INDO_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const FALLBACK_IMG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" fill="#172429"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#a0aab0" font-family="sans-serif" font-size="14">Gambar tidak tersedia</text></svg>');
+
+            // Simpan opsi kategori yang sudah ada di halaman agar tidak ada yang hilang
             const oldKategori = document.getElementById('portKategori');
             const categoryOptions = oldKategori && oldKategori.options.length
                 ? Array.from(oldKategori.options).map(o => ({ value: o.value, label: o.textContent.trim() }))
@@ -3616,21 +3624,119 @@
                     { value: 'undangan', label: 'Undangan Digital' }
                 ];
 
-            // Inject CSS khusus panel Google Drive
+            const categoryLabelMap = Object.fromEntries(categoryOptions.map(o => [o.value, o.label]));
+
+            // Inject CSS khusus panel Portofolio, Edit & Kalender Event
             if (!document.getElementById('gdPortfolioStyle')) {
                 const style = document.createElement('style');
                 style.id = 'gdPortfolioStyle';
                 style.textContent = `
+                    .gd-sub-tabs {
+                        display: flex; gap: 10px; flex-wrap: wrap;
+                        margin-bottom: 22px; padding-bottom: 14px;
+                        border-bottom: 1px solid var(--border-color, rgba(183, 120, 92, 0.25));
+                    }
+                    .gd-sub-tab-btn {
+                        padding: 10px 18px; border-radius: 8px; cursor: pointer;
+                        font-weight: 700; font-size: 0.86rem; transition: 0.2s ease;
+                        background: var(--bg-input, #2a3338); color: var(--text-muted, #a0aab0);
+                        border: 1px solid var(--border-color, rgba(183, 120, 92, 0.25));
+                        display: inline-flex; align-items: center; gap: 8px;
+                    }
+                    .gd-sub-tab-btn:hover { border-color: var(--accent-gold, #e5ac31); color: var(--text-cream, #edebde); }
+                    .gd-sub-tab-btn.active {
+                        background: var(--accent-gold, #e5ac31); color: #121d21;
+                        border-color: var(--accent-gold, #e5ac31);
+                    }
+                    .gd-sub-count {
+                        background: rgba(255,255,255,0.14); color: inherit;
+                        font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+                    }
+                    .gd-sub-tab-btn.active .gd-sub-count { background: rgba(18, 29, 33, 0.18); color: #121d21; }
+                    .gd-subpanel { display: none; }
+                    .gd-subpanel.active { display: block; }
+
                     .gd-notice {
                         padding: 11px 14px; border-radius: 8px; margin-bottom: 16px;
-                        background: rgba(229, 172, 49, 0.12); border: 1px solid rgba(229, 172, 49, 0.35);
-                        color: var(--text-cream, #f5efe6); font-size: 0.84rem; line-height: 1.45;
+                        background: rgba(229, 172, 49, 0.1); border: 1px solid rgba(229, 172, 49, 0.35);
+                        color: var(--text-cream, #edebde); font-size: 0.84rem; line-height: 1.48;
                     }
-                    .gd-mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 16px; }
+                    .gd-edit-banner {
+                        display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+                        padding: 12px 15px; border-radius: 10px; margin-bottom: 18px;
+                        background: rgba(52, 152, 219, 0.14); border: 1px solid rgba(52, 152, 219, 0.5);
+                        color: var(--text-cream, #edebde); font-size: 0.86rem;
+                    }
+                    .gd-edit-banner.show { display: flex; }
+
+                    .gd-calendar-fields {
+                        background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color, rgba(183, 120, 92, 0.25));
+                        border-radius: 10px; padding: 16px; margin-bottom: 16px;
+                    }
+                    .gd-calendar-fields-title {
+                        font-size: 0.86rem; font-weight: 800; color: var(--accent-gold, #e5ac31);
+                        margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+                    }
+                    .gd-checkbox-row {
+                        display: flex; align-items: center; gap: 9px; margin-top: 6px;
+                        font-size: 0.84rem; color: var(--text-cream, #edebde); cursor: pointer;
+                    }
+                    .gd-checkbox-row input[type="checkbox"] {
+                        width: 17px; height: 17px; accent-color: var(--accent-gold, #e5ac31); cursor: pointer;
+                    }
+
+                    .gd-existing-box {
+                        display: none; background: rgba(0, 0, 0, 0.24);
+                        border: 1px dashed rgba(52, 152, 219, 0.5); border-radius: 10px;
+                        padding: 14px; margin-bottom: 16px;
+                    }
+                    .gd-existing-box.show { display: block; }
+                    .gd-existing-header {
+                        display: flex; justify-content: space-between; align-items: center;
+                        gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+                    }
+                    .gd-existing-grid {
+                        display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px;
+                    }
+                    .gd-existing-grid.dimmed { opacity: 0.45; }
+                    .gd-existing-card {
+                        position: relative; background: var(--bg-card, #172429);
+                        border: 1px solid var(--border-color, rgba(183, 120, 92, 0.25));
+                        border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 6px;
+                    }
+                    .gd-existing-card img {
+                        width: 100%; height: 100px; object-fit: cover; border-radius: 6px; background: rgba(0,0,0,0.3);
+                    }
+                    .gd-existing-badge {
+                        position: absolute; top: 10px; left: 10px;
+                        background: var(--accent-gold, #e5ac31); color: #121d21;
+                        font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+                    }
+                    .gd-existing-actions {
+                        display: flex; gap: 4px; flex-wrap: wrap; justify-content: space-between;
+                    }
+                    .gd-existing-actions button {
+                        padding: 4px 7px; font-size: 0.72rem; border-radius: 6px; border: 1px solid var(--border-color, rgba(255,255,255,0.14));
+                        background: var(--bg-input, #2a3338); color: var(--text-cream, #edebde); cursor: pointer; font-weight: 700;
+                    }
+                    .gd-existing-actions button.gd-ex-del { background: rgba(231, 76, 60, 0.2); border-color: rgba(231, 76, 60, 0.45); color: #ec7063; }
+                    .gd-existing-actions button.gd-ex-cover { background: rgba(229, 172, 49, 0.16); border-color: rgba(229, 172, 49, 0.45); color: var(--accent-gold, #e5ac31); }
+                    .gd-existing-actions button:disabled { opacity: 0.35; cursor: not-allowed; }
+                    .gd-photo-mode-radios {
+                        display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px;
+                        border-top: 1px solid rgba(255,255,255,0.08);
+                    }
+                    .gd-photo-mode-radios label {
+                        display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+                        font-size: 0.82rem; font-weight: 600; color: var(--text-cream, #edebde); margin: 0;
+                    }
+
+                    .gd-mode-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 14px; }
                     .gd-tab-btn {
-                        padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.86rem;
-                        background: var(--bg-input, #2a3338); color: var(--text-cream, #f5efe6);
+                        padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.84rem;
+                        background: var(--bg-input, #2a3338); color: var(--text-cream, #edebde);
                         border: 1px solid var(--border-color, rgba(255,255,255,0.14)); transition: 0.2s ease;
+                        display: inline-flex; align-items: center; gap: 7px;
                     }
                     .gd-tab-btn.active {
                         background: var(--accent-gold, #e5ac31); color: #121d21; border-color: var(--accent-gold, #e5ac31);
@@ -3640,140 +3746,492 @@
                         background: rgba(0,0,0,0.2); border: 1px solid var(--border-color, rgba(255,255,255,0.12));
                         border-radius: 10px; padding: 12px;
                     }
-                    .gd-hint { font-size: 0.76rem; color: var(--text-muted, #9fb0b5); margin-top: 6px; line-height: 1.35; }
+                    .gd-hint { font-size: 0.77rem; color: var(--text-muted, #a0aab0); margin-top: 6px; line-height: 1.4; }
                     .gd-hint.ok { color: #58d68d; }
                     .gd-hint.err { color: #ec7063; }
                     .gd-preview-img {
                         display: none; width: 100%; height: 150px; object-fit: cover; border-radius: 8px;
                         margin-top: 10px; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color, rgba(255,255,255,0.12));
                     }
-                    .gd-folder-toolbar {
-                        display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0;
-                    }
-                    .gd-folder-grid {
-                        display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; margin-top: 10px;
-                    }
+                    .gd-folder-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+                    .gd-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; margin-top: 10px; }
                     .gd-folder-item {
                         position: relative; border-radius: 8px; overflow: hidden; cursor: pointer;
                         background: rgba(0,0,0,0.25); border: 2px solid transparent; padding: 6px;
                     }
                     .gd-folder-item.selected { border-color: var(--accent-gold, #e5ac31); }
-                    .gd-folder-item img {
-                        width: 100%; height: 105px; object-fit: cover; border-radius: 6px; display: block;
-                    }
+                    .gd-folder-item img { width: 100%; height: 105px; object-fit: cover; border-radius: 6px; display: block; }
                     .gd-folder-item label {
                         display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.74rem;
-                        color: var(--text-cream, #f5efe6); cursor: pointer; word-break: break-word;
+                        color: var(--text-cream, #edebde); cursor: pointer; word-break: break-word;
                     }
-                    .gd-divider {
-                        border: 0; border-top: 1px solid var(--border-color, rgba(255,255,255,0.12)); margin: 24px 0 18px;
+                    .gd-divider { border: 0; border-top: 1px solid var(--border-color, rgba(255,255,255,0.12)); margin: 24px 0 18px; }
+
+                    /* TOOLBAR & DAFTAR ALBUM */
+                    .gd-list-toolbar {
+                        display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 10px;
+                        margin: 14px 0 10px; align-items: center;
                     }
                     .gd-album-list {
-                        display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px;
+                        display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; margin-top: 12px;
                     }
                     .gd-album-card {
                         background: rgba(0,0,0,0.22); border: 1px solid var(--border-color, rgba(255,255,255,0.12));
                         border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+                        transition: border-color 0.2s ease, transform 0.2s ease;
                     }
-                    .gd-album-cover { width: 100%; height: 140px; object-fit: cover; background: rgba(0,0,0,0.3); }
-                    .gd-album-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-                    .gd-album-title { font-weight: 700; color: var(--text-cream, #f5efe6); font-size: 0.92rem; }
-                    .gd-album-meta { font-size: 0.76rem; color: var(--text-muted, #9fb0b5); }
+                    .gd-album-card:hover { border-color: rgba(229, 172, 49, 0.55); transform: translateY(-2px); }
+                    .gd-album-card.is-editing { border-color: var(--accent-blue, #3498db); box-shadow: 0 0 0 1px rgba(52, 152, 219, 0.45); }
+                    .gd-album-cover-wrap { position: relative; width: 100%; height: 150px; background: rgba(0,0,0,0.35); overflow: hidden; }
+                    .gd-album-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+                    .gd-cover-tag {
+                        position: absolute; top: 8px; left: 8px;
+                        padding: 3px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 800;
+                        background: rgba(18, 29, 33, 0.85); color: var(--accent-gold, #e5ac31);
+                        border: 1px solid rgba(229, 172, 49, 0.45);
+                    }
+                    .gd-cover-status {
+                        position: absolute; top: 8px; right: 8px;
+                        padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+                    }
+                    .gd-cover-status.ok { background: rgba(46, 204, 113, 0.9); color: #0e1c14; }
+                    .gd-cover-status.gold { background: rgba(229, 172, 49, 0.92); color: #121d21; }
+                    .gd-cover-status.muted { background: rgba(60, 70, 75, 0.9); color: #edebde; }
+                    .gd-album-body { padding: 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+                    .gd-album-title { font-weight: 700; color: var(--text-cream, #edebde); font-size: 0.95rem; line-height: 1.3; }
+                    .gd-album-date { font-size: 0.79rem; font-weight: 700; color: var(--accent-gold, #e5ac31); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+                    .gd-album-date.missing { color: #ec7063; }
+                    .gd-album-loc { font-size: 0.76rem; color: var(--text-muted, #a0aab0); display: flex; align-items: center; gap: 6px; }
+                    .gd-album-meta { font-size: 0.75rem; color: var(--text-muted, #a0aab0); }
+                    .gd-album-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+                    .gd-album-actions .btn { flex: 1; justify-content: center; min-width: 72px; }
+
+                    /* KALENDER EVENT */
+                    .gd-cal-stats {
+                        display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px;
+                    }
+                    .gd-cal-stat {
+                        background: var(--bg-input, #2a3338); border: 1px solid var(--border-color, rgba(183, 120, 92, 0.25));
+                        border-radius: 10px; padding: 13px 15px;
+                    }
+                    .gd-cal-stat.clickable { cursor: pointer; transition: border-color 0.2s; }
+                    .gd-cal-stat.clickable:hover { border-color: var(--accent-gold, #e5ac31); }
+                    .gd-cal-stat-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted, #a0aab0); letter-spacing: 0.35px; }
+                    .gd-cal-stat-val { font-size: 1.35rem; font-weight: 800; color: var(--text-cream, #edebde); margin-top: 4px; }
+                    .gd-cal-stat.gold .gd-cal-stat-val { color: var(--accent-gold, #e5ac31); }
+                    .gd-cal-stat.green .gd-cal-stat-val { color: #58d68d; }
+                    .gd-cal-stat.red .gd-cal-stat-val { color: #ec7063; }
+
+                    .gd-cal-toolbar {
+                        display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+                        background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color, rgba(183, 120, 92, 0.25));
+                        border-radius: 10px; padding: 12px 15px; margin-bottom: 12px;
+                    }
+                    .gd-cal-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+                    .gd-cal-month-label {
+                        font-size: 1.08rem; font-weight: 800; color: var(--accent-gold, #e5ac31);
+                        min-width: 155px; text-align: center;
+                    }
+                    .gd-cal-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+                    .gd-cal-toggle {
+                        display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+                        border-radius: 999px; background: var(--bg-input, #2a3338); cursor: pointer;
+                        border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+                        font-size: 0.78rem; font-weight: 700; color: var(--text-cream, #edebde);
+                    }
+                    .gd-cal-toggle input { accent-color: var(--accent-gold, #e5ac31); cursor: pointer; }
+                    .gd-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+                    .gd-dot.port-selesai { background: #e5ac31; }
+                    .gd-dot.port-terjadwal { background: #2ecc71; }
+                    .gd-dot.port-hidden { background: #7f8c8d; }
+                    .gd-dot.inv { background: #3498db; }
+                    .gd-dot.kas { background: #b7785c; }
+
+                    .gd-cal-legend {
+                        display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px;
+                        font-size: 0.76rem; color: var(--text-muted, #a0aab0);
+                    }
+                    .gd-cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+                    .gd-cal-grid {
+                        display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+                        gap: 6px; margin-bottom: 20px;
+                    }
+                    .gd-cal-dow {
+                        text-align: center; font-size: 0.76rem; font-weight: 800; color: var(--accent-gold, #e5ac31);
+                        padding: 8px 4px; background: rgba(0, 0, 0, 0.28); border-radius: 6px;
+                        text-transform: uppercase; letter-spacing: 0.4px;
+                    }
+                    .gd-cal-cell {
+                        min-height: 98px; padding: 7px; border-radius: 8px; cursor: pointer;
+                        background: var(--bg-input, #2a3338);
+                        border: 1px solid rgba(183, 120, 92, 0.2);
+                        display: flex; flex-direction: column; gap: 4px; transition: border-color 0.15s ease, background 0.15s ease;
+                        min-width: 0;
+                    }
+                    .gd-cal-cell:hover { border-color: rgba(229, 172, 49, 0.65); }
+                    .gd-cal-cell.other-month { background: rgba(0, 0, 0, 0.16); opacity: 0.48; }
+                    .gd-cal-cell.today { border-color: var(--accent-gold, #e5ac31); box-shadow: inset 0 0 0 1px rgba(229, 172, 49, 0.5); }
+                    .gd-cal-cell.selected { background: rgba(229, 172, 49, 0.13); border: 1.5px solid var(--accent-gold, #e5ac31); }
+                    .gd-cal-daynum {
+                        font-size: 0.8rem; font-weight: 800; color: var(--text-cream, #edebde);
+                        display: flex; justify-content: space-between; align-items: center;
+                    }
+                    .gd-cal-today-tag {
+                        font-size: 0.6rem; background: var(--accent-gold, #e5ac31); color: #121d21;
+                        padding: 1px 5px; border-radius: 999px; font-weight: 800;
+                    }
+                    .gd-cal-pills { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+                    .gd-cal-pill {
+                        font-size: 0.69rem; font-weight: 700; padding: 2px 5px; border-radius: 4px;
+                        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;
+                    }
+                    .gd-cal-pill.port-selesai { background: rgba(229, 172, 49, 0.22); color: #f6cf73; border-left: 3px solid #e5ac31; }
+                    .gd-cal-pill.port-terjadwal { background: rgba(46, 204, 113, 0.2); color: #6be59d; border-left: 3px solid #2ecc71; }
+                    .gd-cal-pill.port-hidden { background: rgba(127, 140, 141, 0.24); color: #cbd2d5; border-left: 3px solid #7f8c8d; }
+                    .gd-cal-pill.inv { background: rgba(52, 152, 219, 0.22); color: #7cc4f5; border-left: 3px solid #3498db; }
+                    .gd-cal-pill.kas { background: rgba(183, 120, 92, 0.28); color: #f0b99e; border-left: 3px solid #b7785c; }
+                    .gd-cal-more { font-size: 0.66rem; color: var(--text-muted, #a0aab0); font-weight: 700; padding-left: 2px; }
+                    .gd-cal-dots { display: none; gap: 3px; flex-wrap: wrap; margin-top: 2px; }
+
+                    .gd-agenda-box {
+                        background: rgba(0, 0, 0, 0.22); border: 1px solid var(--border-color, rgba(183, 120, 92, 0.28));
+                        border-radius: 10px; padding: 16px; margin-bottom: 18px;
+                    }
+                    .gd-agenda-header {
+                        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+                        margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+                    }
+                    .gd-agenda-title { font-size: 1rem; font-weight: 800; color: var(--accent-gold, #e5ac31); }
+                    .gd-agenda-list { display: flex; flex-direction: column; gap: 10px; }
+                    .gd-agenda-item {
+                        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+                        background: var(--bg-input, #2a3338); border: 1px solid rgba(255,255,255,0.08);
+                        border-left: 4px solid var(--accent-gold, #e5ac31);
+                        border-radius: 8px; padding: 10px 12px;
+                    }
+                    .gd-agenda-item.port-terjadwal { border-left-color: #2ecc71; }
+                    .gd-agenda-item.port-hidden { border-left-color: #7f8c8d; }
+                    .gd-agenda-item.inv { border-left-color: #3498db; }
+                    .gd-agenda-item.kas { border-left-color: #b7785c; }
+                    .gd-agenda-thumb {
+                        width: 54px; height: 54px; border-radius: 6px; object-fit: cover;
+                        background: rgba(0,0,0,0.3); flex-shrink: 0;
+                    }
+                    .gd-agenda-info { flex: 1; min-width: 180px; }
+                    .gd-agenda-name { font-weight: 700; color: var(--text-cream, #edebde); font-size: 0.9rem; }
+                    .gd-agenda-sub { font-size: 0.77rem; color: var(--text-muted, #a0aab0); margin-top: 3px; line-height: 1.4; }
+                    .gd-agenda-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+                    .gd-agenda-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+                    @media (max-width: 900px) {
+                        .gd-list-toolbar { grid-template-columns: 1fr 1fr; }
+                    }
+                    @media (max-width: 720px) {
+                        .gd-list-toolbar { grid-template-columns: 1fr; }
+                        .gd-cal-cell { min-height: 54px; padding: 5px; }
+                        .gd-cal-pills, .gd-cal-more, .gd-cal-today-tag { display: none; }
+                        .gd-cal-dots { display: flex; }
+                        .gd-cal-month-label { min-width: 120px; font-size: 0.95rem; }
+                    }
                 `;
                 document.head.appendChild(style);
             }
 
             // Bangun ulang isi panel Kelola Portofolio
             panel.innerHTML = `
-                <h2 class="page-title">Kelola Portofolio &amp; Galeri (Google Drive)</h2>
-                <div class="gd-notice">
-                    <strong>Wajib sebelum simpan:</strong> Ubah akses file atau folder di Google Drive menjadi
-                    <strong>“Siapa saja yang memiliki link” → “Pelihat”</strong> agar foto bisa dilihat customer.
-                    Gunakan format <strong>JPG, PNG, atau WebP</strong> (hindari HEIC).
-                </div>
+                <h2 class="page-title">Kelola Portofolio &amp; Kalender Event</h2>
 
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label for="gdKategori">Pilih Kategori Galeri</label>
-                        <select class="form-control" id="gdKategori"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="gdEventName">Nama Album / Event</label>
-                        <input type="text" class="form-control" id="gdEventName" placeholder="Contoh: Wedding Rina &amp; Dimas">
-                    </div>
-                </div>
-
-                <div class="gd-mode-tabs">
-                    <button type="button" class="gd-tab-btn active" id="gdTabLinks"><i class="fa-solid fa-link"></i> 3 Link Foto Google Drive</button>
-                    <button type="button" class="gd-tab-btn" id="gdTabFolder"><i class="fa-solid fa-folder-open"></i> 1 Link Folder Google Drive</button>
-                </div>
-
-                <!-- MODE 1: 3 LINK FOTO -->
-                <div id="gdModeLinks">
-                    <p class="gd-hint" style="margin-bottom:12px;">Tempel 1–3 link foto dari Google Drive (klik kanan foto → Bagikan → Salin link). Preview akan muncul otomatis.</p>
-                    <div class="gd-slot-grid">
-                        ${[1, 2, 3].map(n => `
-                            <div class="gd-slot-card">
-                                <label for="gdLink${n}">Link Foto Google Drive ${n}</label>
-                                <input type="url" class="form-control" id="gdLink${n}" placeholder="https://drive.google.com/file/d/..." style="margin-top:6px;">
-                                <div class="gd-hint" id="gdLinkHint${n}"></div>
-                                <img id="gdLinkPrev${n}" class="gd-preview-img" alt="Preview foto ${n}" referrerpolicy="no-referrer">
-                                <button type="button" class="btn btn-danger btn-sm" id="gdLinkClear${n}" style="display:none;margin-top:8px;"><i class="fa-solid fa-trash"></i> Hapus</button>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <!-- MODE 2: 1 LINK FOLDER -->
-                <div id="gdModeFolder" style="display:none;">
-                    <div class="form-group">
-                        <label for="gdFolderUrl">Link Folder Google Drive</label>
-                        <input type="url" class="form-control" id="gdFolderUrl" placeholder="https://drive.google.com/drive/folders/...">
-                        <div class="gd-hint" id="gdFolderHint"></div>
-                    </div>
-                    <div class="form-group">
-                        <label for="gdScriptUrl">URL Web App Google Apps Script (pasang 1× saja)</label>
-                        <input type="url" class="form-control" id="gdScriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
-                        <div class="gd-hint">Wajib diisi agar website bisa membaca daftar foto di dalam folder Drive. Otomatis tersimpan di browser ini.</div>
-                    </div>
-                    <div class="gd-folder-toolbar">
-                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnReadFolder" style="padding:9px 14px;border-radius:8px;cursor:pointer;">
-                            <i class="fa-solid fa-rotate"></i> Baca Isi Folder
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPick3" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Pilih 3 Pertama</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPickAll" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Pilih Semua</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPickNone" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Kosongkan</button>
-                    </div>
-                    <div class="gd-hint" id="gdFolderSummary"></div>
-                    <div class="gd-folder-grid" id="gdFolderGrid"></div>
-                </div>
-
-                <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" id="gdBtnSave"><i class="fa-solid fa-floppy-disk"></i> Simpan Album Portofolio</button>
-                </div>
-                <p id="statusPort" class="status-msg" role="status" aria-live="polite"></p>
-
-                <hr class="gd-divider">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <h3 style="margin:0;color:var(--text-cream,#f5efe6);font-size:1.05rem;">Daftar Album Tersimpan</h3>
-                    <button type="button" class="btn btn-secondary btn-sm" id="gdBtnRefreshList" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
-                        <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang
+                <div class="gd-sub-tabs" role="tablist">
+                    <button type="button" class="gd-sub-tab-btn active" id="gdSubTabAlbums" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-images"></i> Kelola &amp; Edit Portofolio
+                        <span class="gd-sub-count" id="gdAlbumCountBadge">0</span>
+                    </button>
+                    <button type="button" class="gd-sub-tab-btn" id="gdSubTabCalendar" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-calendar-days"></i> Kalender Event
+                        <span class="gd-sub-count" id="gdCalMonthCountBadge">0</span>
                     </button>
                 </div>
-                <div class="gd-hint" id="gdListStatus"></div>
-                <div class="gd-album-list" id="gdAlbumList"></div>
+
+                <!-- SUBPANEL 1: FORM TAMBAH/EDIT & DAFTAR ALBUM -->
+                <div class="gd-subpanel active" id="gdPanelAlbums">
+                    <div class="gd-notice">
+                        <strong>Wajib sebelum simpan foto Drive:</strong> Ubah akses file atau folder di Google Drive menjadi
+                        <strong>“Siapa saja yang memiliki link” → “Pelihat”</strong> agar foto bisa dilihat customer.
+                        Gunakan format <strong>JPG, PNG, atau WebP</strong> (hindari HEIC).
+                        Isi <strong>Tanggal Event</strong> agar album otomatis terhubung ke <strong>Kalender Event</strong>.
+                    </div>
+
+                    <div class="gd-edit-banner" id="gdEditBanner">
+                        <div>
+                            <i class="fa-solid fa-pen-to-square" style="color:var(--accent-blue,#3498db); margin-right:6px;"></i>
+                            Sedang mengedit album: <strong id="gdEditAlbumTitle">-</strong>
+                            <span id="gdEditAlbumMeta" style="color:var(--text-muted,#a0aab0); font-size:0.8rem;"></span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnCancelEditTop">
+                            <i class="fa-solid fa-xmark"></i> Batal Edit
+                        </button>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="gdKategori">Pilih Kategori Galeri</label>
+                            <select class="form-control" id="gdKategori"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gdEventName">Nama Album / Event *</label>
+                            <input type="text" class="form-control" id="gdEventName" placeholder="Contoh: Wedding Rina &amp; Dimas">
+                        </div>
+                    </div>
+
+                    <!-- FIELD KALENDER EVENT -->
+                    <div class="gd-calendar-fields">
+                        <div class="gd-calendar-fields-title">
+                            <i class="fa-solid fa-calendar-check"></i> Data Kalender Event (Untuk Web Arlens)
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-group" style="margin-bottom:10px;">
+                                <label for="gdEventDate">Tanggal Event</label>
+                                <input type="date" class="form-control" id="gdEventDate">
+                            </div>
+                            <div class="form-group" style="margin-bottom:10px;">
+                                <label for="gdEventEndDate">Tanggal Selesai (Opsional)</label>
+                                <input type="date" class="form-control" id="gdEventEndDate">
+                            </div>
+                            <div class="form-group" style="margin-bottom:10px;">
+                                <label for="gdEventTime">Jam Event (Opsional)</label>
+                                <input type="time" class="form-control" id="gdEventTime">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group" style="margin-bottom:6px;">
+                                <label for="gdEventLocation">Lokasi / Venue (Opsional)</label>
+                                <input type="text" class="form-control" id="gdEventLocation" placeholder="Contoh: Gedung Serbaguna Jombang">
+                            </div>
+                            <div class="form-group" style="margin-bottom:6px;">
+                                <label for="gdEventStatus">Status Event di Kalender</label>
+                                <select class="form-control" id="gdEventStatus">
+                                    <option value="selesai">Selesai / Portofolio</option>
+                                    <option value="terjadwal">Terjadwal / Upcoming</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label class="gd-checkbox-row" for="gdShowInCalendar">
+                            <input type="checkbox" id="gdShowInCalendar" checked>
+                            <span>Tampilkan event ini di <strong>Kalender Event</strong> website Arlens (otomatis aktif bila Tanggal Event diisi)</span>
+                        </label>
+                    </div>
+
+                    <!-- FOTO SAAT INI (KHUSUS SAAT EDIT) -->
+                    <div class="gd-existing-box" id="gdEditExistingBox">
+                        <div class="gd-existing-header">
+                            <div>
+                                <strong style="color:var(--accent-blue,#3498db); font-size:0.88rem;">
+                                    <i class="fa-solid fa-photo-film"></i> Foto Saat Ini dalam Album
+                                </strong>
+                                <span id="gdExistingCountLabel" class="gd-hint" style="margin-left:8px;"></span>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdBtnRestoreExisting" style="display:none;">
+                                <i class="fa-solid fa-rotate-left"></i> Pulihkan Semua Foto Lama
+                            </button>
+                        </div>
+                        <div class="gd-existing-grid" id="gdExistingGrid"></div>
+                        <div class="gd-photo-mode-radios">
+                            <label><input type="radio" name="gdPhotoEditMode" value="keep" checked> Pertahankan foto saat ini (+ tambah jika link/folder diisi)</label>
+                            <label><input type="radio" name="gdPhotoEditMode" value="replace"> Ganti seluruh foto dengan link/folder baru di bawah</label>
+                        </div>
+                        <div class="gd-hint" id="gdPhotoEditModeHint">Untuk hanya mengedit nama, kategori, atau tanggal event, biarkan bagian link/folder di bawah kosong.</div>
+                    </div>
+
+                    <div class="gd-mode-tabs">
+                        <button type="button" class="gd-tab-btn active" id="gdTabLinks"><i class="fa-solid fa-link"></i> 3 Link Foto Google Drive</button>
+                        <button type="button" class="gd-tab-btn" id="gdTabFolder"><i class="fa-solid fa-folder-open"></i> 1 Link Folder Google Drive</button>
+                    </div>
+
+                    <!-- MODE 1: 3 LINK FOTO -->
+                    <div id="gdModeLinks">
+                        <p class="gd-hint" style="margin-bottom:12px;">Tempel 1–3 link foto dari Google Drive (klik kanan foto → Bagikan → Salin link). Preview akan muncul otomatis.</p>
+                        <div class="gd-slot-grid">
+                            ${[1, 2, 3].map(n => `
+                                <div class="gd-slot-card">
+                                    <label for="gdLink${n}">Link Foto Google Drive ${n}</label>
+                                    <input type="url" class="form-control" id="gdLink${n}" placeholder="https://drive.google.com/file/d/..." style="margin-top:6px;">
+                                    <div class="gd-hint" id="gdLinkHint${n}"></div>
+                                    <img id="gdLinkPrev${n}" class="gd-preview-img" alt="Preview foto ${n}" referrerpolicy="no-referrer">
+                                    <button type="button" class="btn btn-danger btn-sm" id="gdLinkClear${n}" style="display:none;margin-top:8px;"><i class="fa-solid fa-trash"></i> Hapus</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- MODE 2: 1 LINK FOLDER -->
+                    <div id="gdModeFolder" style="display:none;">
+                        <div class="form-group">
+                            <label for="gdFolderUrl">Link Folder Google Drive</label>
+                            <input type="url" class="form-control" id="gdFolderUrl" placeholder="https://drive.google.com/drive/folders/...">
+                            <div class="gd-hint" id="gdFolderHint"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="gdScriptUrl">URL Web App Google Apps Script (pasang 1× saja)</label>
+                            <input type="url" class="form-control" id="gdScriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
+                            <div class="gd-hint">Wajib diisi agar website bisa membaca daftar foto di dalam folder Drive. Otomatis tersimpan di browser ini.</div>
+                        </div>
+                        <div class="gd-folder-toolbar">
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdBtnReadFolder" style="padding:9px 14px;border-radius:8px;cursor:pointer;">
+                                <i class="fa-solid fa-rotate"></i> Baca Isi Folder
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPick3" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Pilih 3 Pertama</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPickAll" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Pilih Semua</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdBtnPickNone" style="display:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Kosongkan</button>
+                        </div>
+                        <div class="gd-hint" id="gdFolderSummary"></div>
+                        <div class="gd-folder-grid" id="gdFolderGrid"></div>
+                    </div>
+
+                    <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" id="gdBtnSave"><i class="fa-solid fa-floppy-disk"></i> Simpan Album Portofolio</button>
+                        <button type="button" class="btn btn-secondary" id="gdBtnCancelEditBottom" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Batal Edit</button>
+                    </div>
+                    <p id="statusPort" class="status-msg" role="status" aria-live="polite"></p>
+
+                    <hr class="gd-divider">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <h3 style="margin:0;color:var(--text-cream,#edebde);font-size:1.05rem;">Daftar Album Tersimpan</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnRefreshList" style="padding:7px 12px;border-radius:8px;cursor:pointer;">
+                            <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang
+                        </button>
+                    </div>
+
+                    <div class="gd-list-toolbar">
+                        <input type="text" class="form-control" id="gdSearchInput" placeholder="Cari nama event atau lokasi...">
+                        <select class="form-control" id="gdFilterKategori">
+                            <option value="all">Semua Kategori</option>
+                        </select>
+                        <select class="form-control" id="gdFilterCalendar">
+                            <option value="all">Semua Status Kalender</option>
+                            <option value="dated">Sudah Ada Tanggal</option>
+                            <option value="undated">Belum Ada Tanggal</option>
+                            <option value="visible">Tampil di Kalender Web</option>
+                            <option value="terjadwal">Terjadwal / Upcoming</option>
+                        </select>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gdBtnResetFilters" style="height:40px;">Reset Filter</button>
+                    </div>
+
+                    <div class="gd-hint" id="gdListStatus"></div>
+                    <div class="gd-album-list" id="gdAlbumList"></div>
+                </div>
+
+                <!-- SUBPANEL 2: KALENDER EVENT -->
+                <div class="gd-subpanel" id="gdPanelCalendar">
+                    <div class="gd-cal-stats">
+                        <div class="gd-cal-stat gold">
+                            <div class="gd-cal-stat-label">Event Portofolio Bulan Ini</div>
+                            <div class="gd-cal-stat-val" id="gdStatMonthTotal">0</div>
+                        </div>
+                        <div class="gd-cal-stat green">
+                            <div class="gd-cal-stat-label">Tampil di Kalender Web</div>
+                            <div class="gd-cal-stat-val" id="gdStatMonthVisible">0</div>
+                        </div>
+                        <div class="gd-cal-stat">
+                            <div class="gd-cal-stat-label">Terjadwal / Upcoming</div>
+                            <div class="gd-cal-stat-val" id="gdStatMonthUpcoming">0</div>
+                        </div>
+                        <div class="gd-cal-stat red clickable" id="gdStatUndatedCard" title="Klik untuk melihat album yang belum punya tanggal">
+                            <div class="gd-cal-stat-label">Belum Ada Tanggal</div>
+                            <div class="gd-cal-stat-val" id="gdStatUndated">0</div>
+                        </div>
+                    </div>
+
+                    <div class="gd-cal-toolbar">
+                        <div class="gd-cal-nav">
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdCalPrevBtn" title="Bulan Sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="gd-cal-month-label" id="gdCalMonthLabel">Januari 2027</div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdCalNextBtn" title="Bulan Berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="gdCalTodayBtn">Hari Ini</button>
+                        </div>
+                        <div class="gd-cal-filters">
+                            <label class="gd-cal-toggle"><input type="checkbox" id="gdCalShowPortfolio" checked> <span class="gd-dot port-selesai"></span> Portofolio</label>
+                            <label class="gd-cal-toggle"><input type="checkbox" id="gdCalShowInvoices"> <span class="gd-dot inv"></span> Invoice</label>
+                            <label class="gd-cal-toggle"><input type="checkbox" id="gdCalShowKas"> <span class="gd-dot kas"></span> Kas Event</label>
+                            <select class="form-control" id="gdCalKategoriFilter" style="width:auto; padding:6px 10px; font-size:0.8rem;">
+                                <option value="all">Semua Kategori</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="gd-cal-legend">
+                        <span><i class="gd-dot port-selesai"></i> Portofolio (Selesai • Tampil di Web)</span>
+                        <span><i class="gd-dot port-terjadwal"></i> Portofolio (Terjadwal / Upcoming)</span>
+                        <span><i class="gd-dot port-hidden"></i> Portofolio (Disembunyikan)</span>
+                        <span><i class="gd-dot inv"></i> Invoice (Referensi Internal)</span>
+                        <span><i class="gd-dot kas"></i> Kas Event (Referensi Internal)</span>
+                    </div>
+
+                    <div class="gd-cal-grid" id="gdCalGrid"></div>
+
+                    <!-- DETAIL TANGGAL TERPILIH -->
+                    <div class="gd-agenda-box">
+                        <div class="gd-agenda-header">
+                            <div class="gd-agenda-title" id="gdAgendaDateTitle">Agenda Tanggal</div>
+                            <button type="button" class="btn btn-primary btn-sm" id="gdBtnAddOnDate">
+                                <i class="fa-solid fa-calendar-plus"></i> Tambah Album di Tanggal Ini
+                            </button>
+                        </div>
+                        <div class="gd-agenda-list" id="gdAgendaDayList"></div>
+                    </div>
+
+                    <!-- DAFTAR AGENDA BULAN INI -->
+                    <div class="gd-agenda-box">
+                        <div class="gd-agenda-header">
+                            <div class="gd-agenda-title" id="gdMonthAgendaTitle">Ringkasan Event Bulan Ini</div>
+                        </div>
+                        <div class="gd-agenda-list" id="gdMonthAgendaList"></div>
+                    </div>
+
+                    <!-- ALBUM TANPA TANGGAL -->
+                    <div class="gd-agenda-box" id="gdUndatedBox" style="display:none; border-color:rgba(231,76,60,0.4);">
+                        <div class="gd-agenda-header">
+                            <div class="gd-agenda-title" style="color:#ec7063;">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Album Portofolio Belum Ada Tanggal Event
+                            </div>
+                        </div>
+                        <p class="gd-hint" style="margin-top:-6px; margin-bottom:10px;">
+                            Album di bawah belum memiliki tanggal sehingga belum muncul di Kalender Event. Klik <strong>Isi Tanggal</strong> untuk langsung menambahkannya.
+                        </p>
+                        <div class="gd-agenda-list" id="gdUndatedList"></div>
+                    </div>
+                </div>
             `;
 
-            // Isi opsi kategori
-            const kategoriEl = document.getElementById('gdKategori');
-            categoryOptions.forEach(opt => {
-                const o = document.createElement('option');
-                o.value = opt.value;
-                o.textContent = opt.label;
-                kategoriEl.appendChild(o);
-            });
+            // Referensi elemen UI
+            const subTabAlbums = document.getElementById('gdSubTabAlbums');
+            const subTabCalendar = document.getElementById('gdSubTabCalendar');
+            const panelAlbums = document.getElementById('gdPanelAlbums');
+            const panelCalendar = document.getElementById('gdPanelCalendar');
+            const albumCountBadge = document.getElementById('gdAlbumCountBadge');
+            const calMonthCountBadge = document.getElementById('gdCalMonthCountBadge');
 
+            const editBannerEl = document.getElementById('gdEditBanner');
+            const editAlbumTitleEl = document.getElementById('gdEditAlbumTitle');
+            const editAlbumMetaEl = document.getElementById('gdEditAlbumMeta');
+            const btnCancelEditTop = document.getElementById('gdBtnCancelEditTop');
+            const btnCancelEditBottom = document.getElementById('gdBtnCancelEditBottom');
+
+            const kategoriEl = document.getElementById('gdKategori');
             const eventNameEl = document.getElementById('gdEventName');
+            const eventDateEl = document.getElementById('gdEventDate');
+            const eventEndDateEl = document.getElementById('gdEventEndDate');
+            const eventTimeEl = document.getElementById('gdEventTime');
+            const eventLocationEl = document.getElementById('gdEventLocation');
+            const eventStatusEl = document.getElementById('gdEventStatus');
+            const showInCalendarEl = document.getElementById('gdShowInCalendar');
+
+            const editExistingBox = document.getElementById('gdEditExistingBox');
+            const existingCountLabel = document.getElementById('gdExistingCountLabel');
+            const existingGridEl = document.getElementById('gdExistingGrid');
+            const btnRestoreExisting = document.getElementById('gdBtnRestoreExisting');
+            const photoEditModeHint = document.getElementById('gdPhotoEditModeHint');
+
             const tabLinks = document.getElementById('gdTabLinks');
             const tabFolder = document.getElementById('gdTabFolder');
             const modeLinksEl = document.getElementById('gdModeLinks');
@@ -3789,14 +4247,100 @@
             const folderGridEl = document.getElementById('gdFolderGrid');
             const btnSave = document.getElementById('gdBtnSave');
             const statusEl = document.getElementById('statusPort');
+
             const btnRefreshList = document.getElementById('gdBtnRefreshList');
+            const searchInputEl = document.getElementById('gdSearchInput');
+            const filterKategoriEl = document.getElementById('gdFilterKategori');
+            const filterCalendarEl = document.getElementById('gdFilterCalendar');
+            const btnResetFilters = document.getElementById('gdBtnResetFilters');
             const listStatusEl = document.getElementById('gdListStatus');
             const albumListEl = document.getElementById('gdAlbumList');
 
-            let activeMode = 'links';
-            let folderFiles = []; // [{ id, name, url, selected }]
+            const calPrevBtn = document.getElementById('gdCalPrevBtn');
+            const calNextBtn = document.getElementById('gdCalNextBtn');
+            const calTodayBtn = document.getElementById('gdCalTodayBtn');
+            const calMonthLabel = document.getElementById('gdCalMonthLabel');
+            const calShowPortfolioEl = document.getElementById('gdCalShowPortfolio');
+            const calShowInvoicesEl = document.getElementById('gdCalShowInvoices');
+            const calShowKasEl = document.getElementById('gdCalShowKas');
+            const calKategoriFilterEl = document.getElementById('gdCalKategoriFilter');
+            const calGridEl = document.getElementById('gdCalGrid');
+            const agendaDateTitle = document.getElementById('gdAgendaDateTitle');
+            const agendaDayList = document.getElementById('gdAgendaDayList');
+            const btnAddOnDate = document.getElementById('gdBtnAddOnDate');
+            const monthAgendaTitle = document.getElementById('gdMonthAgendaTitle');
+            const monthAgendaList = document.getElementById('gdMonthAgendaList');
+            const undatedBox = document.getElementById('gdUndatedBox');
+            const undatedList = document.getElementById('gdUndatedList');
+            const statUndatedCard = document.getElementById('gdStatUndatedCard');
 
-            // Muat URL Apps Script yang tersimpan
+            // Isi dropdown kategori di form & filter
+            categoryOptions.forEach(opt => {
+                [kategoriEl, filterKategoriEl, calKategoriFilterEl].forEach(sel => {
+                    const o = document.createElement('option');
+                    o.value = opt.value;
+                    o.textContent = opt.label;
+                    sel.appendChild(o);
+                });
+            });
+
+            // Helper tanggal lokal (anti bug pergeseran UTC)
+            function pad2(n) { return String(n).padStart(2, '0'); }
+            function toYmd(y, m0, d) { return `${y}-${pad2(m0 + 1)}-${pad2(d)}`; }
+            function isValidYmd(str) { return /^\d{4}-\d{2}-\d{2}$/.test(String(str || '').trim()); }
+            function parseYmd(str) {
+                if (!isValidYmd(str)) return null;
+                const [y, m, d] = str.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+            function formatDateShort(ymd) {
+                const dt = parseYmd(ymd);
+                if (!dt) return '-';
+                return `${dt.getDate()} ${BULAN_INDO_SHORT[dt.getMonth()]} ${dt.getFullYear()}`;
+            }
+            function formatDateRange(startYmd, endYmd) {
+                if (!isValidYmd(startYmd)) return '';
+                if (isValidYmd(endYmd) && endYmd > startYmd) {
+                    const s = parseYmd(startYmd);
+                    const e = parseYmd(endYmd);
+                    if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
+                        return `${s.getDate()}–${e.getDate()} ${BULAN_INDO_SHORT[s.getMonth()]} ${s.getFullYear()}`;
+                    }
+                    return `${formatDateShort(startYmd)} – ${formatDateShort(endYmd)}`;
+                }
+                return formatDateShort(startYmd);
+            }
+            function formatDateFullIndo(ymd) {
+                const dt = parseYmd(ymd);
+                if (!dt) return ymd || '-';
+                return `${HARI_INDO_LONG[dt.getDay()]}, ${dt.getDate()} ${BULAN_INDO[dt.getMonth()]} ${dt.getFullYear()}`;
+            }
+            function esc(s) {
+                return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+            function fmtRp(num) {
+                if (typeof window.formatRp === 'function') return window.formatRp(num);
+                return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Math.round(Number(num) || 0));
+            }
+
+            // State lokal
+            const now = new Date();
+            const todayIso = toYmd(now.getFullYear(), now.getMonth(), now.getDate());
+            let activeSubTab = 'albums';
+            let activeMode = 'links';
+            let folderFiles = [];
+            let allAlbums = [];
+            let editingAlbum = null;
+            let editingOriginalPhotos = [];
+            let editingPhotos = [];
+            let calYear = now.getFullYear();
+            let calMonth = now.getMonth();
+            let selectedDateIso = todayIso;
+            let hasLoadedOnce = false;
+
+            // Muat URL Apps Script
             try {
                 const savedScript = localStorage.getItem(SCRIPT_STORAGE_KEY) || '';
                 scriptUrlEl.value = savedScript || DEFAULT_DRIVE_SCRIPT_URL;
@@ -3804,7 +4348,7 @@
                 scriptUrlEl.value = DEFAULT_DRIVE_SCRIPT_URL;
             }
 
-            // Helper konversi Google Drive ID & URL
+            // Helper Google Drive
             function extractDriveFileId(raw) {
                 const s = String(raw || '').trim();
                 if (!s || /\/folders\//i.test(s)) return '';
@@ -3839,11 +4383,9 @@
             function toDriveImageUrl(fileId, width = 1600) {
                 return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w${width}`;
             }
-
             function toDriveFallbackUrl(fileId, width = 1200) {
                 return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${width}`;
             }
-
             function attachDriveFallback(img, fileId, onFail) {
                 img.dataset.step = '0';
                 img.onerror = () => {
@@ -3851,8 +4393,10 @@
                     if (step === 0 && fileId) {
                         img.dataset.step = '1';
                         img.src = toDriveFallbackUrl(fileId, 1200);
-                    } else {
+                    } else if (step <= 1) {
+                        img.dataset.step = '2';
                         img.onerror = null;
+                        img.src = FALLBACK_IMG;
                         if (onFail) onFail();
                     }
                 };
@@ -3863,6 +4407,20 @@
                 statusEl.style.color = type === 'error' ? '#ec7063' : (type === 'success' ? '#58d68d' : 'var(--accent-gold, #e5ac31)');
             }
 
+            function switchSubTab(tabName) {
+                activeSubTab = tabName === 'calendar' ? 'calendar' : 'albums';
+                subTabAlbums.classList.toggle('active', activeSubTab === 'albums');
+                subTabAlbums.setAttribute('aria-selected', String(activeSubTab === 'albums'));
+                subTabCalendar.classList.toggle('active', activeSubTab === 'calendar');
+                subTabCalendar.setAttribute('aria-selected', String(activeSubTab === 'calendar'));
+                panelAlbums.classList.toggle('active', activeSubTab === 'albums');
+                panelCalendar.classList.toggle('active', activeSubTab === 'calendar');
+                if (activeSubTab === 'calendar') renderCalendarView();
+            }
+
+            subTabAlbums.addEventListener('click', () => switchSubTab('albums'));
+            subTabCalendar.addEventListener('click', () => switchSubTab('calendar'));
+
             function setMode(mode) {
                 activeMode = mode;
                 tabLinks.classList.toggle('active', mode === 'links');
@@ -3871,7 +4429,6 @@
                 modeFolderEl.style.display = mode === 'folder' ? 'block' : 'none';
                 setStatus('');
             }
-
             tabLinks.addEventListener('click', () => setMode('links'));
             tabFolder.addEventListener('click', () => setMode('folder'));
 
@@ -3912,8 +4469,10 @@
                 slot.hint.className = 'gd-hint ok';
                 slot.prev.style.display = 'block';
                 slot.prev.onload = () => {
-                    slot.hint.textContent = 'Foto siap ditampilkan untuk customer.';
-                    slot.hint.className = 'gd-hint ok';
+                    if (slot.prev.src && !slot.prev.src.startsWith('data:image/svg')) {
+                        slot.hint.textContent = 'Foto siap ditampilkan untuk customer.';
+                        slot.hint.className = 'gd-hint ok';
+                    }
                 };
                 attachDriveFallback(slot.prev, fileId, () => {
                     slot.hint.textContent = 'Preview gagal dimuat. Pastikan akses Drive: Siapa saja yang memiliki link → Pelihat.';
@@ -3931,7 +4490,15 @@
                 });
             });
 
-            // Validasi ringan input folder URL
+            // Auto-check checkbox tampil kalender ketika tanggal mulai diisi
+            eventDateEl.addEventListener('change', () => {
+                if (eventDateEl.value && !editingAlbum) showInCalendarEl.checked = true;
+                if (eventEndDateEl.value && eventDateEl.value && eventEndDateEl.value < eventDateEl.value) {
+                    eventEndDateEl.value = eventDateEl.value;
+                }
+            });
+
+            // Validasi input folder URL
             folderUrlEl.addEventListener('input', () => {
                 const val = folderUrlEl.value.trim();
                 if (!val) { folderHintEl.textContent = ''; folderHintEl.className = 'gd-hint'; return; }
@@ -4010,18 +4577,9 @@
                 updateFolderSummary();
             }
 
-            btnPick3.addEventListener('click', () => {
-                folderFiles.forEach((f, i) => { f.selected = i < 3; });
-                renderFolderGrid();
-            });
-            btnPickAll.addEventListener('click', () => {
-                folderFiles.forEach(f => { f.selected = true; });
-                renderFolderGrid();
-            });
-            btnPickNone.addEventListener('click', () => {
-                folderFiles.forEach(f => { f.selected = false; });
-                renderFolderGrid();
-            });
+            btnPick3.addEventListener('click', () => { folderFiles.forEach((f, i) => { f.selected = i < 3; }); renderFolderGrid(); });
+            btnPickAll.addEventListener('click', () => { folderFiles.forEach(f => { f.selected = true; }); renderFolderGrid(); });
+            btnPickNone.addEventListener('click', () => { folderFiles.forEach(f => { f.selected = false; }); renderFolderGrid(); });
 
             btnReadFolder.addEventListener('click', async () => {
                 const folderId = extractDriveFolderId(folderUrlEl.value);
@@ -4032,7 +4590,7 @@
                     return;
                 }
                 if (!scriptUrl || !/^https:\/\/script\.google\.com\//i.test(scriptUrl)) {
-                    setStatus('Isi URL Web App Google Apps Script (berawalan https://script.google.com/...). Lihat Langkah 2 di tutorial.', 'error');
+                    setStatus('Isi URL Web App Google Apps Script (berawalan https://script.google.com/...).', 'error');
                     scriptUrlEl.focus();
                     return;
                 }
@@ -4051,14 +4609,9 @@
                     const resp = await fetch(`${scriptUrl}${sep}folderId=${encodeURIComponent(folderId)}`);
                     const text = await resp.text();
                     let data;
-                    try {
-                        data = JSON.parse(text);
-                    } catch (_) {
-                        throw new Error('Respons bukan JSON. Pastikan Google Apps Script di-deploy sebagai Web App dengan akses “Siapa saja (Anyone)”.');
-                    }
-                    if (!data.ok) {
-                        throw new Error(data.error || 'Gagal membaca folder.');
-                    }
+                    try { data = JSON.parse(text); }
+                    catch (_) { throw new Error('Respons bukan JSON. Pastikan Google Apps Script di-deploy sebagai Web App dengan akses “Siapa saja (Anyone)”.'); }
+                    if (!data.ok) throw new Error(data.error || 'Gagal membaca folder.');
                     const items = Array.isArray(data.files) ? data.files : [];
                     if (!items.length) {
                         setStatus(`Folder “${data.folderName || ''}” tidak berisi file gambar.`, 'error');
@@ -4068,10 +4621,10 @@
                         id: item.id,
                         name: item.name || `Foto ${idx + 1}`,
                         url: toDriveImageUrl(item.id, 1600),
-                        selected: idx < 3 // default centang 3 foto pertama; bisa klik Pilih Semua
+                        selected: idx < 3
                     }));
                     renderFolderGrid();
-                    setStatus(`Berhasil membaca ${folderFiles.length} foto dari folder “${data.folderName || 'Google Drive'}”. Pilih foto yang ingin ditampilkan lalu klik Simpan.`, 'success');
+                    setStatus(`Berhasil membaca ${folderFiles.length} foto dari folder “${data.folderName || 'Google Drive'}”. Pilih foto lalu klik Simpan.`, 'success');
                 } catch (err) {
                     console.error('Gagal membaca folder Drive:', err);
                     setStatus(`Gagal membaca folder: ${err.message || err}`, 'error');
@@ -4081,18 +4634,207 @@
                 }
             });
 
-            // Simpan album ke Firestore (format sama persis agar index.html langsung tampil)
-            btnSave.addEventListener('click', async () => {
-                const kategori = kategoriEl.value;
-                const eventName = eventNameEl.value.trim();
+            // ---- MODE EDIT PORTOFOLIO ----
+            function getPhotoEditMode() {
+                const checked = document.querySelector('input[name="gdPhotoEditMode"]:checked');
+                return checked ? checked.value : 'keep';
+            }
 
-                if (!eventName) {
-                    setStatus('Isi Nama Album / Event terlebih dahulu.', 'error');
-                    eventNameEl.focus();
+            function syncPhotoEditModeUi() {
+                const mode = getPhotoEditMode();
+                existingGridEl.classList.toggle('dimmed', mode === 'replace');
+                photoEditModeHint.textContent = mode === 'replace'
+                    ? 'Mode Ganti: seluruh foto lama di atas akan digantikan dengan link/folder baru yang Anda isi di bawah.'
+                    : 'Mode Pertahankan: untuk hanya mengedit nama, kategori, atau tanggal event, biarkan bagian link/folder di bawah kosong.';
+                photoEditModeHint.className = mode === 'replace' ? 'gd-hint err' : 'gd-hint';
+            }
+
+            document.querySelectorAll('input[name="gdPhotoEditMode"]').forEach(radio => {
+                radio.addEventListener('change', syncPhotoEditModeUi);
+            });
+
+            function renderExistingPhotosEditor() {
+                existingGridEl.innerHTML = '';
+                const hasChanges = editingPhotos.length !== editingOriginalPhotos.length ||
+                    editingPhotos.some((p, i) => p.url !== editingOriginalPhotos[i]?.url);
+                btnRestoreExisting.style.display = hasChanges ? 'inline-flex' : 'none';
+                existingCountLabel.textContent = `Tersisa ${editingPhotos.length} dari ${editingOriginalPhotos.length} foto lama`;
+                existingCountLabel.className = editingPhotos.length > 0 ? 'gd-hint ok' : 'gd-hint err';
+
+                if (!editingPhotos.length) {
+                    existingGridEl.innerHTML = `<div class="gd-hint err" style="grid-column:1/-1;">Semua foto lama dihapus dari draft. Tambahkan foto baru di bawah atau klik “Pulihkan Semua Foto Lama”.</div>`;
                     return;
                 }
 
-                let selectedItems = [];
+                editingPhotos.forEach((photo, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'gd-existing-card';
+
+                    if (idx === 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'gd-existing-badge';
+                        badge.textContent = 'SAMPUL';
+                        card.appendChild(badge);
+                    }
+
+                    const img = document.createElement('img');
+                    img.referrerPolicy = 'no-referrer';
+                    img.alt = `Foto ${idx + 1}`;
+                    attachDriveFallback(img, photo.driveFileId || '');
+                    img.src = photo.url || FALLBACK_IMG;
+                    card.appendChild(img);
+
+                    const caption = document.createElement('div');
+                    caption.style.cssText = 'font-size:0.72rem; color:var(--text-muted,#a0aab0); text-align:center;';
+                    caption.textContent = `Foto #${idx + 1} (${photo.source === 'gdrive' ? 'Drive' : 'Upload'})`;
+                    card.appendChild(caption);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'gd-existing-actions';
+
+                    const btnLeft = document.createElement('button');
+                    btnLeft.type = 'button';
+                    btnLeft.title = 'Geser ke kiri';
+                    btnLeft.innerHTML = '<i class="fa-solid fa-arrow-left"></i>';
+                    btnLeft.disabled = idx === 0;
+                    btnLeft.addEventListener('click', () => {
+                        const tmp = editingPhotos[idx - 1];
+                        editingPhotos[idx - 1] = editingPhotos[idx];
+                        editingPhotos[idx] = tmp;
+                        renderExistingPhotosEditor();
+                    });
+
+                    const btnCover = document.createElement('button');
+                    btnCover.type = 'button';
+                    btnCover.className = 'gd-ex-cover';
+                    btnCover.title = 'Jadikan Sampul';
+                    btnCover.innerHTML = '<i class="fa-solid fa-star"></i>';
+                    btnCover.disabled = idx === 0;
+                    btnCover.addEventListener('click', () => {
+                        const [picked] = editingPhotos.splice(idx, 1);
+                        editingPhotos.unshift(picked);
+                        renderExistingPhotosEditor();
+                    });
+
+                    const btnRight = document.createElement('button');
+                    btnRight.type = 'button';
+                    btnRight.title = 'Geser ke kanan';
+                    btnRight.innerHTML = '<i class="fa-solid fa-arrow-right"></i>';
+                    btnRight.disabled = idx === editingPhotos.length - 1;
+                    btnRight.addEventListener('click', () => {
+                        const tmp = editingPhotos[idx + 1];
+                        editingPhotos[idx + 1] = editingPhotos[idx];
+                        editingPhotos[idx] = tmp;
+                        renderExistingPhotosEditor();
+                    });
+
+                    const btnDel = document.createElement('button');
+                    btnDel.type = 'button';
+                    btnDel.className = 'gd-ex-del';
+                    btnDel.title = 'Hapus foto ini dari album';
+                    btnDel.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    btnDel.addEventListener('click', () => {
+                        editingPhotos.splice(idx, 1);
+                        renderExistingPhotosEditor();
+                    });
+
+                    actions.appendChild(btnLeft);
+                    actions.appendChild(btnCover);
+                    actions.appendChild(btnRight);
+                    actions.appendChild(btnDel);
+                    card.appendChild(actions);
+                    existingGridEl.appendChild(card);
+                });
+            }
+
+            btnRestoreExisting.addEventListener('click', () => {
+                editingPhotos = editingOriginalPhotos.map(p => ({ ...p }));
+                renderExistingPhotosEditor();
+            });
+
+            function resetFormInputs() {
+                eventNameEl.value = '';
+                eventDateEl.value = '';
+                eventEndDateEl.value = '';
+                eventTimeEl.value = '';
+                eventLocationEl.value = '';
+                eventStatusEl.value = 'selesai';
+                showInCalendarEl.checked = true;
+                linkSlots.forEach(s => { s.input.value = ''; updateLinkSlot(s); });
+                folderUrlEl.value = '';
+                folderHintEl.textContent = '';
+                folderHintEl.className = 'gd-hint';
+                folderFiles = [];
+                renderFolderGrid();
+            }
+
+            function exitEditMode(clearMessage = false) {
+                editingAlbum = null;
+                editingOriginalPhotos = [];
+                editingPhotos = [];
+                editBannerEl.classList.remove('show');
+                editExistingBox.classList.remove('show');
+                btnCancelEditBottom.style.display = 'none';
+                btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Album Portofolio';
+                const keepRadio = document.querySelector('input[name="gdPhotoEditMode"][value="keep"]');
+                if (keepRadio) keepRadio.checked = true;
+                syncPhotoEditModeUi();
+                resetFormInputs();
+                if (clearMessage) setStatus('');
+                renderAlbumCards();
+            }
+
+            function startEditAlbum(album, focusDate = false) {
+                if (!album) return;
+                editingAlbum = album;
+                editingOriginalPhotos = album.photos.map(p => ({ ...p }));
+                editingPhotos = album.photos.map(p => ({ ...p }));
+
+                switchSubTab('albums');
+                resetFormInputs();
+
+                kategoriEl.value = categoryOptions.some(o => o.value === album.kategori) ? album.kategori : categoryOptions[0].value;
+                eventNameEl.value = album.eventName === '(Tanpa Nama)' ? '' : album.eventName;
+                eventDateEl.value = album.eventDate || '';
+                eventEndDateEl.value = album.eventEndDate || '';
+                eventTimeEl.value = album.eventTime || '';
+                eventLocationEl.value = album.eventLocation || '';
+                eventStatusEl.value = album.eventStatus === 'terjadwal' ? 'terjadwal' : 'selesai';
+                showInCalendarEl.checked = album.eventDate ? Boolean(album.showInCalendar) : true;
+
+                if (album.driveFolderId) {
+                    folderUrlEl.value = `https://drive.google.com/drive/folders/${album.driveFolderId}`;
+                    folderHintEl.textContent = `Folder Drive sebelumnya terdeteksi: ${album.driveFolderId}`;
+                    folderHintEl.className = 'gd-hint ok';
+                }
+
+                editAlbumTitleEl.textContent = album.eventName;
+                editAlbumMetaEl.textContent = ` (${album.photos.length} foto • ${album.source})`;
+                editBannerEl.classList.add('show');
+                editExistingBox.classList.add('show');
+                btnCancelEditBottom.style.display = 'inline-flex';
+                btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Album';
+
+                const keepRadio = document.querySelector('input[name="gdPhotoEditMode"][value="keep"]');
+                if (keepRadio) keepRadio.checked = true;
+                syncPhotoEditModeUi();
+                renderExistingPhotosEditor();
+                setStatus(`Mengedit album “${album.eventName}”. Ubah data atau tanggal event lalu klik “Simpan Perubahan Album”.`, 'info');
+                renderAlbumCards();
+
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setTimeout(() => {
+                    if (focusDate) eventDateEl.focus();
+                    else eventNameEl.focus();
+                }, 250);
+            }
+
+            btnCancelEditTop.addEventListener('click', () => exitEditMode(true));
+            btnCancelEditBottom.addEventListener('click', () => exitEditMode(true));
+
+            // Kumpulkan foto baru dari input tab aktif
+            function collectNewPhotos(allowEmpty) {
+                let items = [];
                 let driveFolderId = '';
 
                 if (activeMode === 'links') {
@@ -4103,79 +4845,756 @@
                         if (!fileId) {
                             setStatus(`Link Foto ${i + 1} tidak valid. Gunakan link file Google Drive satuan.`, 'error');
                             linkSlots[i].input.focus();
-                            return;
+                            return null;
                         }
-                        selectedItems.push({ id: fileId, url: toDriveImageUrl(fileId, 1600) });
+                        items.push({
+                            driveFileId: fileId,
+                            url: toDriveImageUrl(fileId, 1600),
+                            source: 'gdrive',
+                            driveFolderId: ''
+                        });
                     }
-                    if (!selectedItems.length) {
+                    if (!allowEmpty && !items.length) {
                         setStatus('Masukkan minimal 1 link foto Google Drive.', 'error');
-                        return;
+                        return null;
                     }
                 } else {
-                    driveFolderId = extractDriveFolderId(folderUrlEl.value);
+                    const folderRaw = folderUrlEl.value.trim();
+                    const checkedFiles = folderFiles.filter(f => f.selected);
+                    if (allowEmpty && !checkedFiles.length) {
+                        return { items: [], driveFolderId: '' };
+                    }
+                    driveFolderId = extractDriveFolderId(folderRaw);
                     if (!driveFolderId) {
                         setStatus('Masukkan link folder Google Drive yang valid.', 'error');
-                        return;
+                        return null;
                     }
-                    selectedItems = folderFiles.filter(f => f.selected).map(f => ({ id: f.id, url: f.url }));
-                    if (!selectedItems.length) {
+                    if (!checkedFiles.length) {
                         setStatus('Klik “Baca Isi Folder” dan centang minimal 1 foto terlebih dahulu.', 'error');
-                        return;
+                        return null;
                     }
+                    items = checkedFiles.map(f => ({
+                        driveFileId: f.id,
+                        url: f.url,
+                        source: 'gdrive',
+                        driveFolderId
+                    }));
+                }
+
+                return { items, driveFolderId };
+            }
+
+            // Simpan / Perbarui Album (Atomic WriteBatch)
+            btnSave.addEventListener('click', async () => {
+                const kategori = kategoriEl.value;
+                const eventName = eventNameEl.value.trim();
+                const eventDate = eventDateEl.value.trim();
+                const eventEndDate = eventEndDateEl.value.trim();
+                const eventTime = eventTimeEl.value.trim();
+                const eventLocation = eventLocationEl.value.trim();
+                const eventStatus = eventStatusEl.value === 'terjadwal' ? 'terjadwal' : 'selesai';
+                const showInCalendar = Boolean(eventDate && showInCalendarEl.checked);
+
+                if (!eventName) {
+                    setStatus('Isi Nama Album / Event terlebih dahulu.', 'error');
+                    eventNameEl.focus();
+                    return;
+                }
+                if (eventEndDate && !eventDate) {
+                    setStatus('Isi Tanggal Event (mulai) terlebih dahulu sebelum mengisi Tanggal Selesai.', 'error');
+                    eventDateEl.focus();
+                    return;
+                }
+                if (eventDate && eventEndDate && eventEndDate < eventDate) {
+                    setStatus('Tanggal Selesai tidak boleh lebih awal dari Tanggal Event.', 'error');
+                    eventEndDateEl.focus();
+                    return;
+                }
+
+                let finalPhotos = [];
+                let skippedDupes = 0;
+
+                if (editingAlbum) {
+                    const photoMode = getPhotoEditMode();
+                    if (photoMode === 'keep') {
+                        const added = collectNewPhotos(true);
+                        if (!added) return;
+                        finalPhotos = editingPhotos.map(p => ({ ...p }));
+                        const seenKeys = new Set(finalPhotos.map(p => p.driveFileId || p.url));
+                        added.items.forEach(item => {
+                            const key = item.driveFileId || item.url;
+                            if (seenKeys.has(key)) { skippedDupes++; return; }
+                            seenKeys.add(key);
+                            finalPhotos.push(item);
+                        });
+                        if (!finalPhotos.length) {
+                            setStatus('Minimal harus ada 1 foto dalam album. Tambahkan foto baru atau pulihkan foto lama.', 'error');
+                            return;
+                        }
+                    } else {
+                        const replaced = collectNewPhotos(false);
+                        if (!replaced) return;
+                        const seenKeys = new Set();
+                        replaced.items.forEach(item => {
+                            const key = item.driveFileId || item.url;
+                            if (seenKeys.has(key)) { skippedDupes++; return; }
+                            seenKeys.add(key);
+                            finalPhotos.push(item);
+                        });
+                    }
+                } else {
+                    const fresh = collectNewPhotos(false);
+                    if (!fresh) return;
+                    const seenKeys = new Set();
+                    fresh.items.forEach(item => {
+                        const key = item.driveFileId || item.url;
+                        if (seenKeys.has(key)) { skippedDupes++; return; }
+                        seenKeys.add(key);
+                        finalPhotos.push(item);
+                    });
                 }
 
                 const origHtml = btnSave.innerHTML;
                 btnSave.disabled = true;
-                btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+                btnSave.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${editingAlbum ? 'Memperbarui...' : 'Menyimpan...'}`;
 
                 try {
-                    const createdAt = new Date().toISOString();
-                    const albumId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-                    const photoUrls = selectedItems.map(item => item.url);
+                    const nowIso = new Date().toISOString();
+                    const isEdit = Boolean(editingAlbum);
+                    const albumId = isEdit && editingAlbum.albumId
+                        ? editingAlbum.albumId
+                        : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                    const createdAt = isEdit && editingAlbum.createdAt ? editingAlbum.createdAt : nowIso;
+                    const oldDocIds = isEdit ? [...editingAlbum.docIds] : [];
+                    const photoUrls = finalPhotos.map(p => p.url);
 
-                    await Promise.all(
-                        selectedItems.map((item, idx) =>
-                            addDoc(collection(db, 'portfolio'), {
-                                kategori,
-                                eventName,
-                                photoUrl: item.url,
-                                photoUrls,
-                                sampleIndex: idx + 1,
-                                albumId,
-                                createdAt,
-                                source: 'gdrive',
-                                driveFileId: item.id,
-                                driveFolderId
-                            })
-                        )
-                    );
+                    const batch = writeBatch(db);
+                    finalPhotos.forEach((item, idx) => {
+                        const payload = {
+                            kategori,
+                            eventName,
+                            eventDate: eventDate || '',
+                            eventEndDate: (eventDate && eventEndDate && eventEndDate >= eventDate) ? eventEndDate : '',
+                            eventTime: eventTime || '',
+                            eventLocation: eventLocation || '',
+                            showInCalendar,
+                            eventStatus,
+                            photoUrl: item.url,
+                            photoUrls,
+                            sampleIndex: idx + 1,
+                            albumId,
+                            createdAt,
+                            updatedAt: nowIso,
+                            source: item.source || 'gdrive',
+                            driveFileId: item.driveFileId || '',
+                            driveFolderId: item.driveFolderId || ''
+                        };
+                        if (idx < oldDocIds.length) {
+                            batch.set(doc(db, 'portfolio', oldDocIds[idx]), payload);
+                        } else {
+                            batch.set(doc(collection(db, 'portfolio')), payload);
+                        }
+                    });
 
-                    eventNameEl.value = '';
-                    if (activeMode === 'links') {
-                        linkSlots.forEach(s => { s.input.value = ''; updateLinkSlot(s); });
-                    } else {
-                        folderUrlEl.value = '';
-                        folderHintEl.textContent = '';
-                        folderFiles = [];
-                        renderFolderGrid();
+                    for (let i = finalPhotos.length; i < oldDocIds.length; i++) {
+                        batch.delete(doc(db, 'portfolio', oldDocIds[i]));
                     }
 
-                    setStatus(`Berhasil! Album “${eventName}” tersimpan dengan ${selectedItems.length} foto Google Drive.`, 'success');
+                    await batch.commit();
+
+                    if (isEdit) exitEditMode(false);
+                    else resetFormInputs();
+
+                    // Jika ada tanggal event, arahkan bulan kalender ke tanggal tersebut
+                    if (isValidYmd(eventDate)) {
+                        const dt = parseYmd(eventDate);
+                        calYear = dt.getFullYear();
+                        calMonth = dt.getMonth();
+                        selectedDateIso = eventDate;
+                    }
+
+                    const dupeNote = skippedDupes > 0 ? ` (${skippedDupes} link duplikat dilewati.)` : '';
+                    const calNote = eventDate ? (showInCalendar ? ' & tampil di Kalender Event' : ' (disembunyikan dari kalender)') : '';
+                    setStatus(
+                        isEdit
+                            ? `Album “${eventName}” berhasil diperbarui (${finalPhotos.length} foto)${calNote}.${dupeNote}`
+                            : `Album “${eventName}” berhasil disimpan (${finalPhotos.length} foto)${calNote}.${dupeNote}`,
+                        'success'
+                    );
                     await loadAlbumList();
                 } catch (err) {
-                    console.error('Gagal simpan portofolio Drive:', err);
+                    console.error('Gagal menyimpan album portofolio:', err);
                     setStatus(`Gagal menyimpan album: ${err.message || 'Periksa izin Firestore dan login admin.'}`, 'error');
                 } finally {
                     btnSave.disabled = false;
-                    btnSave.innerHTML = origHtml;
+                    btnSave.innerHTML = editingAlbum
+                        ? '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Album'
+                        : '<i class="fa-solid fa-floppy-disk"></i> Simpan Album Portofolio';
                 }
             });
 
-            // Daftar & Hapus Album dari Firestore
-            async function loadAlbumList() {
-                listStatusEl.textContent = 'Memuat daftar album...';
-                listStatusEl.className = 'gd-hint';
+            // ---- FILTER & RENDER DAFTAR ALBUM ----
+            function getFilteredAlbums() {
+                const q = searchInputEl.value.trim().toLowerCase();
+                const cat = filterKategoriEl.value;
+                const calF = filterCalendarEl.value;
+                return allAlbums.filter(album => {
+                    if (cat !== 'all' && album.kategori !== cat) return false;
+                    if (calF === 'dated' && !album.eventDate) return false;
+                    if (calF === 'undated' && album.eventDate) return false;
+                    if (calF === 'visible' && !(album.eventDate && album.showInCalendar)) return false;
+                    if (calF === 'terjadwal' && album.eventStatus !== 'terjadwal') return false;
+                    if (q) {
+                        const hay = `${album.eventName} ${album.eventLocation} ${categoryLabelMap[album.kategori] || album.kategori}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            async function deleteAlbum(album) {
+                if (!confirm(`Hapus album “${album.eventName}” dari website? (File asli di Google Drive tidak ikut terhapus.)`)) return;
+                try {
+                    const batch = writeBatch(db);
+                    album.docIds.forEach(id => batch.delete(doc(db, 'portfolio', id)));
+                    await batch.commit();
+                    if (editingAlbum && editingAlbum.key === album.key) exitEditMode(false);
+                    setStatus(`Album “${album.eventName}” dihapus dari website.`, 'success');
+                    await loadAlbumList();
+                } catch (err) {
+                    setStatus(`Gagal menghapus album: ${err.message || err}`, 'error');
+                }
+            }
+
+            function renderAlbumCards() {
                 albumListEl.innerHTML = '';
+                albumCountBadge.textContent = String(allAlbums.length);
+
+                if (!hasLoadedOnce) return;
+                const filtered = getFilteredAlbums();
+
+                if (!allAlbums.length) {
+                    listStatusEl.className = 'gd-hint';
+                    listStatusEl.textContent = 'Belum ada album portofolio tersimpan.';
+                    return;
+                }
+                if (!filtered.length) {
+                    listStatusEl.className = 'gd-hint';
+                    listStatusEl.textContent = `Tidak ada album yang cocok dengan filter (total ${allAlbums.length} album).`;
+                    return;
+                }
+                const undatedCount = allAlbums.filter(a => !a.eventDate).length;
+                listStatusEl.className = 'gd-hint';
+                listStatusEl.textContent = `Menampilkan ${filtered.length} dari ${allAlbums.length} album${undatedCount > 0 ? ` • ${undatedCount} belum ada tanggal event` : ''}.`;
+
+                filtered.forEach(album => {
+                    const card = document.createElement('div');
+                    card.className = `gd-album-card${editingAlbum && editingAlbum.key === album.key ? ' is-editing' : ''}`;
+
+                    const coverWrap = document.createElement('div');
+                    coverWrap.className = 'gd-album-cover-wrap';
+
+                    const img = document.createElement('img');
+                    img.className = 'gd-album-cover';
+                    img.referrerPolicy = 'no-referrer';
+                    img.alt = album.eventName;
+                    if (album.fileId) attachDriveFallback(img, album.fileId);
+                    img.src = album.coverUrl || FALLBACK_IMG;
+                    coverWrap.appendChild(img);
+
+                    const catTag = document.createElement('span');
+                    catTag.className = 'gd-cover-tag';
+                    catTag.textContent = categoryLabelMap[album.kategori] || album.kategori;
+                    coverWrap.appendChild(catTag);
+
+                    if (album.eventDate) {
+                        const stTag = document.createElement('span');
+                        if (!album.showInCalendar) {
+                            stTag.className = 'gd-cover-status muted';
+                            stTag.textContent = 'Disembunyikan';
+                        } else if (album.eventStatus === 'terjadwal') {
+                            stTag.className = 'gd-cover-status ok';
+                            stTag.textContent = 'Upcoming';
+                        } else {
+                            stTag.className = 'gd-cover-status gold';
+                            stTag.textContent = 'Di Kalender';
+                        }
+                        coverWrap.appendChild(stTag);
+                    }
+
+                    const body = document.createElement('div');
+                    body.className = 'gd-album-body';
+
+                    const title = document.createElement('div');
+                    title.className = 'gd-album-title';
+                    title.textContent = album.eventName;
+                    body.appendChild(title);
+
+                    const dateEl = document.createElement('div');
+                    if (album.eventDate) {
+                        dateEl.className = 'gd-album-date';
+                        dateEl.innerHTML = `<i class="fa-solid fa-calendar-day"></i> ${esc(formatDateRange(album.eventDate, album.eventEndDate))}${album.eventTime ? ` • ${esc(album.eventTime)}` : ''}`;
+                    } else {
+                        dateEl.className = 'gd-album-date missing';
+                        dateEl.innerHTML = `<i class="fa-solid fa-calendar-xmark"></i> Belum ada tanggal event`;
+                    }
+                    body.appendChild(dateEl);
+
+                    if (album.eventLocation) {
+                        const locEl = document.createElement('div');
+                        locEl.className = 'gd-album-loc';
+                        locEl.innerHTML = `<i class="fa-solid fa-location-dot"></i> <span>${esc(album.eventLocation)}</span>`;
+                        body.appendChild(locEl);
+                    }
+
+                    const meta = document.createElement('div');
+                    meta.className = 'gd-album-meta';
+                    meta.textContent = `${album.photos.length} foto • ${album.source}`;
+                    body.appendChild(meta);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'gd-album-actions';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn btn-edit btn-sm';
+                    editBtn.innerHTML = '<i class="fa-solid fa-pen"></i> Edit';
+                    editBtn.addEventListener('click', () => startEditAlbum(album));
+                    actions.appendChild(editBtn);
+
+                    if (album.eventDate) {
+                        const calBtn = document.createElement('button');
+                        calBtn.type = 'button';
+                        calBtn.className = 'btn btn-secondary btn-sm';
+                        calBtn.innerHTML = '<i class="fa-solid fa-calendar"></i> Kalender';
+                        calBtn.addEventListener('click', () => {
+                            const dt = parseYmd(album.eventDate);
+                            if (dt) {
+                                calYear = dt.getFullYear();
+                                calMonth = dt.getMonth();
+                                selectedDateIso = album.eventDate;
+                                calShowPortfolioEl.checked = true;
+                                switchSubTab('calendar');
+                            }
+                        });
+                        actions.appendChild(calBtn);
+                    }
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-danger btn-sm';
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Hapus';
+                    delBtn.addEventListener('click', async () => {
+                        delBtn.disabled = true;
+                        await deleteAlbum(album);
+                        delBtn.disabled = false;
+                    });
+                    actions.appendChild(delBtn);
+
+                    body.appendChild(actions);
+                    card.appendChild(coverWrap);
+                    card.appendChild(body);
+                    albumListEl.appendChild(card);
+                });
+            }
+
+            searchInputEl.addEventListener('input', renderAlbumCards);
+            filterKategoriEl.addEventListener('change', renderAlbumCards);
+            filterCalendarEl.addEventListener('change', renderAlbumCards);
+            btnResetFilters.addEventListener('click', () => {
+                searchInputEl.value = '';
+                filterKategoriEl.value = 'all';
+                filterCalendarEl.value = 'all';
+                renderAlbumCards();
+            });
+
+            // ---- KALENDER EVENT ----
+            function getPortfolioEntriesInRange(startYmd, endYmd, catFilter) {
+                const results = [];
+                allAlbums.forEach(album => {
+                    if (!album.eventDate) return;
+                    if (catFilter !== 'all' && album.kategori !== catFilter) return;
+                    const evStart = album.eventDate;
+                    const evEnd = (album.eventEndDate && album.eventEndDate >= evStart) ? album.eventEndDate : evStart;
+                    if (evEnd < startYmd || evStart > endYmd) return;
+                    const variant = !album.showInCalendar ? 'port-hidden' : (album.eventStatus === 'terjadwal' ? 'port-terjadwal' : 'port-selesai');
+                    results.push({
+                        type: 'portfolio',
+                        variant,
+                        dateStart: evStart,
+                        dateEnd: evEnd,
+                        title: album.eventName,
+                        time: album.eventTime || '',
+                        location: album.eventLocation || '',
+                        album
+                    });
+                });
+                return results;
+            }
+
+            function getOverlayEntriesForDate(ymd) {
+                const items = [];
+                const catFilter = calKategoriFilterEl.value;
+
+                if (calShowPortfolioEl.checked) {
+                    allAlbums.forEach(album => {
+                        if (!album.eventDate) return;
+                        if (catFilter !== 'all' && album.kategori !== catFilter) return;
+                        const evStart = album.eventDate;
+                        const evEnd = (album.eventEndDate && album.eventEndDate >= evStart) ? album.eventEndDate : evStart;
+                        if (ymd >= evStart && ymd <= evEnd) {
+                            const variant = !album.showInCalendar ? 'port-hidden' : (album.eventStatus === 'terjadwal' ? 'port-terjadwal' : 'port-selesai');
+                            items.push({ type: 'portfolio', variant, title: album.eventName, album });
+                        }
+                    });
+                }
+
+                if (calShowInvoicesEl.checked && Array.isArray(window.dbSemuaInvoice)) {
+                    window.dbSemuaInvoice.forEach(inv => {
+                        if (inv && inv.tanggal === ymd) {
+                            items.push({
+                                type: 'invoice',
+                                variant: 'inv',
+                                title: `${inv.nama || inv.mitraNama || 'Invoice'} (${inv.invoiceNo || '-'})`,
+                                invoice: inv
+                            });
+                        }
+                    });
+                }
+
+                if (calShowKasEl.checked && Array.isArray(window.dbKasEvents)) {
+                    window.dbKasEvents.forEach(ev => {
+                        if (ev && ev.tanggal === ymd) {
+                            items.push({
+                                type: 'kas',
+                                variant: 'kas',
+                                title: ev.namaEvent || 'Kas Event',
+                                kasEvent: ev
+                            });
+                        }
+                    });
+                }
+                return items;
+            }
+
+            function renderCalendarView() {
+                const monthStart = toYmd(calYear, calMonth, 1);
+                const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+                const monthEnd = toYmd(calYear, calMonth, daysInMonth);
+                const catFilter = calKategoriFilterEl.value;
+
+                // Update statistik bulan ini
+                const monthPortfolio = getPortfolioEntriesInRange(monthStart, monthEnd, 'all');
+                const monthVisible = monthPortfolio.filter(e => e.album.showInCalendar).length;
+                const monthUpcoming = monthPortfolio.filter(e => e.album.eventStatus === 'terjadwal').length;
+                const undatedAlbums = allAlbums.filter(a => !a.eventDate);
+
+                document.getElementById('gdStatMonthTotal').textContent = String(monthPortfolio.length);
+                document.getElementById('gdStatMonthVisible').textContent = String(monthVisible);
+                document.getElementById('gdStatMonthUpcoming').textContent = String(monthUpcoming);
+                document.getElementById('gdStatUndated').textContent = String(undatedAlbums.length);
+                calMonthCountBadge.textContent = String(monthPortfolio.length);
+                calMonthLabel.textContent = `${BULAN_INDO[calMonth]} ${calYear}`;
+
+                // Grid 7 kolom (mulai Senin)
+                calGridEl.innerHTML = '';
+                HARI_INDO_SHORT.forEach(dayName => {
+                    const dow = document.createElement('div');
+                    dow.className = 'gd-cal-dow';
+                    dow.textContent = dayName;
+                    calGridEl.appendChild(dow);
+                });
+
+                const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // 0 = Senin, 6 = Minggu
+                const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+                const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+                for (let cellIdx = 0; cellIdx < totalCells; cellIdx++) {
+                    let y = calYear, m = calMonth, d = cellIdx - firstDow + 1;
+                    let isOtherMonth = false;
+                    if (d < 1) {
+                        isOtherMonth = true;
+                        d = prevMonthDays + d;
+                        m -= 1;
+                        if (m < 0) { m = 11; y -= 1; }
+                    } else if (d > daysInMonth) {
+                        isOtherMonth = true;
+                        d -= daysInMonth;
+                        m += 1;
+                        if (m > 11) { m = 0; y += 1; }
+                    }
+                    const ymd = toYmd(y, m, d);
+                    const cellEntries = getOverlayEntriesForDate(ymd);
+
+                    const cell = document.createElement('div');
+                    cell.className = 'gd-cal-cell';
+                    if (isOtherMonth) cell.classList.add('other-month');
+                    if (ymd === todayIso) cell.classList.add('today');
+                    if (ymd === selectedDateIso) cell.classList.add('selected');
+
+                    const dayNum = document.createElement('div');
+                    dayNum.className = 'gd-cal-daynum';
+                    dayNum.innerHTML = `<span>${d}</span>${ymd === todayIso ? '<span class="gd-cal-today-tag">Hari Ini</span>' : ''}`;
+                    cell.appendChild(dayNum);
+
+                    if (cellEntries.length) {
+                        const pills = document.createElement('div');
+                        pills.className = 'gd-cal-pills';
+                        cellEntries.slice(0, 3).forEach(entry => {
+                            const pill = document.createElement('div');
+                            pill.className = `gd-cal-pill ${entry.variant}`;
+                            pill.title = entry.title;
+                            pill.textContent = entry.title;
+                            pills.appendChild(pill);
+                        });
+                        if (cellEntries.length > 3) {
+                            const more = document.createElement('div');
+                            more.className = 'gd-cal-more';
+                            more.textContent = `+${cellEntries.length - 3} lainnya`;
+                            pills.appendChild(more);
+                        }
+                        cell.appendChild(pills);
+
+                        const dots = document.createElement('div');
+                        dots.className = 'gd-cal-dots';
+                        cellEntries.slice(0, 6).forEach(entry => {
+                            const dot = document.createElement('span');
+                            dot.className = `gd-dot ${entry.variant}`;
+                            dots.appendChild(dot);
+                        });
+                        cell.appendChild(dots);
+                    }
+
+                    cell.addEventListener('click', () => {
+                        selectedDateIso = ymd;
+                        if (isOtherMonth) { calYear = y; calMonth = m; }
+                        renderCalendarView();
+                    });
+
+                    calGridEl.appendChild(cell);
+                }
+
+                // Detail Agenda Tanggal Terpilih
+                agendaDateTitle.innerHTML = `<i class="fa-solid fa-calendar-day"></i> Agenda: ${esc(formatDateFullIndo(selectedDateIso))}`;
+                agendaDayList.innerHTML = '';
+                const dayEntries = getOverlayEntriesForDate(selectedDateIso);
+
+                if (!dayEntries.length) {
+                    agendaDayList.innerHTML = `<div class="gd-hint" style="margin:0;">Belum ada event tercatat pada tanggal ini. Klik <strong>Tambah Album di Tanggal Ini</strong> untuk menambahkan event portofolio.</div>`;
+                } else {
+                    dayEntries.forEach(entry => agendaDayList.appendChild(buildAgendaItemElement(entry)));
+                }
+
+                // Ringkasan Event Bulan Ini
+                monthAgendaTitle.innerHTML = `<i class="fa-solid fa-list-check"></i> Ringkasan Event Portofolio ${esc(BULAN_INDO[calMonth])} ${calYear}`;
+                monthAgendaList.innerHTML = '';
+                const filteredMonthPortfolio = getPortfolioEntriesInRange(monthStart, monthEnd, catFilter)
+                    .sort((a, b) => a.dateStart.localeCompare(b.dateStart));
+
+                if (!filteredMonthPortfolio.length) {
+                    monthAgendaList.innerHTML = `<div class="gd-hint" style="margin:0;">Belum ada album portofolio dengan tanggal pada bulan ${esc(BULAN_INDO[calMonth])} ${calYear}.</div>`;
+                } else {
+                    filteredMonthPortfolio.forEach(entry => monthAgendaList.appendChild(buildAgendaItemElement(entry, true)));
+                }
+
+                // Daftar Album Belum Ada Tanggal
+                if (undatedAlbums.length > 0) {
+                    undatedBox.style.display = 'block';
+                    undatedList.innerHTML = '';
+                    undatedAlbums.forEach(album => {
+                        const row = document.createElement('div');
+                        row.className = 'gd-agenda-item port-hidden';
+
+                        const img = document.createElement('img');
+                        img.className = 'gd-agenda-thumb';
+                        img.referrerPolicy = 'no-referrer';
+                        img.alt = album.eventName;
+                        if (album.fileId) attachDriveFallback(img, album.fileId);
+                        img.src = album.coverUrl || FALLBACK_IMG;
+                        row.appendChild(img);
+
+                        const info = document.createElement('div');
+                        info.className = 'gd-agenda-info';
+                        info.innerHTML = `
+                            <div class="gd-agenda-name">${esc(album.eventName)}</div>
+                            <div class="gd-agenda-sub">${esc(categoryLabelMap[album.kategori] || album.kategori)} • ${album.photos.length} foto • ${esc(album.source)}</div>
+                        `;
+                        row.appendChild(info);
+
+                        const act = document.createElement('div');
+                        act.className = 'gd-agenda-actions';
+                        const fillBtn = document.createElement('button');
+                        fillBtn.type = 'button';
+                        fillBtn.className = 'btn btn-primary btn-sm';
+                        fillBtn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Isi Tanggal';
+                        fillBtn.addEventListener('click', () => startEditAlbum(album, true));
+                        act.appendChild(fillBtn);
+                        row.appendChild(act);
+
+                        undatedList.appendChild(row);
+                    });
+                } else {
+                    undatedBox.style.display = 'none';
+                    undatedList.innerHTML = '';
+                }
+            }
+
+            function buildAgendaItemElement(entry, showDatePrefix = false) {
+                const row = document.createElement('div');
+                row.className = `gd-agenda-item ${entry.variant}`;
+
+                if (entry.type === 'portfolio') {
+                    const album = entry.album;
+                    const img = document.createElement('img');
+                    img.className = 'gd-agenda-thumb';
+                    img.referrerPolicy = 'no-referrer';
+                    img.alt = album.eventName;
+                    if (album.fileId) attachDriveFallback(img, album.fileId);
+                    img.src = album.coverUrl || FALLBACK_IMG;
+                    row.appendChild(img);
+
+                    const info = document.createElement('div');
+                    info.className = 'gd-agenda-info';
+                    const dateTxt = showDatePrefix ? `<strong>${esc(formatDateRange(album.eventDate, album.eventEndDate))}</strong> • ` : '';
+                    const timeTxt = album.eventTime ? `Jam ${esc(album.eventTime)}` : '';
+                    const locTxt = album.eventLocation ? esc(album.eventLocation) : '';
+                    const subParts = [timeTxt, locTxt, `${album.photos.length} foto`].filter(Boolean).join(' • ');
+                    info.innerHTML = `
+                        <div class="gd-agenda-name">${dateTxt}${esc(album.eventName)}</div>
+                        <div class="gd-agenda-sub">${subParts}</div>
+                        <div class="gd-agenda-badges">
+                            <span class="badge badge-info">${esc(categoryLabelMap[album.kategori] || album.kategori)}</span>
+                            <span class="badge ${album.eventStatus === 'terjadwal' ? 'badge-success' : 'badge-warning'}">${album.eventStatus === 'terjadwal' ? 'Terjadwal / Upcoming' : 'Selesai / Portofolio'}</span>
+                            <span class="badge ${album.showInCalendar ? 'badge-success' : 'badge-danger'}">${album.showInCalendar ? 'Tampil di Web' : 'Disembunyikan'}</span>
+                        </div>
+                    `;
+                    row.appendChild(info);
+
+                    const act = document.createElement('div');
+                    act.className = 'gd-agenda-actions';
+
+                    if (showDatePrefix) {
+                        const jumpBtn = document.createElement('button');
+                        jumpBtn.type = 'button';
+                        jumpBtn.className = 'btn btn-secondary btn-sm';
+                        jumpBtn.innerHTML = '<i class="fa-solid fa-crosshairs"></i> Pilih';
+                        jumpBtn.addEventListener('click', () => {
+                            selectedDateIso = album.eventDate;
+                            renderCalendarView();
+                        });
+                        act.appendChild(jumpBtn);
+                    }
+
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn btn-edit btn-sm';
+                    editBtn.innerHTML = '<i class="fa-solid fa-pen"></i> Edit';
+                    editBtn.addEventListener('click', () => startEditAlbum(album));
+                    act.appendChild(editBtn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-danger btn-sm';
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    delBtn.title = 'Hapus Album';
+                    delBtn.addEventListener('click', () => deleteAlbum(album));
+                    act.appendChild(delBtn);
+
+                    row.appendChild(act);
+                } else if (entry.type === 'invoice') {
+                    const inv = entry.invoice;
+                    const isKS = typeof window.getInvoiceCategory === 'function' && window.getInvoiceCategory(inv) === 'kerjasama';
+                    const info = document.createElement('div');
+                    info.className = 'gd-agenda-info';
+                    info.innerHTML = `
+                        <div class="gd-agenda-name"><span class="badge badge-info" style="margin-right:6px;">Invoice ${isKS ? 'Kerjasama' : 'Reguler'}</span>${esc(inv.nama || inv.mitraNama || '-')}</div>
+                        <div class="gd-agenda-sub">${esc(inv.invoiceNo || '-')} • ${esc(inv.alamat || '-')} • ${isKS ? 'Bagian ARLENS.ID: ' + esc(fmtRp(inv.bagianArlens || 0)) : 'Total: ' + esc(fmtRp(inv.total || 0))}</div>
+                    `;
+                    row.appendChild(info);
+
+                    const act = document.createElement('div');
+                    act.className = 'gd-agenda-actions';
+                    const openBtn = document.createElement('button');
+                    openBtn.type = 'button';
+                    openBtn.className = 'btn btn-secondary btn-sm';
+                    openBtn.innerHTML = '<i class="fa-solid fa-file-invoice"></i> Lihat Invoice';
+                    openBtn.addEventListener('click', () => {
+                        if (typeof window.cetakUlangInvoice === 'function') window.cetakUlangInvoice(inv.id);
+                    });
+                    act.appendChild(openBtn);
+                    row.appendChild(act);
+                } else if (entry.type === 'kas') {
+                    const ev = entry.kasEvent;
+                    const info = document.createElement('div');
+                    info.className = 'gd-agenda-info';
+                    info.innerHTML = `
+                        <div class="gd-agenda-name"><span class="badge badge-warning" style="margin-right:6px;">Kas Event</span>${esc(ev.namaEvent || '-')}</div>
+                        <div class="gd-agenda-sub">Uang Masuk: ${esc(fmtRp(ev.uangMasuk || 0))} • Laba Bersih: ${esc(fmtRp(ev.labaBersih || 0))}${ev.catatan ? ' • ' + esc(ev.catatan) : ''}</div>
+                    `;
+                    row.appendChild(info);
+
+                    const act = document.createElement('div');
+                    act.className = 'gd-agenda-actions';
+                    const openBtn = document.createElement('button');
+                    openBtn.type = 'button';
+                    openBtn.className = 'btn btn-secondary btn-sm';
+                    openBtn.innerHTML = '<i class="fa-solid fa-wallet"></i> Buka Kas';
+                    openBtn.addEventListener('click', () => {
+                        if (typeof window.switchMainPanel === 'function') window.switchMainPanel('kas-operasional');
+                        if (typeof window.switchKasTab === 'function') window.switchKasTab('kas-event');
+                        if (typeof window.editKasEvent === 'function') window.editKasEvent(ev.id);
+                    });
+                    act.appendChild(openBtn);
+                    row.appendChild(act);
+                }
+
+                return row;
+            }
+
+            calPrevBtn.addEventListener('click', () => {
+                calMonth -= 1;
+                if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+                selectedDateIso = toYmd(calYear, calMonth, 1);
+                renderCalendarView();
+            });
+            calNextBtn.addEventListener('click', () => {
+                calMonth += 1;
+                if (calMonth > 11) { calMonth = 0; calYear += 1; }
+                selectedDateIso = toYmd(calYear, calMonth, 1);
+                renderCalendarView();
+            });
+            calTodayBtn.addEventListener('click', () => {
+                calYear = now.getFullYear();
+                calMonth = now.getMonth();
+                selectedDateIso = todayIso;
+                renderCalendarView();
+            });
+            calShowPortfolioEl.addEventListener('change', renderCalendarView);
+            calShowInvoicesEl.addEventListener('change', renderCalendarView);
+            calShowKasEl.addEventListener('change', renderCalendarView);
+            calKategoriFilterEl.addEventListener('change', renderCalendarView);
+
+            btnAddOnDate.addEventListener('click', () => {
+                exitEditMode(true);
+                switchSubTab('albums');
+                eventDateEl.value = selectedDateIso;
+                showInCalendarEl.checked = true;
+                setStatus(`Tanggal Event diatur ke ${formatDateFullIndo(selectedDateIso)}. Lengkapi data album lalu klik Simpan.`, 'info');
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setTimeout(() => eventNameEl.focus(), 220);
+            });
+
+            statUndatedCard.addEventListener('click', () => {
+                filterCalendarEl.value = 'undated';
+                switchSubTab('albums');
+                renderAlbumCards();
+                albumListEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            // ---- MUAT SEMUA ALBUM DARI FIRESTORE ----
+            async function loadAlbumList() {
+                listStatusEl.textContent = 'Memuat daftar album & kalender...';
+                listStatusEl.className = 'gd-hint';
 
                 try {
                     const snap = await getDocs(collection(db, 'portfolio'));
@@ -4184,84 +5603,103 @@
                     snap.forEach(docSnap => {
                         const data = docSnap.data() || {};
                         const key = data.albumId || `${data.eventName || 'album'}_${docSnap.id}`;
+                        const photoUrl = data.photoUrl || (Array.isArray(data.photoUrls) ? data.photoUrls[0] : '') || '';
+                        const fileId = data.driveFileId || extractDriveFileId(photoUrl);
+                        const sourceType = data.source === 'gdrive' || Boolean(data.driveFileId) ? 'gdrive' : 'legacy';
+
                         if (!groups.has(key)) {
+                            const rawDate = isValidYmd(data.eventDate) ? data.eventDate : (isValidYmd(data.tanggal) ? data.tanggal : '');
+                            const rawEnd = isValidYmd(data.eventEndDate) && (!rawDate || data.eventEndDate >= rawDate) ? data.eventEndDate : '';
                             groups.set(key, {
                                 key,
+                                albumId: data.albumId || '',
                                 eventName: data.eventName || '(Tanpa Nama)',
-                                kategori: data.kategori || '-',
-                                coverUrl: data.photoUrl || (Array.isArray(data.photoUrls) ? data.photoUrls[0] : '') || '',
-                                fileId: data.driveFileId || extractDriveFileId(data.photoUrl || ''),
-                                source: data.source === 'gdrive' ? 'Google Drive' : 'Upload Lama',
+                                kategori: data.kategori || categoryOptions[0].value,
+                                eventDate: rawDate,
+                                eventEndDate: rawEnd,
+                                eventTime: data.eventTime || '',
+                                eventLocation: data.eventLocation || '',
+                                showInCalendar: data.showInCalendar !== undefined ? Boolean(data.showInCalendar) : Boolean(rawDate),
+                                eventStatus: data.eventStatus === 'terjadwal' ? 'terjadwal' : 'selesai',
+                                coverUrl: '',
+                                fileId: '',
+                                driveFolderId: data.driveFolderId || '',
+                                source: sourceType === 'gdrive' ? 'Google Drive' : 'Upload Lama',
                                 createdAt: data.createdAt || '',
-                                docIds: []
+                                updatedAt: data.updatedAt || '',
+                                docIds: [],
+                                photos: []
                             });
                         }
+
                         const g = groups.get(key);
                         g.docIds.push(docSnap.id);
-                        if (!g.coverUrl && data.photoUrl) g.coverUrl = data.photoUrl;
-                    });
-
-                    const albums = Array.from(groups.values()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-                    if (!albums.length) {
-                        listStatusEl.textContent = 'Belum ada album portofolio tersimpan.';
-                        return;
-                    }
-                    listStatusEl.textContent = `Total ${albums.length} album tersimpan.`;
-
-                    albums.forEach(album => {
-                        const card = document.createElement('div');
-                        card.className = 'gd-album-card';
-
-                        const img = document.createElement('img');
-                        img.className = 'gd-album-cover';
-                        img.referrerPolicy = 'no-referrer';
-                        img.alt = album.eventName;
-                        if (album.fileId) attachDriveFallback(img, album.fileId);
-                        img.src = album.coverUrl || '';
-
-                        const body = document.createElement('div');
-                        body.className = 'gd-album-body';
-
-                        const title = document.createElement('div');
-                        title.className = 'gd-album-title';
-                        title.textContent = album.eventName;
-
-                        const meta = document.createElement('div');
-                        meta.className = 'gd-album-meta';
-                        meta.textContent = `Kategori: ${album.kategori} • ${album.docIds.length} foto • ${album.source}`;
-
-                        const delBtn = document.createElement('button');
-                        delBtn.type = 'button';
-                        delBtn.className = 'btn btn-danger btn-sm';
-                        delBtn.style.marginTop = 'auto';
-                        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Hapus Album';
-                        delBtn.addEventListener('click', async () => {
-                            if (!confirm(`Hapus album “${album.eventName}” dari website? (File asli di Google Drive tidak ikut terhapus.)`)) return;
-                            delBtn.disabled = true;
-                            try {
-                                await Promise.all(album.docIds.map(id => deleteDoc(doc(db, 'portfolio', id))));
-                                setStatus(`Album “${album.eventName}” dihapus dari website.`, 'success');
-                                await loadAlbumList();
-                            } catch (err) {
-                                delBtn.disabled = false;
-                                setStatus(`Gagal menghapus album: ${err.message || err}`, 'error');
+                        if (!g.driveFolderId && data.driveFolderId) g.driveFolderId = data.driveFolderId;
+                        if (!g.eventDate) {
+                            const rawDate = isValidYmd(data.eventDate) ? data.eventDate : (isValidYmd(data.tanggal) ? data.tanggal : '');
+                            if (rawDate) {
+                                g.eventDate = rawDate;
+                                if (data.showInCalendar === undefined) g.showInCalendar = true;
                             }
-                        });
+                        }
+                        if (!g.eventEndDate && isValidYmd(data.eventEndDate)) g.eventEndDate = data.eventEndDate;
+                        if (!g.eventTime && data.eventTime) g.eventTime = data.eventTime;
+                        if (!g.eventLocation && data.eventLocation) g.eventLocation = data.eventLocation;
+                        if (data.showInCalendar !== undefined) g.showInCalendar = Boolean(data.showInCalendar);
+                        if (data.eventStatus === 'terjadwal') g.eventStatus = 'terjadwal';
+                        if (data.createdAt && (!g.createdAt || String(data.createdAt) < String(g.createdAt))) g.createdAt = data.createdAt;
+                        if (data.updatedAt && String(data.updatedAt) > String(g.updatedAt)) g.updatedAt = data.updatedAt;
 
-                        body.appendChild(title);
-                        body.appendChild(meta);
-                        body.appendChild(delBtn);
-                        card.appendChild(img);
-                        card.appendChild(body);
-                        albumListEl.appendChild(card);
+                        g.photos.push({
+                            docId: docSnap.id,
+                            url: photoUrl,
+                            driveFileId: fileId || '',
+                            driveFolderId: data.driveFolderId || '',
+                            source: sourceType,
+                            sampleIndex: Number(data.sampleIndex) || 999
+                        });
                     });
+
+                    allAlbums = Array.from(groups.values()).map(g => {
+                        g.photos.sort((a, b) => (a.sampleIndex || 999) - (b.sampleIndex || 999));
+                        g.coverUrl = g.photos[0]?.url || '';
+                        g.fileId = g.photos[0]?.driveFileId || '';
+                        if (g.eventDate && g.eventEndDate && g.eventEndDate < g.eventDate) g.eventEndDate = '';
+                        if (!g.eventDate) g.showInCalendar = false;
+                        return g;
+                    }).sort((a, b) => {
+                        // Urutkan berdasarkan updatedAt / createdAt terbaru
+                        const ta = String(a.updatedAt || a.createdAt || '');
+                        const tb = String(b.updatedAt || b.createdAt || '');
+                        return tb.localeCompare(ta);
+                    });
+
+                    hasLoadedOnce = true;
+                    renderAlbumCards();
+                    renderCalendarView();
                 } catch (err) {
+                    console.error('Gagal memuat portofolio:', err);
                     listStatusEl.className = 'gd-hint err';
                     listStatusEl.textContent = 'Daftar belum bisa dimuat (login admin dulu lalu klik Muat Ulang).';
                 }
             }
 
             btnRefreshList.addEventListener('click', loadAlbumList);
+
+            // Auto-refresh saat admin login atau membuka panel Kelola Portofolio
+            onAuthStateChanged(auth, (user) => {
+                if (user) loadAlbumList();
+            });
+
+            document.querySelectorAll('.nav-btn[data-target="kelola-portofolio"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (activeSubTab === 'calendar') renderCalendarView();
+                });
+            });
+
+            // Expose helper untuk refresh eksternal bila dibutuhkan
+            window.refreshArlensPortfolioAndCalendar = loadAlbumList;
+
             loadAlbumList();
         })();
     </script>

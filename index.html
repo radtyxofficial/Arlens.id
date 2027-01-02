@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARLENS.ID | Photobooth, Dokumentasi &amp; Undangan Digital</title>
-    <meta name="description" content="ARLENS.ID menyediakan layanan Photobooth QR, Limited Print, Unlimited Print, Dokumentasi Event, dan Undangan Digital di Jombang, Jawa Timur.">
+    <title>ARLENS.ID | Layanan Photobooth</title>
+    <meta name="description" content="ARLENS.ID menyediakan layanan Photobooth QR, Limited Print, dan Unlimited Print di Jombang, Jawa Timur.">
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1MMh7YHURMFrp96Zz2XA3xnDtdybb9kKw">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,6 @@
             --accent-gold: #e5ac31;
             --accent-copper: #b7785c;
             --accent-green: #2ecc71;
-            --accent-blue: #3498db;
             --accent-red: #e74c3c;
             --text-cream: #edebde;
             --text-muted: #a0aab0;
@@ -79,7 +78,7 @@
             font-size: 0.92rem;
             border: none;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
         .btn:hover { transform: translateY(-2px); }
         .btn:active { transform: translateY(0); }
@@ -393,7 +392,7 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
         }
         .desc-list li {
             display: flex;
@@ -408,10 +407,10 @@
             flex-shrink: 0;
         }
 
-        /* --- CARDS GRID --- */
+        /* --- PRICELIST CARDS (RINGKAS: THUMBNAIL + JUDUL + VIEW DETAIL) --- */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 22px;
         }
         .price-card {
@@ -421,6 +420,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            cursor: pointer;
             transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
         }
         .price-card:hover {
@@ -451,14 +451,13 @@
             z-index: 1;
             transition: transform 0.35s ease;
         }
-        .price-card:hover .card-media img,
-        .album-card:hover .album-cover img {
+        .price-card:hover .card-media img {
             transform: scale(1.04);
         }
         .media-placeholder {
             width: 100%;
             height: 100%;
-            min-height: 210px;
+            min-height: 180px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -474,33 +473,120 @@
             color: rgba(229, 172, 49, 0.45);
         }
         .card-badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            z-index: 2;
-            background: rgba(18, 29, 33, 0.88);
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            background: rgba(229, 172, 49, 0.14);
             border: 1px solid var(--border-gold);
             color: var(--accent-gold);
             font-size: 0.72rem;
             font-weight: 700;
             padding: 4px 10px;
             border-radius: 999px;
-            backdrop-filter: blur(6px);
         }
         .card-body {
-            padding: 20px;
+            padding: 16px 18px 18px;
             display: flex;
             flex-direction: column;
             flex: 1;
             gap: 12px;
         }
         .card-title {
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 800;
-            line-height: 1.3;
+            line-height: 1.35;
+            text-align: center;
         }
-        .card-price {
-            font-size: 1.35rem;
+        .btn-detail {
+            width: 100%;
+            margin-top: auto;
+        }
+        .price-card.selected .btn-detail {
+            background: rgba(229, 172, 49, 0.18);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        /* --- PACKAGE DETAIL MODAL --- */
+        .pkg-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1150;
+            background: rgba(7, 12, 15, 0.9);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .pkg-modal.open { display: flex; }
+        .pkg-modal-dialog {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+            display: grid;
+            grid-template-columns: 1fr 1.08fr;
+        }
+        .pkg-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 3;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(18, 29, 33, 0.9);
+            border: 1px solid var(--border-color);
+            color: var(--text-cream);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .pkg-modal-close:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        .pkg-modal-media {
+            background: #0d161a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            max-height: 90vh;
+            border-right: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .pkg-modal-media img {
+            width: 100%;
+            height: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        .pkg-modal-info {
+            padding: 26px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+        .pkg-modal-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            line-height: 1.25;
+            padding-right: 36px;
+        }
+        .pkg-modal-price {
+            font-size: 1.45rem;
             font-weight: 800;
             color: var(--accent-gold);
             display: flex;
@@ -509,26 +595,41 @@
             flex-wrap: wrap;
         }
         .card-unit {
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             font-weight: 600;
             color: var(--text-muted);
         }
-        .card-desc {
+        .pkg-modal-section-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.55;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .pkg-modal-desc {
+            color: var(--text-cream);
+            font-size: 0.92rem;
+            line-height: 1.65;
             flex: 1;
         }
-        .card-desc .desc-list li { color: var(--text-muted); }
-        .card-actions {
+        .pkg-modal-desc p + p,
+        .pkg-modal-desc ul { margin-top: 8px; }
+        .pkg-modal-empty {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+        .pkg-modal-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             margin-top: auto;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .card-actions .btn-pick { flex: 1; }
+        .pkg-modal-actions .btn-pick { flex: 1; }
         .qty-control {
             display: inline-flex;
             align-items: center;
@@ -540,8 +641,8 @@
             justify-content: space-between;
         }
         .qty-btn {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border: none;
             background: transparent;
             color: var(--accent-gold);
@@ -553,87 +654,118 @@
         .qty-btn:hover { background: rgba(229, 172, 49, 0.15); }
         .qty-val {
             font-weight: 800;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--text-cream);
-            min-width: 28px;
+            min-width: 30px;
             text-align: center;
         }
 
-        /* --- PORTFOLIO --- */
-        .album-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            overflow: hidden;
-            cursor: pointer;
+        /* --- PORTFOLIO (DIRECT EVENT GALLERIES, TERBARU DI ATAS) --- */
+        .events-feed {
             display: flex;
             flex-direction: column;
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            gap: 28px;
         }
-        .album-card:hover {
-            transform: translateY(-4px);
+        .event-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px;
+            transition: border-color 0.22s ease;
+        }
+        .event-block:hover {
             border-color: var(--border-gold);
-            box-shadow: var(--shadow-lg);
         }
-        .album-cover {
-            position: relative;
-            width: 100%;
-            min-height: 210px;
-            aspect-ratio: 4 / 3;
-            background: linear-gradient(135deg, #1b2c32, #0f181c);
-            overflow: hidden;
-        }
-        .album-cover img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            object-position: center;
-            transition: transform 0.35s ease;
-        }
-        .album-photo-count {
-            position: absolute;
-            right: 12px;
-            bottom: 12px;
-            z-index: 2;
-            background: rgba(18, 29, 33, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: var(--text-cream);
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .album-body {
-            padding: 16px 18px;
+        .event-header {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .album-title {
-            font-size: 1rem;
-            font-weight: 700;
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-cream);
             line-height: 1.3;
         }
-        .album-meta {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            margin-top: 3px;
+        .event-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 6px;
         }
-        .album-arrow {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
+        .event-date {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .event-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             background: rgba(229, 172, 49, 0.12);
+            border: 1px solid var(--border-gold);
             color: var(--accent-gold);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .event-photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+        .event-photo-item {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0d161a;
+            border: 1px solid var(--border-color);
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .event-photo-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+        .event-photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #0d161a;
+        }
+        .event-photo-zoom {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(18, 29, 33, 0.85);
+            border: 1px solid rgba(229, 172, 49, 0.5);
+            color: var(--accent-gold);
+            font-size: 0.75rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .event-photo-item:hover .event-photo-zoom,
+        .event-photo-item:focus-visible .event-photo-zoom {
+            opacity: 1;
         }
 
         /* --- STATUS BOX --- */
@@ -892,6 +1024,7 @@
             cursor: pointer;
             flex-shrink: 0;
             opacity: 0.65;
+            background: #0d161a;
             transition: opacity 0.2s, border-color 0.2s;
         }
         .lb-thumb.active {
@@ -901,7 +1034,7 @@
         .lb-thumb img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
         }
 
         /* --- FOOTER --- */
@@ -939,6 +1072,25 @@
             }
             .hero { padding: 56px 0 46px; }
         }
+        @media (max-width: 760px) {
+            .pkg-modal-dialog {
+                grid-template-columns: 1fr;
+                max-height: 92vh;
+                overflow-y: auto;
+            }
+            .pkg-modal-media {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                min-height: 220px;
+                max-height: 38vh;
+            }
+            .pkg-modal-media img { max-height: 38vh; }
+            .pkg-modal-info {
+                max-height: none;
+                overflow-y: visible;
+                padding: 20px;
+            }
+        }
         @media (max-width: 720px) {
             .nav-toggle { display: inline-flex; }
             .nav-menu {
@@ -959,6 +1111,13 @@
                 flex-direction: column;
                 align-items: stretch;
                 text-align: center;
+                gap: 10px;
+            }
+        }
+        @media (max-width: 640px) {
+            .event-block { padding: 16px; }
+            .event-photos-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 10px;
             }
         }
@@ -1041,8 +1200,8 @@
             <div class="container">
                 <div class="section-header">
                     <span class="section-kicker">Daftar Harga</span>
-                    <h2>Pricelist Layanan ARLENS.ID</h2>
-                    <p>Pilih paket Photobooth dan Additional Package di bawah ini. Harga dan fasilitas selalu sinkron dengan pembaruan terbaru kami.</p>
+                    <h2>Pricelist Layanan Photobooth</h2>
+                    <p>Klik <strong>View Detail</strong> pada paket pilihan Anda untuk melihat harga, deskripsi, dan benefit lengkap yang didapat.</p>
                 </div>
 
                 <div class="main-tabs" role="tablist" aria-label="Kategori Pricelist">
@@ -1092,27 +1251,12 @@
             <div class="container">
                 <div class="section-header">
                     <span class="section-kicker">Galeri Karya</span>
-                    <h2>Portofolio Event</h2>
-                    <p>Klik album mana saja untuk melihat detail dan seluruh sample foto dokumentasi event bersama ARLENS.ID.</p>
-                </div>
-
-                <div class="sub-tabs" id="portfolioFilterTabs" role="tablist" aria-label="Filter Portofolio">
-                    <button type="button" class="sub-tab-btn active" data-portfilter="all">
-                        <i class="fa-solid fa-border-all"></i> Semua
-                    </button>
-                    <button type="button" class="sub-tab-btn" data-portfilter="photobooth">
-                        <i class="fa-solid fa-camera-retro"></i> Photobooth
-                    </button>
-                    <button type="button" class="sub-tab-btn" data-portfilter="dokumentasi">
-                        <i class="fa-solid fa-film"></i> Dokumentasi
-                    </button>
-                    <button type="button" class="sub-tab-btn" data-portfilter="undangan">
-                        <i class="fa-solid fa-envelope-open-text"></i> Undangan Digital
-                    </button>
+                    <h2>Portofolio Hasil Photobooth</h2>
+                    <p>Hasil photobooth di setiap event dari yang terbaru. Klik foto mana saja untuk melihat ukuran penuh.</p>
                 </div>
 
                 <div id="portfolioStatus"></div>
-                <div class="cards-grid" id="portfolioGrid"></div>
+                <div class="events-feed" id="portfolioFeed"></div>
             </div>
         </section>
 
@@ -1129,7 +1273,7 @@
                     <div class="contact-card">
                         <h3>Hubungi ARLENS.ID</h3>
                         <p style="color: var(--text-muted); font-size: 0.92rem;">
-                            Tim kami siap membantu kebutuhan photobooth, dokumentasi, maupun undangan digital untuk berbagai jenis acara.
+                            Tim kami siap membantu kebutuhan photobooth untuk berbagai jenis acara Anda.
                         </p>
                         <ul class="contact-list">
                             <li>
@@ -1145,7 +1289,7 @@
                                 <span>Respon cepat setiap hari</span>
                             </li>
                         </ul>
-                        <a href="https://wa.me/6285604613503?text=Halo%20ARLENS.ID%2C%20saya%20ingin%20konsultasi%20paket%20untuk%20acara%20saya." target="_blank" rel="noopener noreferrer" class="btn btn-success" style="width: 100%;">
+                        <a href="https://wa.me/6285604613503?text=Halo%20ARLENS.ID%2C%20saya%20ingin%20konsultasi%20paket%20photobooth%20untuk%20acara%20saya." target="_blank" rel="noopener noreferrer" class="btn btn-success" style="width: 100%;">
                             <i class="fa-brands fa-whatsapp"></i> Chat Admin via WhatsApp
                         </a>
                     </div>
@@ -1154,7 +1298,7 @@
                         <h3>Ringkasan Estimasi Booking</h3>
                         <div class="cart-summary-box" id="bookingCartSummary">
                             <div class="cart-empty-note" id="bookingEmptyNote">
-                                Belum ada paket dipilih. Anda dapat memilih paket di bagian Pricelist, atau langsung mengisi data acara di bawah untuk konsultasi.
+                                Belum ada paket dipilih. Klik <strong>View Detail</strong> pada paket di Pricelist untuk melihat benefit lalu memilihnya, atau langsung isi data acara di bawah untuk konsultasi.
                             </div>
                             <div id="bookingItemsList"></div>
                             <div class="cart-total-row" id="bookingTotalRow" style="display: none;">
@@ -1201,13 +1345,31 @@
         </a>
     </div>
 
+    <!-- PACKAGE DETAIL MODAL -->
+    <div class="pkg-modal" id="pkgDetailModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="pkgModalTitle">
+        <div class="pkg-modal-dialog">
+            <button type="button" class="pkg-modal-close" id="pkgModalClose" aria-label="Tutup detail paket">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="pkg-modal-media" id="pkgModalMedia"></div>
+            <div class="pkg-modal-info">
+                <span class="card-badge" id="pkgModalBadge">Photobooth</span>
+                <h3 class="pkg-modal-title" id="pkgModalTitle">-</h3>
+                <div class="pkg-modal-price" id="pkgModalPrice">Rp 0</div>
+                <div class="pkg-modal-section-label">Detail &amp; Benefit yang Didapat</div>
+                <div class="pkg-modal-desc" id="pkgModalDesc"></div>
+                <div class="pkg-modal-actions" id="pkgModalActions"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- LIGHTBOX MODAL -->
     <div class="lightbox" id="lightboxModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lbTitle">
         <div class="lightbox-dialog">
             <div class="lightbox-header">
                 <div>
                     <div class="lightbox-title" id="lbTitle">-</div>
-                    <div class="lightbox-meta"><span id="lbMeta">-</span> &bull; <span id="lbCounter">1 / 1</span></div>
+                    <div class="lightbox-meta"><span id="lbMeta">Photobooth</span> &bull; <span id="lbCounter">1 / 1</span></div>
                 </div>
                 <button type="button" class="lightbox-close" id="lbClose" aria-label="Tutup galeri">
                     <i class="fa-solid fa-xmark"></i>
@@ -1215,7 +1377,7 @@
             </div>
             <div class="lightbox-stage">
                 <button type="button" class="lb-nav prev" id="lbPrev" aria-label="Foto sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
-                <img id="lbImage" src="" alt="Foto portofolio" referrerpolicy="no-referrer">
+                <img id="lbImage" src="" alt="Hasil photobooth" referrerpolicy="no-referrer">
                 <button type="button" class="lb-nav next" id="lbNext" aria-label="Foto berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
             <div class="lb-thumbs" id="lbThumbs"></div>
@@ -1258,11 +1420,6 @@
             limited_print: { label: 'Photobooth Limited Print', icon: 'fa-print' },
             unlimited_print: { label: 'Photobooth Unlimited Print', icon: 'fa-infinity' }
         };
-        const PORT_CAT_LABELS = {
-            photobooth: 'Photobooth',
-            dokumentasi: 'Dokumentasi',
-            undangan: 'Undangan Digital'
-        };
 
         const state = {
             packages: [],
@@ -1273,8 +1430,8 @@
             },
             activePriceTab: 'photobooth',
             activePbSub: 'qr_only',
+            activeDetailPkgId: null,
             albums: [],
-            activePortFilter: 'all',
             cart: new Map(), // pkgId -> { pkg, qty }
             lightbox: { album: null, index: 0 }
         };
@@ -1285,6 +1442,50 @@
             minimumFractionDigits: 0
         });
         const formatRp = (val) => rpFormatter.format(Math.round(Number(val) || 0));
+
+        const eventDateFormatter = new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+
+        function toTimestampMs(val) {
+            if (val == null || val === '') return 0;
+            if (typeof val === 'number' && Number.isFinite(val)) {
+                return val < 1e12 ? val * 1000 : val;
+            }
+            if (val instanceof Date) {
+                const t = val.getTime();
+                return Number.isFinite(t) ? t : 0;
+            }
+            if (typeof val === 'object') {
+                if (typeof val.toMillis === 'function') {
+                    const t = val.toMillis();
+                    return Number.isFinite(t) ? t : 0;
+                }
+                if (typeof val.seconds === 'number') {
+                    return val.seconds * 1000 + Math.floor((val.nanoseconds || 0) / 1e6);
+                }
+                return 0;
+            }
+            const str = String(val).trim();
+            if (!str) return 0;
+            if (/^\d{10,13}$/.test(str)) {
+                const n = Number(str);
+                return n < 1e12 ? n * 1000 : n;
+            }
+            const parsed = Date.parse(str);
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function formatEventDate(ms) {
+            if (!ms || ms <= 0) return '';
+            try {
+                return eventDateFormatter.format(new Date(ms));
+            } catch {
+                return '';
+            }
+        }
 
         // --- UTILITIES ---
         function parsePriceValue(data) {
@@ -1314,7 +1515,6 @@
                 return payload ? header + payload : '';
             }
 
-            // Dukungan jika string base64 tersimpan tanpa prefix data:image/...
             if (/^\/9j\/[A-Za-z0-9+/=\s]{50,}$/.test(s)) {
                 return 'data:image/jpeg;base64,' + s.replace(/\s+/g, '');
             }
@@ -1334,7 +1534,7 @@
             if (isDataImageUrl(s)) return true;
             if (/^https?:\/\//i.test(s)) return true;
             if (s.startsWith('//')) return false;
-            if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return true; // relative path aman
+            if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return true;
             return false;
         }
 
@@ -1342,7 +1542,6 @@
             const s = String(raw || '').trim();
             if (!s || /^data:/i.test(s) || /^blob:/i.test(s)) return '';
 
-            // Bare Google Drive file ID (tanpa URL/slash/spasi)
             if (/^[a-zA-Z0-9_-]{20,64}$/.test(s)) {
                 return s;
             }
@@ -1559,6 +1758,13 @@
             return box;
         }
 
+        function syncBodyScrollLock() {
+            const anyOpen =
+                document.getElementById('lightboxModal').classList.contains('open') ||
+                document.getElementById('pkgDetailModal').classList.contains('open');
+            document.body.style.overflow = anyOpen ? 'hidden' : '';
+        }
+
         // --- NAVBAR ---
         const navToggle = document.getElementById('navToggle');
         const navMenu = document.getElementById('navMenu');
@@ -1602,7 +1808,7 @@
             return { total, count };
         }
 
-        function populateCardActions(actionsEl, pkg) {
+        function populateModalActions(actionsEl, pkg) {
             actionsEl.innerHTML = '';
             const entry = state.cart.get(pkg.id);
 
@@ -1647,19 +1853,32 @@
             waBtn.rel = 'noopener noreferrer';
             waBtn.className = 'btn btn-success btn-sm';
             waBtn.title = 'Tanya langsung via WhatsApp';
-            waBtn.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
+            waBtn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Tanya WA';
             actionsEl.appendChild(waBtn);
         }
 
         function syncCardSelectionStates() {
             document.querySelectorAll('.price-card[data-pkg-id]').forEach(card => {
                 const pkgId = card.dataset.pkgId;
-                const pkg = state.packages.find(p => p.id === pkgId);
-                if (!pkg) return;
-                card.classList.toggle('selected', state.cart.has(pkgId));
-                const actionsEl = card.querySelector('.card-actions');
-                if (actionsEl) populateCardActions(actionsEl, pkg);
+                const entry = state.cart.get(pkgId);
+                card.classList.toggle('selected', Boolean(entry));
+                const detailBtn = card.querySelector('.btn-detail');
+                if (detailBtn) {
+                    if (entry) {
+                        detailBtn.innerHTML = `<i class="fa-solid fa-check"></i> View Detail (${entry.qty}x)`;
+                    } else {
+                        detailBtn.innerHTML = '<i class="fa-regular fa-eye"></i> View Detail';
+                    }
+                }
             });
+
+            if (state.activeDetailPkgId) {
+                const activePkg = state.packages.find(p => p.id === state.activeDetailPkgId);
+                const actionsEl = document.getElementById('pkgModalActions');
+                if (activePkg && actionsEl) {
+                    populateModalActions(actionsEl, activePkg);
+                }
+            }
         }
 
         function renderCartAndSyncUI() {
@@ -1736,7 +1955,7 @@
             const { total } = getCartTotal();
 
             const lines = [];
-            lines.push(`Halo *ARLENS.ID*, saya ingin melakukan reservasi / cek jadwal acara.`);
+            lines.push(`Halo *ARLENS.ID*, saya ingin melakukan reservasi / cek jadwal photobooth.`);
             if (nama || tanggal || lokasi) {
                 lines.push('');
                 lines.push('*Data Acara*');
@@ -1774,10 +1993,70 @@
             window.open(waUrl, '_blank', 'noopener,noreferrer');
         });
 
-        // --- PRICELIST RENDERING ---
+        // --- PACKAGE DETAIL MODAL ---
+        const pkgDetailModal = document.getElementById('pkgDetailModal');
+
+        function openPackageDetail(pkg) {
+            state.activeDetailPkgId = pkg.id;
+
+            const mediaEl = document.getElementById('pkgModalMedia');
+            mediaEl.innerHTML = '';
+            mediaEl.appendChild(createSafeImg(pkg.img, pkg.name, {
+                driveFileId: pkg.driveFileId,
+                width: 1200,
+                eager: true,
+                placeholderIcon: pkg.kategori === 'additional' ? 'fa-puzzle-piece' : 'fa-camera-retro',
+                placeholderText: pkg.kategori === 'additional' ? 'Additional Package' : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth')
+            }));
+
+            document.getElementById('pkgModalBadge').textContent = pkg.kategori === 'additional'
+                ? 'Additional Package'
+                : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth');
+
+            document.getElementById('pkgModalTitle').textContent = pkg.name;
+
+            const priceEl = document.getElementById('pkgModalPrice');
+            priceEl.textContent = formatRp(pkg.priceValue);
+            if (pkg.kategori === 'additional' && pkg.satuan) {
+                const unit = document.createElement('span');
+                unit.className = 'card-unit';
+                unit.textContent = `/ ${pkg.satuan}`;
+                priceEl.appendChild(unit);
+            }
+
+            const descEl = document.getElementById('pkgModalDesc');
+            const hasDesc = renderMultilineInto(descEl, pkg.desc, pkg.benefits);
+            if (!hasDesc) {
+                const emptyP = document.createElement('p');
+                emptyP.className = 'pkg-modal-empty';
+                emptyP.textContent = 'Hubungi admin via WhatsApp untuk rincian lengkap benefit paket ini.';
+                descEl.appendChild(emptyP);
+            }
+
+            populateModalActions(document.getElementById('pkgModalActions'), pkg);
+
+            pkgDetailModal.classList.add('open');
+            pkgDetailModal.setAttribute('aria-hidden', 'false');
+            syncBodyScrollLock();
+        }
+
+        function closePackageDetail() {
+            state.activeDetailPkgId = null;
+            pkgDetailModal.classList.remove('open');
+            pkgDetailModal.setAttribute('aria-hidden', 'true');
+            syncBodyScrollLock();
+        }
+
+        document.getElementById('pkgModalClose').addEventListener('click', closePackageDetail);
+        pkgDetailModal.addEventListener('click', (e) => {
+            if (e.target === pkgDetailModal) closePackageDetail();
+        });
+
+        // --- PRICELIST RENDERING (THUMBNAIL + JUDUL + VIEW DETAIL) ---
         function buildPackageCard(pkg) {
+            const entry = state.cart.get(pkg.id);
             const card = document.createElement('article');
-            card.className = `price-card${state.cart.has(pkg.id) ? ' selected' : ''}`;
+            card.className = `price-card${entry ? ' selected' : ''}`;
             card.dataset.pkgId = pkg.id;
 
             const media = document.createElement('div');
@@ -1790,13 +2069,6 @@
                 placeholderText: pkg.kategori === 'additional' ? 'Additional Package' : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth')
             }));
 
-            const badge = document.createElement('span');
-            badge.className = 'card-badge';
-            badge.textContent = pkg.kategori === 'additional'
-                ? 'Additional Package'
-                : (PB_SUB_META[pkg.subkategori]?.label || 'Photobooth');
-            media.appendChild(badge);
-
             const body = document.createElement('div');
             body.className = 'card-body';
 
@@ -1804,31 +2076,23 @@
             title.className = 'card-title';
             title.textContent = pkg.name;
 
-            const price = document.createElement('div');
-            price.className = 'card-price';
-            price.textContent = formatRp(pkg.priceValue);
-            if (pkg.kategori === 'additional' && pkg.satuan) {
-                const unit = document.createElement('span');
-                unit.className = 'card-unit';
-                unit.textContent = `/ ${pkg.satuan}`;
-                price.appendChild(unit);
-            }
-
-            const desc = document.createElement('div');
-            desc.className = 'card-desc';
-            const hasDesc = renderMultilineInto(desc, pkg.desc, pkg.benefits);
-
-            const actions = document.createElement('div');
-            actions.className = 'card-actions';
-            populateCardActions(actions, pkg);
+            const detailBtn = document.createElement('button');
+            detailBtn.type = 'button';
+            detailBtn.className = 'btn btn-outline btn-sm btn-detail';
+            detailBtn.innerHTML = entry
+                ? `<i class="fa-solid fa-check"></i> View Detail (${entry.qty}x)`
+                : '<i class="fa-regular fa-eye"></i> View Detail';
+            detailBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openPackageDetail(pkg);
+            });
 
             body.appendChild(title);
-            body.appendChild(price);
-            if (hasDesc) body.appendChild(desc);
-            body.appendChild(actions);
+            body.appendChild(detailBtn);
 
             card.appendChild(media);
             card.appendChild(body);
+            card.addEventListener('click', () => openPackageDetail(pkg));
             return card;
         }
 
@@ -1932,8 +2196,8 @@
                 const loaded = [];
                 priceSnap.forEach(docSnap => {
                     const data = docSnap.data() || {};
-                    const kategori = data.kategori || '';
-                    const subkategori = data.subkategori || 'umum';
+                    const kategori = String(data.kategori || '').trim().toLowerCase();
+                    const subkategori = String(data.subkategori || 'umum').trim().toLowerCase();
                     const isPbValid = kategori === 'photobooth' && PB_SUB_KEYS.includes(subkategori);
                     const isAddValid = kategori === 'additional';
                     if (!isPbValid && !isAddValid) return;
@@ -1984,101 +2248,86 @@
             }
         }
 
-        // --- PORTFOLIO RENDERING & LIGHTBOX ---
+        // --- PORTFOLIO: LANGSUNG TAMPILKAN HASIL PHOTOBOOTH PER EVENT (TERBARU DI ATAS) ---
         function renderPortfolio() {
-            const grid = document.getElementById('portfolioGrid');
-            grid.innerHTML = '';
+            const feed = document.getElementById('portfolioFeed');
+            feed.innerHTML = '';
 
-            const filtered = state.activePortFilter === 'all'
-                ? state.albums
-                : state.albums.filter(a => a.kategori === state.activePortFilter);
-
-            if (!filtered.length) {
-                const wrap = document.createElement('div');
-                wrap.style.gridColumn = '1 / -1';
-                const label = state.activePortFilter === 'all'
-                    ? 'Belum ada album portofolio yang dipublikasikan.'
-                    : `Belum ada album untuk kategori ${PORT_CAT_LABELS[state.activePortFilter] || state.activePortFilter}.`;
-                wrap.appendChild(buildStateBox('fa-images', label));
-                grid.appendChild(wrap);
+            if (!state.albums.length) {
+                feed.appendChild(buildStateBox('fa-images', 'Belum ada hasil photobooth yang dipublikasikan.'));
                 return;
             }
 
-            filtered.forEach(album => {
-                const card = document.createElement('article');
-                card.className = 'album-card';
-                card.setAttribute('tabindex', '0');
-                card.setAttribute('role', 'button');
-                card.setAttribute('aria-label', `Buka album ${album.eventName}`);
+            state.albums.forEach((album, albumIdx) => {
+                const block = document.createElement('article');
+                block.className = 'event-block';
 
-                const cover = document.createElement('div');
-                cover.className = 'album-cover';
-                const firstPhoto = album.photos[0] || { url: '', fileId: '' };
-                cover.appendChild(createSafeImg(firstPhoto.url, album.eventName, {
-                    driveFileId: firstPhoto.fileId,
-                    width: 900,
-                    placeholderIcon: 'fa-images',
-                    placeholderText: album.eventName
-                }));
+                const header = document.createElement('div');
+                header.className = 'event-header';
 
-                const catBadge = document.createElement('span');
-                catBadge.className = 'card-badge';
-                catBadge.textContent = PORT_CAT_LABELS[album.kategori] || album.kategori;
-                cover.appendChild(catBadge);
+                const titleGroup = document.createElement('div');
+                const title = document.createElement('h3');
+                title.className = 'event-title';
+                title.textContent = album.eventName;
+                titleGroup.appendChild(title);
+
+                const dateLabel = formatEventDate(album.createdAtMs);
+                if (dateLabel) {
+                    const meta = document.createElement('div');
+                    meta.className = 'event-meta';
+                    const dateEl = document.createElement('span');
+                    dateEl.className = 'event-date';
+                    dateEl.innerHTML = '<i class="fa-regular fa-calendar"></i> ';
+                    const dateText = document.createTextNode(dateLabel);
+                    dateEl.appendChild(dateText);
+                    meta.appendChild(dateEl);
+                    titleGroup.appendChild(meta);
+                }
 
                 const countBadge = document.createElement('span');
-                countBadge.className = 'album-photo-count';
+                countBadge.className = 'event-count-badge';
                 countBadge.innerHTML = `<i class="fa-regular fa-images"></i> ${album.photos.length} Foto`;
-                cover.appendChild(countBadge);
 
-                const body = document.createElement('div');
-                body.className = 'album-body';
+                header.appendChild(titleGroup);
+                header.appendChild(countBadge);
 
-                const textWrap = document.createElement('div');
-                const title = document.createElement('div');
-                title.className = 'album-title';
-                title.textContent = album.eventName;
-                const meta = document.createElement('div');
-                meta.className = 'album-meta';
-                meta.textContent = PORT_CAT_LABELS[album.kategori] || album.kategori;
-                textWrap.appendChild(title);
-                textWrap.appendChild(meta);
+                const photosGrid = document.createElement('div');
+                photosGrid.className = 'event-photos-grid';
 
-                const arrow = document.createElement('div');
-                arrow.className = 'album-arrow';
-                arrow.innerHTML = '<i class="fa-solid fa-expand"></i>';
+                album.photos.forEach((photo, photoIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'event-photo-item';
+                    btn.setAttribute('aria-label', `Perbesar foto ${photoIdx + 1} dari ${album.eventName}`);
 
-                body.appendChild(textWrap);
-                body.appendChild(arrow);
-                card.appendChild(cover);
-                card.appendChild(body);
+                    btn.appendChild(createSafeImg(photo.url, `${album.eventName} - Foto ${photoIdx + 1}`, {
+                        driveFileId: photo.fileId,
+                        width: 900,
+                        eager: albumIdx < 2,
+                        placeholderIcon: 'fa-image',
+                        placeholderText: 'Foto belum tersedia'
+                    }));
 
-                const openHandler = () => openLightbox(album, 0);
-                card.addEventListener('click', openHandler);
-                card.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openHandler();
-                    }
+                    const zoomIcon = document.createElement('span');
+                    zoomIcon.className = 'event-photo-zoom';
+                    zoomIcon.innerHTML = '<i class="fa-solid fa-expand"></i>';
+                    btn.appendChild(zoomIcon);
+
+                    btn.addEventListener('click', () => openLightbox(album, photoIdx));
+                    photosGrid.appendChild(btn);
                 });
 
-                grid.appendChild(card);
+                block.appendChild(header);
+                block.appendChild(photosGrid);
+                feed.appendChild(block);
             });
         }
-
-        document.querySelectorAll('[data-portfilter]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.activePortFilter = btn.dataset.portfilter;
-                document.querySelectorAll('[data-portfilter]').forEach(b => b.classList.toggle('active', b === btn));
-                renderPortfolio();
-            });
-        });
 
         async function loadPortfolio() {
             const statusEl = document.getElementById('portfolioStatus');
             statusEl.innerHTML = '';
-            statusEl.appendChild(buildStateBox('fa-spinner fa-spin', 'Memuat galeri portofolio...'));
-            document.getElementById('portfolioGrid').innerHTML = '';
+            statusEl.appendChild(buildStateBox('fa-spinner fa-spin', 'Memuat hasil photobooth terbaru...'));
+            document.getElementById('portfolioFeed').innerHTML = '';
 
             try {
                 const snap = await getDocs(collection(db, 'portfolio'));
@@ -2086,32 +2335,51 @@
 
                 snap.forEach(docSnap => {
                     const data = docSnap.data() || {};
-                    const key = data.albumId || `${data.kategori || 'umum'}_${data.eventName || 'album'}_${docSnap.id}`;
+                    const cat = String(data.kategori || '').trim().toLowerCase();
+
+                    // Hanya tampilkan portofolio photobooth
+                    if (cat === 'dokumentasi' || cat === 'undangan' || (cat && !cat.includes('photobooth'))) {
+                        return;
+                    }
+
+                    const eventName = data.eventName || 'Event Photobooth';
+                    const key = data.albumId || `pb_${eventName}_${docSnap.id}`;
+                    const docTimeMs =
+                        toTimestampMs(data.eventDate) ||
+                        toTimestampMs(data.tanggal) ||
+                        toTimestampMs(data.createdAt) ||
+                        toTimestampMs(data.timestamp) ||
+                        toTimestampMs(data.updatedAt) ||
+                        0;
+
                     if (!groups.has(key)) {
                         groups.set(key, {
                             id: key,
-                            kategori: data.kategori || 'photobooth',
-                            eventName: data.eventName || 'Album Event',
-                            createdAt: data.createdAt || '',
+                            eventName,
+                            createdAtMs: docTimeMs,
                             photos: [],
                             seen: new Set()
                         });
                     }
+
                     const album = groups.get(key);
-                    if (data.createdAt && data.createdAt > album.createdAt) {
-                        album.createdAt = data.createdAt;
+                    if (docTimeMs > album.createdAtMs) {
+                        album.createdAtMs = docTimeMs;
                     }
 
-                    const addPhoto = (rawUrl, fileId = '', order = 99) => {
+                    const addPhoto = (rawUrl, fileId = '', rawOrder = undefined) => {
                         const normalized = normalizeImageSource(rawUrl);
                         const fid = String(fileId || '').trim() || extractDriveFileId(normalized);
                         const dedupeKey = fid || normalized;
                         if (!dedupeKey || album.seen.has(dedupeKey)) return;
                         album.seen.add(dedupeKey);
+                        const parsedOrder = (rawOrder !== undefined && rawOrder !== null && rawOrder !== '')
+                            ? Number(rawOrder)
+                            : 9999;
                         album.photos.push({
                             url: fid ? toDriveImageUrl(fid, 1600) : normalized,
                             fileId: fid,
-                            order: Number(order) || 99
+                            order: Number.isFinite(parsedOrder) ? parsedOrder : 9999
                         });
                     };
 
@@ -2129,7 +2397,7 @@
                         a.photos.sort((x, y) => x.order - y.order);
                         return a;
                     })
-                    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+                    .sort((a, b) => (b.createdAtMs - a.createdAtMs) || a.eventName.localeCompare(b.eventName, 'id'));
 
                 state.albums = albums;
                 statusEl.innerHTML = '';
@@ -2160,9 +2428,10 @@
             if (!album || !album.photos.length) return;
             const photo = album.photos[index];
             const total = album.photos.length;
+            const dateLabel = formatEventDate(album.createdAtMs);
 
             lbTitle.textContent = album.eventName;
-            lbMeta.textContent = PORT_CAT_LABELS[album.kategori] || album.kategori;
+            lbMeta.textContent = dateLabel || 'Photobooth';
             lbCounter.textContent = `${index + 1} / ${total}`;
             lbPrev.style.display = total > 1 ? 'flex' : 'none';
             lbNext.style.display = total > 1 ? 'flex' : 'none';
@@ -2208,14 +2477,14 @@
             renderLightboxSlide();
             lightboxModal.classList.add('open');
             lightboxModal.setAttribute('aria-hidden', 'false');
-            document.body.style.overflow = 'hidden';
+            syncBodyScrollLock();
         }
 
         function closeLightbox() {
             lightboxModal.classList.remove('open');
             lightboxModal.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
             lbImage.removeAttribute('src');
+            syncBodyScrollLock();
         }
 
         function stepLightbox(dir) {
@@ -2232,10 +2501,15 @@
             if (e.target === lightboxModal) closeLightbox();
         });
         document.addEventListener('keydown', (e) => {
-            if (!lightboxModal.classList.contains('open')) return;
-            if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowLeft') stepLightbox(-1);
-            if (e.key === 'ArrowRight') stepLightbox(1);
+            if (lightboxModal.classList.contains('open')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') stepLightbox(-1);
+                if (e.key === 'ArrowRight') stepLightbox(1);
+                return;
+            }
+            if (pkgDetailModal.classList.contains('open') && e.key === 'Escape') {
+                closePackageDetail();
+            }
         });
 
         // --- INIT ---
